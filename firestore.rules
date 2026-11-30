@@ -3,10 +3,17 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Admin check ──────────────────────────────────────────────────────
-    // Matches the admin email(s). Update if you change the admin account.
+    // Matches the admin email(s). Update if you add or remove an admin.
+    // Keep this list in sync with NEXT_PUBLIC_ADMIN_EMAILS in Vercel — the app
+    // gates the /admin UI and API routes off that env var, these rules gate the
+    // browser's direct Firestore access. An email missing here can reach /admin
+    // but gets permission-denied on pages that read Firestore from the client.
     function isAdmin() {
       return request.auth != null &&
-             request.auth.token.email == 'adibhazz@gmail.com';
+             request.auth.token.email in [
+               'adibhazz@gmail.com',
+               'footjerseys111@gmail.com'
+             ];
     }
 
     // ── Architecture note ────────────────────────────────────────────────

@@ -35,6 +35,7 @@ FootJersey_Catalogue.xlsx
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+_dev_server.log
 
 # local env files
 .env*.local
