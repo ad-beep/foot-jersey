@@ -3,6 +3,7 @@ import { google } from 'googleapis';
 import { sendOrderConfirmation, sendBitPendingEmail, sendAdminPaymentAlert } from '@/lib/email';
 import { isFirstOrderOnlyCode, hasPreviousOrder } from '@/lib/first-order';
 import { getAdminDb } from '@/lib/firebase-admin';
+import { incrementProductSales } from '@/lib/product-sales';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { CartItem } from '@/types';
 
@@ -593,6 +594,15 @@ export async function POST(request: NextRequest) {
       incrementDiscountUsage(body.discountCode);
     }
     markLeadConverted(body.shippingInfo.email);
+
+    // Most Wanted sales counter — PayPal/card orders are already captured at
+    // this point, so count them now. BIT orders count on admin approval instead
+    // (approve-bit/route.ts), since "pending_bit_approval" isn't paid yet.
+    if (body.paymentMethod === 'paypal' || body.paymentMethod === 'card') {
+      incrementProductSales(
+        body.items.map((item) => ({ jerseyId: item.jerseyId, quantity: item.quantity })),
+      );
+    }
 
     // 4. Send confirmation or pending email
     const emailCustomerName =

@@ -112,5 +112,12 @@ service cloud.firestore {
     match /marketingSpends/{spendId} {
       allow read, write: if isAdmin();
     }
+
+    // ── Product Sales (per-jersey sold-quantity counters) ─────────────────
+    // Server-only (Admin SDK) — incremented on paid orders, read by the
+    // homepage to rank the Most Wanted carousel.
+    match /productSales/{jerseyId} {
+      allow read, write: if false;
+    }
   }
 }

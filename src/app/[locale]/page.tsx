@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/i18n/config';
 import { DEFAULT_LOCALE, SITE_URL } from '@/lib/constants';
 import { fetchJerseys } from '@/lib/google-sheets';
+import { getTopSellingJerseyIds } from '@/lib/product-sales';
 import HomeClient from './home-client';
 import type { Locale, Jersey } from '@/types';
 
@@ -42,11 +43,25 @@ export default async function HomePage({
     jerseys = [];
   }
 
-  // What's Hot — only drip jerseys, shuffled
-  const hotJerseys = jerseys
-    .filter((j) => j.type === 'drip')
-    .sort(() => Math.random() - 0.5)
-    .slice(0, 15);
+  // Most Wanted — ranked by actual sold quantity (productSales counters,
+  // incremented on paid orders — see src/lib/product-sales.ts). Falls back to
+  // a shuffled sample of real jerseys when there isn't enough sales data yet
+  // (e.g. a brand-new product with zero orders) so the carousel is never empty.
+  const HOT_COUNT = 15;
+  const topSellingIds = await getTopSellingJerseyIds(HOT_COUNT);
+  const jerseysById = new Map(jerseys.map((j) => [j.id, j]));
+
+  const ranked = topSellingIds
+    .map((id) => jerseysById.get(id))
+    .filter((j): j is Jersey => !!j && j.type !== 'mystery');
+
+  const sellableJerseys = jerseys.filter((j) => j.type !== 'mystery');
+  const rankedIds = new Set(ranked.map((j) => j.id));
+  const filler = sellableJerseys
+    .filter((j) => !rankedIds.has(j.id))
+    .sort(() => Math.random() - 0.5);
+
+  const hotJerseys = [...ranked, ...filler].slice(0, HOT_COUNT);
 
   return <HomeClient locale={locale} hotJerseys={hotJerseys} />;
 }

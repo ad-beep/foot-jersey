@@ -3,6 +3,7 @@ import { getAdminDb } from '@/lib/firebase-admin';
 import { sendBitApprovedEmail } from '@/lib/email';
 import { requireAdmin } from '@/lib/admin-auth';
 import { writeAuditLog } from '@/lib/audit-log';
+import { incrementProductSales } from '@/lib/product-sales';
 
 export const runtime = 'nodejs';
 
@@ -73,6 +74,16 @@ export async function POST(request: NextRequest) {
       paymentStatus: 'completed',
       approvedAt: new Date().toISOString(),
     });
+
+    // Most Wanted sales counter — BIT orders only count as sold once approved here.
+    if (Array.isArray(order?.items) && order.items.length > 0) {
+      incrementProductSales(
+        order.items.map((item: Record<string, unknown>) => ({
+          jerseyId: String(item.jerseyId || ''),
+          quantity: Number(item.quantity) || 1,
+        })),
+      );
+    }
 
     return NextResponse.json({ success: true, message: 'Order approved and email sent' });
   } catch (error) {
