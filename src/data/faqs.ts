@@ -21,8 +21,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם FootJersey חנות אמיתית? האם אפשר לסמוך עליה?',
     },
     answer: {
-      en: 'Yes. FootJersey is an online store that ships across Israel. You pay with Bit or by card, and a faulty item is replaced free. You can message us on WhatsApp and see our products on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4).',
-      he: 'כן. FootJersey היא חנות אינטרנטית שמשלוחיה מגיעים לכל הארץ. משלמים ב-Bit או בכרטיס, ומוצר פגום מוחלף בחינם. אפשר לכתוב לנו בוואטסאפ ולראות את המוצרים באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
+      en: 'Yes. FootJersey is an online store that ships across Israel. You pay with Bit, PayPal or by card, and a faulty item is replaced free. You can message us on WhatsApp and see our products on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4).',
+      he: 'כן. FootJersey היא חנות אינטרנטית שמשלוחיה מגיעים לכל הארץ. משלמים ב-Bit, ב-PayPal או בכרטיס, ומוצר פגום מוחלף בחינם. אפשר לכתוב לנו בוואטסאפ ולראות את המוצרים באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
     },
   },
   {
@@ -33,8 +33,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם בטוח לשלם ב-FootJersey?',
     },
     answer: {
-      en: 'Yes. You pay with Bit or by card on a secure payment page. We never see or store your card details.',
-      he: 'כן. משלמים ב-Bit או בכרטיס בעמוד תשלום מאובטח. אנחנו לא רואים ולא שומרים את פרטי הכרטיס.',
+      en: 'Yes. You pay with Bit, PayPal or by card on a secure payment page. We never see or store your card details.',
+      he: 'כן. משלמים ב-Bit, ב-PayPal או בכרטיס בעמוד תשלום מאובטח. אנחנו לא רואים ולא שומרים את פרטי הכרטיס.',
     },
   },
 
@@ -47,8 +47,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איך מבצעים הזמנה?',
     },
     answer: {
-      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose BIT or card as your payment method, and complete the payment. A confirmation email follows.',
-      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר BIT או כרטיס אשראי כאמצעי תשלום, והשלם את התשלום. אחרי זה מגיע מייל אישור.',
+      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose BIT, PayPal or card as your payment method, and complete the payment. A confirmation email follows.',
+      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר BIT, PayPal או כרטיס אשראי כאמצעי תשלום, והשלם את התשלום. אחרי זה מגיע מייל אישור.',
     },
   },
   {
@@ -85,8 +85,8 @@ export const FAQS: FaqEntry[] = [
       he: 'כמה זמן לוקח המשלוח?',
     },
     answer: {
-      en: 'Delivery typically takes 2–3 weeks from the time of your order. Every jersey is made to order and sourced specifically for you, then shipped to your door in Israel. You\'ll receive tracking information once your order ships.',
-      he: 'המשלוח בדרך כלל לוקח 2-3 שבועות מרגע ביצוע ההזמנה. כל חולצה מיוצרת בהזמנה ונאספת במיוחד עבורך, ואז נשלחת לדלת שלך בישראל. תקבל מידע מעקב ברגע שההזמנה שלך תישלח.',
+      en: 'Delivery typically takes 2–4 weeks from the time of your order. Every jersey is made to order and sourced specifically for you, then shipped to your door in Israel. You\'ll receive tracking information once your order ships.',
+      he: 'המשלוח בדרך כלל לוקח 2–4 שבועות מרגע ביצוע ההזמנה. כל חולצה מיוצרת בהזמנה ונאספת במיוחד עבורך, ואז נשלחת לדלת שלך בישראל. תקבל מידע מעקב ברגע שההזמנה שלך תישלח.',
     },
   },
   {
@@ -123,8 +123,8 @@ export const FAQS: FaqEntry[] = [
       he: 'אילו אמצעי תשלום אתם מקבלים?',
     },
     answer: {
-      en: 'We accept credit/debit cards and BIT — Israel\'s popular instant payment app. Card is great for international cards. BIT is the easiest option for Israeli bank accounts.',
-      he: 'אנחנו מקבלים כרטיסי אשראי/חיוב ו-BIT — אפליקציית התשלום המיידי הפופולרית של ישראל. כרטיס אשראי מצוין לכרטיסים בינלאומיים. BIT הוא האפשרות הקלה ביותר לחשבונות בנק ישראליים.',
+      en: 'We accept credit/debit cards, PayPal and BIT — Israel\'s popular instant payment app. Card is great for international cards. BIT is the easiest option for Israeli bank accounts.',
+      he: 'אנחנו מקבלים כרטיסי אשראי/חיוב, PayPal ו-BIT — אפליקציית התשלום המיידי הפופולרית של ישראל. כרטיס אשראי מצוין לכרטיסים בינלאומיים. BIT הוא האפשרות הקלה ביותר לחשבונות בנק ישראליים.',
     },
   },
   {
@@ -149,8 +149,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה איכות החולצות?',
     },
     answer: {
-      en: 'They are fan-version replicas in polyester, with the team badge and colours printed or stitched on. They are not official club merchandise. The player-version option (+₪10) has a tighter fit.',
-      he: 'אלה רפליקות בגרסת אוהד מפוליאסטר, עם סמל הקבוצה והצבעים. הן לא מוצר רשמי של המועדון. בתוספת גרסת שחקן (+₪10) הגזרה צמודה יותר.',
+      en: 'High-quality fan-version shirts in polyester, with the team badge and colours printed or stitched on. The player-version option (+₪10) has a tighter fit.',
+      he: 'חולצות באיכות גבוהה בגרסת אוהד מפוליאסטר, עם סמל הקבוצה והצבעים. בתוספת גרסת שחקן (+₪10) הגזרה צמודה יותר.',
     },
   },
   {
@@ -161,8 +161,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה הן חולצות רטרו קלאסיק?',
     },
     answer: {
-      en: 'Replicas of shirts from earlier seasons, before 24/25. For example a Barcelona shirt from 2005/06 or a Liverpool shirt from 2004/05.',
-      he: 'רפליקות של חולצות מעונות קודמות, לפני 24/25. למשל חולצת ברצלונה מ-2005/06 או חולצת ליברפול מ-2004/05.',
+      en: 'Shirts from earlier seasons, before 24/25. For example a Barcelona shirt from 2005/06 or a Liverpool shirt from 2004/05.',
+      he: 'חולצות מעונות קודמות, לפני 24/25. למשל חולצת ברצלונה מ-2005/06 או חולצת ליברפול מ-2004/05.',
     },
   },
   {
@@ -299,8 +299,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איפה אפשר לקנות חולצות כדורגל בישראל?',
     },
     answer: {
-      en: 'FootJersey (shopfootjersey.com) is Israel\'s dedicated online football jersey store. We ship to all cities across Israel with 2–3 week delivery. You\'ll find jerseys from all major leagues — Premier League, La Liga, Serie A, Bundesliga, Israeli Premier League, World Cup 2026, Retro Classics, and more. BIT and card accepted.',
-      he: 'FootJersey (shopfootjersey.com) היא חנות חולצות הכדורגל הייעודית של ישראל. אנחנו שולחים לכל הערים ברחבי ישראל עם משלוח של 2-3 שבועות. תמצא חולצות מכל הליגות הגדולות — פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגת העל הישראלית, מונדיאל 2026, רטרו קלאסיק ועוד. מקבלים BIT וכרטיס אשראי.',
+      en: 'FootJersey (shopfootjersey.com) is Israel\'s dedicated online football jersey store. We ship to all cities across Israel with 2–4 week delivery. You\'ll find jerseys from all major leagues — Premier League, La Liga, Serie A, Bundesliga, Israeli Premier League, World Cup 2026, Retro Classics, and more. BIT, PayPal and card accepted.',
+      he: 'FootJersey (shopfootjersey.com) היא חנות חולצות הכדורגל הייעודית של ישראל. אנחנו שולחים לכל הערים ברחבי ישראל עם משלוח של 2–4 שבועות. תמצא חולצות מכל הליגות הגדולות — פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגת העל הישראלית, מונדיאל 2026, רטרו קלאסיק ועוד. מקבלים BIT, PayPal וכרטיס אשראי.',
     },
   },
   {
@@ -335,8 +335,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה זו קולקציית ה-Drip?',
     },
     answer: {
-      en: 'The Drip collection features the boldest, most stylish jerseys — limited-run editions, mashups, fashion-forward designs, and rare finds that go beyond the standard replica kit. If you want to stand out from the crowd and express your individual style through football fashion, the Drip collection is for you.',
-      he: 'קולקציית הDrip מציגה את החולצות הנועזות והאופנתיות ביותר — מהדורות מוגבלות, מיקסים, עיצובים מתקדמים ומציאות נדירות שחורגות מחולצת הרפליקה הסטנדרטית. אם אתה רוצה לבלוט ולהביע את הסגנון האישי שלך דרך אופנת כדורגל, קולקציית ה-Drip היא בשבילך.',
+      en: 'The Drip collection features the boldest, most stylish jerseys — limited-run editions, mashups, fashion-forward designs, and rare finds that go beyond the standard kit. If you want to stand out from the crowd and express your individual style through football fashion, the Drip collection is for you.',
+      he: 'קולקציית הDrip מציגה את החולצות הנועזות והאופנתיות ביותר — מהדורות מוגבלות, מיקסים, עיצובים מתקדמים ומציאות נדירות שחורגות מהחולצה הסטנדרטית. אם אתה רוצה לבלוט ולהביע את הסגנון האישי שלך דרך אופנת כדורגל, קולקציית ה-Drip היא בשבילך.',
     },
   },
 ];

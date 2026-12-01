@@ -30,13 +30,13 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
   const steps = isHe
     ? [
         'בוחרים חולצה ומידה. אפשר להוסיף שם ומספר.',
-        'משלמים ב-Bit או בכרטיס אשראי.',
+        'משלמים ב-Bit, ב-PayPal או בכרטיס אשראי.',
         'החולצה מיוצרת ומודפסת אחרי ההזמנה.',
         `היא נשלחת אליכם ומגיעה תוך ${min}–${max} שבועות. מקבלים מספר מעקב במייל.`,
       ]
     : [
         'Pick a shirt and a size. Add a name and number if you want.',
-        'Pay with Bit or a credit card.',
+        'Pay with Bit, PayPal or a credit card.',
         'The shirt is made and printed after you order.',
         `It's shipped to you and arrives in ${min}–${max} weeks. You get a tracking number by email.`,
       ];
@@ -65,8 +65,8 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
           <h2 id="ab-what" className="t-h2 text-text mb-2">{isHe ? 'מה אנחנו מוכרים' : 'What we sell'}</h2>
           <p className="t-body text-text">
             {isHe
-              ? <>רפליקות של חולצות כדורגל בגרסת אוהד, של מועדונים ונבחרות. הן לא מוצר רשמי של המועדונים. חולצה עולה מ-<bdi dir="ltr">₪{PRICES.regular}</bdi>, ושם ומספר על הגב עוד <bdi dir="ltr">₪{PRICES.customization.nameAndNumber}</bdi>.</>
-              : <>Fan-version replica football shirts of clubs and national teams. They are not official club merchandise. A shirt costs from <bdi dir="ltr">₪{PRICES.regular}</bdi>, and a name and number on the back is <bdi dir="ltr">₪{PRICES.customization.nameAndNumber}</bdi> more.</>}
+              ? <>חולצות כדורגל של מועדונים ונבחרות. חולצה עולה מ-<bdi dir="ltr">₪{PRICES.regular}</bdi>, ושם ומספר על הגב עוד <bdi dir="ltr">₪{PRICES.customization.nameAndNumber}</bdi>.</>
+              : <>Football shirts of clubs and national teams. A shirt costs from <bdi dir="ltr">₪{PRICES.regular}</bdi>, and a name and number on the back is <bdi dir="ltr">₪{PRICES.customization.nameAndNumber}</bdi> more.</>}
           </p>
         </section>
 

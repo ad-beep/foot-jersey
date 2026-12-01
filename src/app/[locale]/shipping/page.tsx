@@ -32,8 +32,8 @@ export default function ShippingPage({ params }: { params: { locale: string } })
     },
     {
       num: '02',
-      en: { title: 'Checkout',       desc: 'Enter your shipping address and pay securely with BIT or card. Your order is confirmed instantly — no WhatsApp needed.' },
-      he: { title: 'תשלום',           desc: 'הזן את כתובת המשלוח ושלם בצורה מאובטחת עם BIT או כרטיס אשראי. ההזמנה מאושרת מיד — ללא צורך ב-WhatsApp.' },
+      en: { title: 'Checkout',       desc: 'Enter your shipping address and pay securely with BIT, PayPal or card. Your order is confirmed instantly — no WhatsApp needed.' },
+      he: { title: 'תשלום',           desc: 'הזן את כתובת המשלוח ושלם בצורה מאובטחת עם BIT, PayPal או כרטיס אשראי. ההזמנה מאושרת מיד — ללא צורך ב-WhatsApp.' },
     },
     {
       num: '03',
@@ -42,15 +42,15 @@ export default function ShippingPage({ params }: { params: { locale: string } })
     },
     {
       num: '04',
-      en: { title: 'Delivered',      desc: 'Arrives at your door within 2–3 weeks. Unbox it, wear it, love it.' },
-      he: { title: 'נמסר',           desc: 'מגיע לדלת שלך תוך 2–3 שבועות. פתח, לבש, תהנה.' },
+      en: { title: 'Delivered',      desc: 'Arrives at your door within 2–4 weeks. Unbox it, wear it, love it.' },
+      he: { title: 'נמסר',           desc: 'מגיע לדלת שלך תוך 2–4 שבועות. פתח, לבש, תהנה.' },
     },
   ];
 
   const faqItems = [
     {
-      en: { q: 'Can I get faster shipping?',                    a: 'Standard delivery is 2–3 weeks. Each jersey is made to order and sourced specifically for you — that\'s what keeps the quality high and the price fair.' },
-      he: { q: 'האם ניתן לקבל משלוח מהיר יותר?',               a: 'אספקה סטנדרטית היא 2–3 שבועות. כל חולצה מיוצרת בהזמנה ונאספת במיוחד עבורך — זה מה ששומר על איכות גבוהה ומחיר הוגן.' },
+      en: { q: 'Can I get faster shipping?',                    a: 'Standard delivery is 2–4 weeks. Each jersey is made to order and sourced specifically for you — that\'s what keeps the quality high and the price fair.' },
+      he: { q: 'האם ניתן לקבל משלוח מהיר יותר?',               a: 'אספקה סטנדרטית היא 2–4 שבועות. כל חולצה מיוצרת בהזמנה ונאספת במיוחד עבורך — זה מה ששומר על איכות גבוהה ומחיר הוגן.' },
     },
     {
       en: { q: 'What if my order never arrives?',               a: 'Message us on WhatsApp. We will trace the shipment and, if it is lost, send a replacement.' },
@@ -96,7 +96,7 @@ export default function ShippingPage({ params }: { params: { locale: string } })
         <div className="max-w-[800px] mx-auto px-4 md:px-6 py-10">
           <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 `}>
             {[
-              { en: 'Delivery time',        he: 'זמן אספקה',       value: isHe ? '2–3 שבועות' : '2–3 Weeks',    accent: 'var(--text)' },
+              { en: 'Delivery time',        he: 'זמן אספקה',       value: isHe ? '2–4 שבועות' : '2–4 Weeks',    accent: 'var(--text)' },
               { en: 'Shipping cost',        he: 'עלות משלוח',      value: '₪15',                                  accent: 'var(--text)' },
               { en: 'Free on',              he: 'חינם על',         value: isHe ? '3+ חולצות' : '3+ jerseys',    accent: 'var(--text)' },
               { en: 'Damaged item?',        he: 'מוצר פגום?',      value: isHe ? 'החלפה חינם' : 'Free Replace', accent: 'var(--text)' },

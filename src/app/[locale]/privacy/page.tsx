@@ -32,7 +32,7 @@ export default async function PrivacyPage({ params }: { params: { locale: string
         },
         {
           title: 'אבטחת מידע',
-          body: 'אנו מיישמים אמצעי אבטחה סטנדרטיים בתעשייה כדי להגן על המידע האישי שלך. תשלומים מעובדים באופן מאובטח דרך BIT וכרטיס אשראי — אנחנו לא שומרים פרטי כרטיס אשראי על שרתינו.',
+          body: 'אנו מיישמים אמצעי אבטחה סטנדרטיים בתעשייה כדי להגן על המידע האישי שלך. תשלומים מעובדים באופן מאובטח דרך BIT, PayPal וכרטיס אשראי — אנחנו לא שומרים פרטי כרטיס אשראי על שרתינו.',
         },
         {
           title: 'עוגיות',
@@ -54,7 +54,7 @@ export default async function PrivacyPage({ params }: { params: { locale: string
         },
         {
           title: 'Data Security',
-          body: 'We implement industry-standard security measures to protect your personal information. Payments are securely processed through BIT and card — we do not store credit card details on our servers.',
+          body: 'We implement industry-standard security measures to protect your personal information. Payments are securely processed through BIT, PayPal and card — we do not store credit card details on our servers.',
         },
         {
           title: 'Cookies',

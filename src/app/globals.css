@@ -5,18 +5,23 @@
 @layer base {
   :root {
     /* Role tokens. One neutral hue; photos supply the colour. */
-    --bg:            #FBF9F5;
-    --surface:       #F2EEE7; /* photo well, input fill, hover row */
-    --text:          #1A1714;
-    --text-muted:    #6A645B; /* 5.6:1 on bg, 5.1:1 on surface */
-    --border:        #E4DFD6;
-    --border-strong: #1A1714;
-    --inverse:       #1A1714;
-    --on-inverse:    #FBF9F5;
-    --link:          #1A1714;
+    --bg:            #F3ECDF;
+    --surface:       #E9E0CF; /* photo well, input fill, hover row */
+    --text:          #1F1A14;
+    --text-muted:    #62594B; /* 5.9:1 on bg, 5.3:1 on surface */
+    --border:        #D9CEBA;
+    --border-strong: #1F1A14;
+    --inverse:       #1F1A14;
+    --on-inverse:    #F3ECDF;
+    --link:          #1F1A14;
     --error:         #C4161C; /* errors and sold-out only */
-    --focus:         #1A1714;
-    --scrim:         rgba(26, 23, 20, 0.4);
+    --focus:         #1F1A14;
+    --scrim:         rgba(31, 26, 20, 0.4);
+    --scrim-photo:   rgba(31, 26, 20, 0.58); /* flat darkening over hero photos */
+    /* The one accent. Only for the hero wordmark and the main call to action,
+       so it always means "this is the thing to press". Ink text on it = 5.9:1. */
+    --accent:        #FF5A1F;
+    --on-accent:     #1F1A14;
     --header-h:      109px; /* 108 + 1px border */
     --dock-h:        64px;
 
@@ -59,6 +64,14 @@
     font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
     font-stretch: 75%;
     font-weight: 800; line-height: 0.95;
+  }
+  /* Homepage wordmark only: the narrowest, heaviest cut, as big as the screen allows. */
+  .hero-wordmark {
+    font-size: clamp(4.25rem, 1rem + 16vw, 12rem);
+    font-stretch: 62.5%;
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.02em;
   }
   .t-h1 {
     font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);

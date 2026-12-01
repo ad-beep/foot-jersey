@@ -348,7 +348,7 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8 }}>{isHe ? 'תשלום' : 'Payment'}</div>
               <div style={{ marginBottom: 8 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', backgroundColor: goldFaint, border: `1px solid ${goldBorder}`, padding: '4px 10px', fontSize: 12, fontWeight: 600, color: gold }}>
-                  {isBit ? 'Bit' : (isHe ? 'כרטיס' : 'Card')}
+                  {isBit ? 'Bit' : order.paymentMethod === 'paypal' ? 'PayPal' : (isHe ? 'כרטיס אשראי' : 'Card')}
                 </span>
               </div>
               <p style={{ fontSize: 13, color: isPending ? 'var(--text)' : 'var(--text-muted)' }}>
@@ -397,8 +397,8 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
 
             steps.push({
               text: isHe
-                ? <><strong style={{ color: 'var(--text)' }}>נשלח תוך כשבוע</strong> — אנחנו מכינים ושולחים את ההזמנה בערך תוך שבוע. ההזמנה מגיעה תוך 2–3 שבועות מהיום. תקבל אימייל ברגע שהחבילה יוצאת לדרך.</>
-                : <><strong style={{ color: 'var(--text)' }}>Ships in about a week</strong> — We prep and ship within roughly a week. Total delivery takes 2–3 weeks from today. You&apos;ll get an email the moment your package leaves our hands.</>,
+                ? <><strong style={{ color: 'var(--text)' }}>נשלח תוך כשבוע</strong> — אנחנו מכינים ושולחים את ההזמנה בערך תוך שבוע. ההזמנה מגיעה תוך 2–4 שבועות מהיום. תקבל אימייל ברגע שהחבילה יוצאת לדרך.</>
+                : <><strong style={{ color: 'var(--text)' }}>Ships in about a week</strong> — We prep and ship within roughly a week. Total delivery takes 2–4 weeks from today. You&apos;ll get an email the moment your package leaves our hands.</>,
             });
 
             steps.push({

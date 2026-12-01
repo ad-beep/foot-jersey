@@ -6,6 +6,9 @@ import { fetchJerseys } from '@/lib/google-sheets';
 import { getTopSellingJerseyIds } from '@/lib/product-sales';
 import { TEAM_DICTIONARY } from '@/data/team-dictionary';
 import type { TeamChip } from '@/components/home/HomeChips';
+import type { MostWantedSource } from '@/components/home/HomeMostWanted';
+import { getRecentVerifiedReviews } from '@/lib/recent-reviews';
+import { STORE } from '@/config/store';
 import Home from './home-client';
 import type { Locale, Jersey } from '@/types';
 
@@ -15,11 +18,11 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   const isHe = params.locale === 'he';
   return {
     title: {
-      absolute: isHe ? 'FootJersey · חולצות כדורגל מכל הליגות' : 'FootJersey · Football shirts from every league',
+      absolute: isHe ? 'FootJersey · חולצות כדורגל באיכות גבוהה' : 'FootJersey · High-quality football shirts',
     },
     description: isHe
-      ? 'חולצות כדורגל בגרסת אוהד מכל הליגות והנבחרות, מיוצרות בהזמנה. שם ומספר ב-₪10, משלוח לכל הארץ.'
-      : 'Fan-version football shirts from every league and nation, made to order. Name and number for ₪10, shipped across Israel.',
+      ? 'חולצות כדורגל באיכות גבוהה מכל הליגות והנבחרות, מיוצרות בהזמנה. שם ומספר ב-₪10, משלוח לכל הארץ.'
+      : 'High-quality football shirts from every league and nation, made to order. Name and number for ₪10, shipped across Israel.',
     alternates: {
       canonical: `${SITE_URL}/${params.locale}`,
       languages: { en: `${SITE_URL}/en`, he: `${SITE_URL}/he` },
@@ -58,21 +61,35 @@ export default async function HomePage({ params }: { params: { locale: string } 
   }
   const sellable = jerseys.filter((j) => j.type !== 'mystery');
 
-  // Best sellers: real order data only. No random filler; hidden below 8.
-  const topIds = await getTopSellingJerseyIds(16).catch(() => [] as string[]);
   const byId = new Map(sellable.map((j) => [j.id, j]));
-  const bestSellers = topIds.map((id) => byId.get(id)).filter((j): j is Jersey => !!j);
+  const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((j): j is Jersey => !!j);
 
-  const time = (j: Jersey) => new Date(j.createdAt).getTime() || 0;
-  const newest = [...sellable].sort((a, b) => time(b) - time(a)).slice(0, 24);
+  // Most Wanted, in order of preference, always labelled for what it really is:
+  // the shirts from the latest promoted video, then real best sellers (from paid
+  // orders), then the newest shirts.
+  let mostWanted = pick(STORE.featuredFromVideo.productIds);
+  let mostWantedSource: MostWantedSource = 'video';
+  if (mostWanted.length === 0) {
+    const topIds = await getTopSellingJerseyIds(15).catch(() => [] as string[]);
+    mostWanted = pick(topIds);
+    mostWantedSource = 'best';
+  }
+  if (mostWanted.length < 5) {
+    const time = (j: Jersey) => new Date(j.createdAt).getTime() || 0;
+    mostWanted = [...sellable].sort((a, b) => time(b) - time(a)).slice(0, 15);
+    mostWantedSource = 'new';
+  }
+
+  const reviews = await getRecentVerifiedReviews(9);
 
   return (
     <Home
       locale={locale}
       teams={topTeams(jerseys, 10)}
-      bestSellers={bestSellers}
-      newest={newest}
-      total={jerseys.length}
+      mostWanted={mostWanted}
+      mostWantedSource={mostWantedSource}
+      videoUrl={STORE.featuredFromVideo.videoUrl}
+      reviews={reviews}
     />
   );
 }

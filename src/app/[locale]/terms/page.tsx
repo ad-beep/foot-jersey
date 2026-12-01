@@ -28,15 +28,19 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'הזמנות ותשלומים',
-          body: 'כל המחירים מוצגים בשקלים חדשים (₪). תשלום מתבצע דרך BIT או כרטיס אשראי. לאחר אישור הזמנה, היא תעובד ותישלח לפי מדיניות המשלוח שלנו. אנחנו שומרים את הזכות לבטל הזמנות חשודות.',
+          body: 'כל המחירים מוצגים בשקלים חדשים (₪). תשלום מתבצע דרך BIT, PayPal או כרטיס אשראי. לאחר אישור הזמנה, היא תעובד ותישלח לפי מדיניות המשלוח שלנו. אנחנו שומרים את הזכות לבטל הזמנות חשודות.',
         },
         {
           title: 'משלוח',
-          body: 'משלוח לוקח 2-3 שבועות. עלות: ₪15 ל-1-2 פריטים. משלוח חינם בהזמנת 3 פריטים ומעלה. אנחנו לא אחראים לעיכובים של חברות השילוח, מכס, או גורמים חיצוניים אחרים.',
+          body: 'משלוח לוקח 2–4 שבועות. עלות: ₪15 ל-1-2 פריטים. משלוח חינם בהזמנת 3 פריטים ומעלה. אנחנו לא אחראים לעיכובים של חברות השילוח, מכס, או גורמים חיצוניים אחרים.',
         },
         {
           title: 'דיוק המוצרים',
           body: 'אנחנו עושים כמיטב יכולתנו להציג מוצרים בצורה מדויקת. צבעים עשויים להשתנות מעט בין מסכים שונים. תמונות המוצרים הן לצורכי המחשה.',
+        },
+        {
+          title: 'על המוצרים',
+          body: 'החולצות הנמכרות באתר הן רפליקות בגרסת אוהד או בגרסת שחקן. הן אינן מוצר רשמי, ואינן מיוצרות או מורשות על ידי המועדונים, הנבחרות, הליגות או יצרני הביגוד. שמות, סמלים ולוגואים של קבוצות ומותגים שייכים לבעליהם ומוצגים לצורך זיהוי בלבד.',
         },
         {
           title: 'הגבלת אחריות',
@@ -44,7 +48,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'קניין רוחני',
-          body: 'כל התוכן באתר — לוגו, תמונות, טקסט ועיצוב — שייך ל-FootJersey. אין להעתיק, להפיץ, או לעשות שימוש מסחרי בתוכן ללא אישור מפורש בכתב.',
+          body: 'הטקסטים, העיצוב והלוגו של FootJersey שייכים ל-FootJersey. אין להעתיק, להפיץ, או לעשות שימוש מסחרי בתוכן זה ללא אישור מפורש בכתב. סמלי קבוצות ומותגים שייכים לבעליהם.',
         },
       ]
     : [
@@ -54,15 +58,19 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'Orders & Payments',
-          body: 'All prices are displayed in Israeli New Shekels (₪). Payment is processed through BIT or credit card. Once an order is confirmed, it will be processed and shipped per our shipping policy. We reserve the right to cancel suspicious orders.',
+          body: 'All prices are displayed in Israeli New Shekels (₪). Payment is processed through BIT, PayPal or credit card. Once an order is confirmed, it will be processed and shipped per our shipping policy. We reserve the right to cancel suspicious orders.',
         },
         {
           title: 'Shipping',
-          body: 'Shipping takes 2–3 weeks. Cost: ₪15 for 1–2 items. Free shipping on 3+ items. We are not responsible for delays caused by shipping carriers, customs, or other external factors.',
+          body: 'Shipping takes 2–4 weeks. Cost: ₪15 for 1–2 items. Free shipping on 3+ items. We are not responsible for delays caused by shipping carriers, customs, or other external factors.',
         },
         {
           title: 'Product Accuracy',
           body: 'We do our best to display products accurately. Colors may vary slightly between different screens. Product images are for illustrative purposes.',
+        },
+        {
+          title: 'About the Products',
+          body: 'The shirts sold on this site are fan-version or player-version replicas. They are not official merchandise and are not made or licensed by the clubs, national teams, leagues or kit manufacturers. Team and brand names, crests and logos belong to their owners and are shown for identification only.',
         },
         {
           title: 'Limitation of Liability',
@@ -70,7 +78,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'Intellectual Property',
-          body: 'All site content — logo, images, text, and design — belongs to FootJersey. You may not copy, distribute, or make commercial use of any content without explicit written permission.',
+          body: 'The text, design and logo of FootJersey belong to FootJersey. You may not copy, distribute, or make commercial use of them without explicit written permission. Team and brand crests belong to their owners.',
         },
       ];
 

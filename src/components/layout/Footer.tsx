@@ -165,7 +165,7 @@ export function Footer() {
         <div className="mt-8 pt-8 border-t border-border flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <NewsletterField locale={locale} />
           <div className="t-meta text-text-muted flex flex-col gap-1 md:items-end">
-            <p>{isHe ? 'תשלום: Bit או כרטיס אשראי' : 'Payment: Bit or card'}</p>
+            <p>{isHe ? 'תשלום: Bit, PayPal או כרטיס אשראי' : 'Payment: Bit, PayPal or card'}</p>
             <p>© 2026 FootJersey</p>
           </div>
         </div>

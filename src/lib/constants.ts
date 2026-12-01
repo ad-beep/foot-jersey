@@ -134,20 +134,20 @@ export const KIDS_SIZES = ['16', '18', '20', '22', '24', '26', '28'] as const;
 
 // ─── Shipping & Returns Policy ──────────────────────────────
 export const SHIPPING_POLICY = {
-  deliveryTime: { min: 2, max: 3, unit: 'weeks' },
+  deliveryTime: { min: 2, max: 4, unit: 'weeks' },
   freeShippingMinItems: 3,
   returnWindowDays: 0,
   damagedGoodsReplacement: true,
   policy: {
     en: {
-      delivery: 'Delivery within 2–3 weeks',
+      delivery: 'Delivery within 2–4 weeks',
       freeShipping: 'Free shipping on 3+ jerseys',
       returns: 'Free replacement for damaged goods',
       damaged: 'Free replacement for damaged goods',
       secure: 'Secure payment',
     },
     he: {
-      delivery: 'משלוח תוך 2–3 שבועות',
+      delivery: 'משלוח תוך 2–4 שבועות',
       freeShipping: 'משלוח חינם על 3 חולצות ומעלה',
       returns: 'החלפה חינם על מוצרים פגומים',
       damaged: 'החלפה חינם על מוצרים פגומים',

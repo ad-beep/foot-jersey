@@ -133,7 +133,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
     () => ({ ...rawForm, street: rawForm.apartment.trim() ? `${rawForm.street.trim()}, ${rawForm.apartment.trim()}` : rawForm.street }),
     [rawForm],
   );
-  const [method, setMethod] = useState<'bit' | 'card' | null>(null);
+  const [method, setMethod] = useState<'bit' | 'paypal' | 'card' | null>(null);
   const [errors, setErrors] = useState<FieldError>({});
   const [submitting, setSubmitting] = useState(false);
   const [showBitFlow, setShowBitFlow] = useState(false);
@@ -533,7 +533,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
         {nudge && <p className="t-meta text-text">{nudge}</p>}
         <ArrivalLine locale={isHe ? 'he' : 'en'} />
         <p className="t-meta text-text-muted">
-          {isHe ? 'תשלום ב-Bit או בכרטיס. מוצר פגום מוחלף בחינם.' : 'Pay with Bit or card. A faulty item is replaced free of charge.'}
+          {isHe ? 'תשלום ב-Bit, ב-PayPal או בכרטיס. מוצר פגום מוחלף בחינם.' : 'Pay with Bit, PayPal or card. A faulty item is replaced free of charge.'}
         </p>
       </section>
 
@@ -638,19 +638,23 @@ function CheckoutSection({ isHe, isRtl, split }: {
         {!showBitFlow ? (
           <>
             <div
-              className="grid grid-cols-2 gap-2"
+              className="grid grid-cols-3 gap-2"
               role="radiogroup"
               aria-labelledby="pay-h"
               onKeyDown={(e) => {
                 if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
                 e.preventDefault();
-                const next = method === 'bit' ? 'card' : 'bit';
+                const order = ['bit', 'paypal', 'card'] as const;
+                const step = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+                const cur = order.indexOf(method ?? 'bit');
+                const next = order[(cur + step + order.length) % order.length];
                 setMethod(next);
                 (e.currentTarget.querySelector(`[data-method="${next}"]`) as HTMLElement | null)?.focus();
               }}
             >
               {([
                 { id: 'bit' as const, body: <Image src="/images/bit-logo.png" alt="" width={40} height={40} />, label: 'Bit' },
+                { id: 'paypal' as const, body: <span className="t-meta text-text-muted">{isHe ? 'חשבון PayPal' : 'PayPal account'}</span>, label: 'PayPal' },
                 { id: 'card' as const, body: <span className="t-meta text-text-muted">Visa · Mastercard</span>, label: isHe ? 'כרטיס אשראי' : 'Credit card' },
               ]).map((t) => (
                 <button
@@ -662,9 +666,9 @@ function CheckoutSection({ isHe, isRtl, split }: {
                   tabIndex={method === t.id || (method === null && t.id === 'bit') ? 0 : -1}
                   onClick={() => setMethod(t.id)}
                   disabled={submitting}
-                  className={`min-h-[72px] px-3 py-2 flex flex-col items-center justify-center gap-1 border ${method === t.id ? 'border-border-strong bg-surface' : 'border-border bg-bg hover:border-border-strong'}`}
+                  className={`min-h-[72px] px-2 py-2 flex flex-col items-center justify-center gap-1 border ${method === t.id ? 'border-border-strong bg-surface' : 'border-border bg-bg hover:border-border-strong'}`}
                 >
-                  {t.body}
+                  <span className="h-10 flex items-center justify-center text-center leading-tight">{t.body}</span>
                   <span className="t-label text-text">{t.label}</span>
                   <span className={`w-4 h-4 rounded-full border ${method === t.id ? 'border-[5px] border-inverse' : 'border-border-strong'}`} aria-hidden="true" />
                 </button>
@@ -689,7 +693,8 @@ function CheckoutSection({ isHe, isRtl, split }: {
               </div>
             )}
 
-            {/* PayPal SDK button kept as a secondary option, no added copy. */}
+            {/* Official PayPal button, shown once the PayPal tile is chosen. */}
+            {method === 'paypal' && (
             <div className={submitting ? 'opacity-50 pointer-events-none' : ''}>
               <PayPalButton
                 amount={finalTotal}
@@ -712,6 +717,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
                 onError={(msg) => { setPaymentError(msg); setSubmitting(false); }}
               />
             </div>
+            )}
           </>
         ) : (
           <div className="flex flex-col gap-4">

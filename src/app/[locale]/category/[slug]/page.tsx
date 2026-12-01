@@ -50,8 +50,8 @@ export async function generateMetadata({
 
   const name = locale === 'he' ? names.he : names.en;
   const description = locale === 'he'
-    ? `חולצות ${names.he} בגרסת אוהד, מיוצרות בהזמנה. משלוח לכל הארץ תוך 2–3 שבועות.`
-    : `${names.en} shirts, fan version, made to order. Shipped across Israel in 2–3 weeks.`;
+    ? `חולצות ${names.he} בגרסת אוהד, מיוצרות בהזמנה. משלוח לכל הארץ תוך 2–4 שבועות.`
+    : `${names.en} shirts, fan version, made to order. Shipped across Israel in 2–4 weeks.`;
   return {
     title: name,
     description,

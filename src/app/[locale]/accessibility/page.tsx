@@ -39,11 +39,11 @@ export default function AccessibilityPage({ params }: { params: { locale: string
       ];
   const limits = isHe
     ? [
-        'עמודי התשלום של ספקי התשלום (Bit וכרטיס אשראי) אינם בשליטתנו.',
+        'עמודי התשלום של ספקי התשלום (Bit, PayPal וכרטיס אשראי) אינם בשליטתנו.',
         'לחלק מתמונות המוצרים מהספק אין עדיין טקסט חלופי מפורט.',
       ]
     : [
-        'The payment providers’ pages (Bit and card) are not under our control.',
+        'The payment providers’ pages (Bit, PayPal and card) are not under our control.',
         'Some supplier product photos do not have detailed alt text yet.',
       ];
 

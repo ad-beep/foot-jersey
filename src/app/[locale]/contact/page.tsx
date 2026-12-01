@@ -131,7 +131,7 @@ export default function ContactPage({ params }: { params: { locale: string } }) 
               <p>{isHe ? 'ישראל' : 'Israel'}</p>
               <p>{isHe ? 'שפות: עברית, אנגלית' : 'Languages: Hebrew, English'}</p>
               
-              <p>{isHe ? 'תשלום: BIT + כרטיס אשראי' : 'Payment: BIT + Card'}</p>
+              <p>{isHe ? 'תשלום: BIT, PayPal וכרטיס אשראי' : 'Payment: BIT, PayPal and card'}</p>
             </div>
           </div>
         </div>

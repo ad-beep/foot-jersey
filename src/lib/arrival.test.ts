@@ -20,11 +20,11 @@ describe('getArrivalWindow', () => {
     expect((w.end.getTime() - w.start.getTime()) / DAY).toBe(7);
   });
 
-  it('never spans more than 7 days with the store lead time', () => {
-    expect(STORE.leadTimeDays.max - STORE.leadTimeDays.min).toBeLessThanOrEqual(7);
+  it('matches the store lead time exactly and never ends on Shabbat', () => {
+    const span = STORE.leadTimeDays.max - STORE.leadTimeDays.min;
     for (let i = 0; i < 14; i++) {
       const w = getArrivalWindow(new Date(at('2026-11-30').getTime() + i * DAY), STORE.leadTimeDays);
-      expect((w.end.getTime() - w.start.getTime()) / DAY).toBeLessThanOrEqual(7);
+      expect((w.end.getTime() - w.start.getTime()) / DAY).toBe(span);
       expect(w.end.getUTCDay()).not.toBe(6);
     }
   });

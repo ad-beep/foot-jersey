@@ -277,7 +277,6 @@ export function ProductPageClient({ productId, initialJersey, initialJerseys }: 
                   </a>
                 )}
               </div>
-              {!isMystery && <p className="t-meta text-text-muted mt-2">{STORE.productHonesty[locale]}</p>}
             </div>
 
             {/* Size */}

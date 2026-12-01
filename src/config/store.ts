@@ -24,6 +24,21 @@ export const STORE = {
   instagram: 'https://www.instagram.com/foot_jersey4' as string | null,
   tiktok: 'https://www.tiktok.com/@foot.jerseys4' as string | null,
 
+  // Homepage hero photo (owner's own group shot, 1600x900).
+  hero: {
+    image: '/images/hero/crew.jpg',
+    alt: { he: 'חבורה עם הגב למצלמה, כל אחד בחולצת כדורגל אחרת', en: 'A group with their backs to the camera, each in a different football shirt' },
+  },
+
+  // The shirts shown in the latest promoted TikTok video, in the order they
+  // appear. TODO(owner): fill with product ids and the video link after each
+  // campaign. When empty, the homepage row falls back to real best sellers,
+  // then to the newest shirts, and labels itself honestly either way.
+  featuredFromVideo: {
+    productIds: [] as string[],
+    videoUrl: null as string | null,
+  },
+
   stats: {
     ordersDelivered: null as number | null, // TODO(owner): real count from order data
     mysteryBoxesDelivered: null as number | null, // TODO(owner): real count from order data
@@ -39,12 +54,6 @@ export const STORE = {
       en: 'A faulty item is replaced free of charge.',
     } as Bi,
   },
-
-  // TODO(owner): confirm the "replica, not official" wording.
-  productHonesty: {
-    he: 'רפליקה בגרסת אוהד. לא מוצר רשמי של המועדון.',
-    en: 'Fan-version replica. Not official club merchandise.',
-  } as Bi,
 
   about: {
     ownerName: null as string | null, // TODO(owner): a real name for the About page, or leave null
@@ -89,7 +98,7 @@ export const STORE = {
     },
   } as Record<string, MysteryBoxFacts>,
 
-  // Derived from SHIPPING_POLICY.deliveryTime (2–3 weeks → 14–21 days).
+  // Derived from SHIPPING_POLICY.deliveryTime (2–4 weeks → 14–28 days).
   // TODO(owner): confirm this is door to door.
   leadTimeDays: {
     min: weeksToDays(SHIPPING_POLICY.deliveryTime.min),

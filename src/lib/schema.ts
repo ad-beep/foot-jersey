@@ -25,7 +25,7 @@ export function organizationSchema() {
         },
         image: `${SITE_URL}/favicon.svg`,
         description:
-          'FootJersey sells fan-version football shirts from every league, made to order and shipped across Israel in 2–3 weeks. Bit and card payment. Faulty items are replaced free of charge.',
+          'FootJersey sells high-quality football shirts from every league, made to order and shipped across Israel in 2–4 weeks. Bit, PayPal and card payment. Faulty items are replaced free of charge.',
         foundingDate: '2023',
         address: {
           '@type': 'PostalAddress',
@@ -61,7 +61,7 @@ export function organizationSchema() {
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
         name: SITE_NAME,
-        description: 'Fan-version football shirts shipped across Israel. Clubs, nations, retro and kids.',
+        description: 'High-quality football shirts shipped across Israel. Clubs, nations, retro and kids.',
         publisher: { '@id': `${SITE_URL}/#organization` },
         inLanguage: ['en', 'he'],
         potentialAction: [
@@ -127,7 +127,7 @@ export function productSchema(p: ProductSchemaInput) {
     '@type': 'Product',
     '@id': `${p.url}#product`,
     name: p.name,
-    description: p.description || `${p.name}, fan-version football shirt. ${p.league ? `League: ${p.league}.` : ''} ${p.season ? `Season: ${p.season}.` : ''} Ships to Israel.`,
+    description: p.description || `${p.name}, football shirt. ${p.league ? `League: ${p.league}.` : ''} ${p.season ? `Season: ${p.season}.` : ''} Ships to Israel.`,
     image: [p.imageUrl, ...(p.additionalImages || [])].filter(Boolean),
     sku: p.sku || p.id,
     brand: {
@@ -169,8 +169,8 @@ export function productSchema(p: ProductSchemaInput) {
           },
           transitTime: {
             '@type': 'QuantitativeValue',
-            minValue: 11,
-            maxValue: 18,
+            minValue: 13,
+            maxValue: 25,
             unitCode: 'DAY',
           },
         },
@@ -299,7 +299,7 @@ export function localBusinessSchema() {
       addressLocality: 'Israel',
     },
     currenciesAccepted: 'ILS',
-    paymentAccepted: 'BIT, Credit Card',
+    paymentAccepted: 'BIT, PayPal, Credit Card',
     openingHours: 'Mo-Su',
     priceRange: '₪100-₪125',
     image: `${SITE_URL}/favicon.svg`,

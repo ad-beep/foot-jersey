@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'FootJersey',
     short_name: 'FootJersey',
-    description: 'Fan-version football shirts from every league, made to order and shipped across Israel.',
+    description: 'High-quality football shirts from every league, made to order and shipped across Israel.',
     start_url: '/en',
     display: 'standalone',
-    background_color: '#FBF9F5',
-    theme_color: '#FBF9F5',
+    background_color: '#F3ECDF',
+    theme_color: '#F3ECDF',
     orientation: 'portrait-primary',
     categories: ['shopping', 'sports'],
     icons: [

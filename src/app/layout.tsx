@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: '%s | FootJersey',
   },
   description:
-    "Fan-version football shirts from every league, made to order and shipped across Israel. Name and number printing, Bit or card payment. חולצות כדורגל בגרסת אוהד מכל הליגות, מיוצרות בהזמנה.",
+    "High-quality football shirts from every league, made to order and shipped across Israel. Name and number printing, Bit, PayPal or card payment. חולצות כדורגל באיכות גבוהה מכל הליגות, מיוצרות בהזמנה.",
   keywords: [
     // English
     'football jerseys', 'soccer jerseys', 'buy football jersey Israel',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Football shirts from every league',
     description:
-      'Fan-version football shirts from every league. Made to order, shipped across Israel in 2–3 weeks.',
+      'High-quality football shirts from every league. Made to order, shipped across Israel in 2–4 weeks.',
     siteName: 'FootJersey',
     locale: 'en_US',
     alternateLocale: 'he_IL',
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Football shirts from every league',
     description:
-      'Fan-version football shirts from every league. Made to order, shipped across Israel.',
+      'High-quality football shirts from every league. Made to order, shipped across Israel.',
     images: [`${SITE_URL}/opengraph-image`],
   },
   robots: {
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#FBF9F5',
+  themeColor: '#F3ECDF',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

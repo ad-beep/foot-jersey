@@ -267,7 +267,7 @@ export async function sendOrderConfirmation(opts: SendOrderConfirmationOptions):
       </div>
 
       <div class="info-box success">
-        🚀 We typically ship within 2–3 weeks. You'll receive a shipping notification once your order is on its way.
+        🚀 We typically ship within 2–4 weeks. You'll receive a shipping notification once your order is on its way.
       </div>
 
       <a href="${SITE_URL}" class="cta-button">Continue Shopping</a>
@@ -333,7 +333,7 @@ export async function sendBitPendingEmail(opts: SendBitPendingOptions): Promise<
         <strong>What happens next?</strong><br><br>
         1. We verify your BIT transfer manually (usually within a few hours).<br>
         2. Once confirmed, you'll receive a <strong>second email</strong> confirming your order is being prepared.<br>
-        3. Your jerseys will be shipped within 2–3 weeks after confirmation.
+        3. Your jerseys will be shipped within 2–4 weeks after confirmation.
       </div>
 
       <p style="font-size:13px;color:#666;margin-bottom:24px;">
@@ -411,7 +411,7 @@ export async function sendBitApprovedEmail(opts: {
       ${addressHtml}
 
       <div class="info-box success">
-        🚀 Your jerseys are being prepared and will be shipped within 2–3 weeks. You'll receive another email with tracking info once shipped!
+        🚀 Your jerseys are being prepared and will be shipped within 2–4 weeks. You'll receive another email with tracking info once shipped!
       </div>
 
       <a href="${SITE_URL}" class="cta-button">Continue Shopping</a>
@@ -576,8 +576,8 @@ export async function sendAbandonedCartEmail(opts: {
 
       <div class="info-box success" style="margin-top:20px;">
         ${isHe
-          ? '🚚 משלוח חינם על 3 פריטים ומעלה · תשלום מאובטח ב-BIT או כרטיס אשראי'
-          : '🚚 Free shipping on 3+ items · Secure checkout with BIT or card'}
+          ? '🚚 משלוח חינם על 3 פריטים ומעלה · תשלום מאובטח ב-BIT, PayPal או כרטיס אשראי'
+          : '🚚 Free shipping on 3+ items · Secure checkout with BIT, PayPal or card'}
       </div>
     </div>`;
 
@@ -641,7 +641,7 @@ export async function sendMarketingWelcomeEmail(opts: {
       </div>
 
       <div class="info-box success" style="margin-bottom:24px;">
-        🚚 Free shipping on 3+ items &nbsp;·&nbsp; BIT &amp; card accepted &nbsp;·&nbsp; 300+ jerseys in stock
+        🚚 Free shipping on 3+ items &nbsp;·&nbsp; BIT, PayPal &amp; card accepted &nbsp;·&nbsp; 300+ jerseys in stock
       </div>
 
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
@@ -857,7 +857,7 @@ export async function sendMarketingBlastEmail(opts: { to: string; dayIndex: numb
       </table>
 
       <div class="info-box success" style="margin-bottom:24px;">
-        🚚 Free shipping on 3+ jerseys &nbsp;·&nbsp; BIT &amp; card accepted &nbsp;·&nbsp; Ships to Israel &amp; worldwide
+        🚚 Free shipping on 3+ jerseys &nbsp;·&nbsp; BIT, PayPal &amp; card accepted &nbsp;·&nbsp; Ships to Israel &amp; worldwide
       </div>
 
       <a href="${SITE_URL}" class="cta-button">Shop All Jerseys</a>

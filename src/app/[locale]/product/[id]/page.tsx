@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: { params: { locale: string; i
   const title = pageTitle(jersey, locale);
   const league = (isHe ? LEAGUE_HE : LEAGUE_EN)[jersey.league] ?? '';
   const description = isHe
-    ? `${title}${league ? `, ${league}` : ''}. רפליקה בגרסת אוהד, ₪${jersey.price}. שם ומספר ב-₪10. מיוצרת בהזמנה, מגיעה תוך 2–3 שבועות.`
-    : `${title}${league ? `, ${league}` : ''}. Fan-version replica, ₪${jersey.price}. Name and number for ₪10. Made to order, arrives in 2–3 weeks.`;
+    ? `${title}${league ? `, ${league}` : ''}. ₪${jersey.price}. שם ומספר ב-₪10. מיוצרת בהזמנה, מגיעה תוך 2–4 שבועות.`
+    : `${title}${league ? `, ${league}` : ''}. ₪${jersey.price}. Name and number for ₪10. Made to order, arrives in 2–4 weeks.`;
   const imageUrl = jersey.imageUrl ? `${SITE_URL}${getImageUrl(jersey.imageUrl)}` : `${SITE_URL}/opengraph-image`;
 
   return {
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: { locale: string
   const structuredData = productSchema({
     id: jersey.id,
     name: pageTitle(jersey, locale),
-    description: `${enTitle}. Fan-version replica (not official club merchandise) from ${leagueEn}. Made to order and shipped to Israel.`,
+    description: `${enTitle}. Football shirt from ${leagueEn}. Made to order and shipped to Israel.`,
     imageUrl: `${SITE_URL}${getImageUrl(jersey.imageUrl)}`,
     additionalImages: jersey.additionalImages?.map((u) => `${SITE_URL}${getImageUrl(u)}`),
     price: jersey.price,
