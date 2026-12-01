@@ -37,8 +37,8 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'retro',
     categorySlug: 'retro',
-    accent: '#C8A24B',
-    bgFrom: 'rgba(200,162,75,0.06)',
+    accent: '#FFC933',
+    bgFrom: 'rgba(255,201,51,0.06)',
     en: {
       name: 'Retro Classics',
       kicker: 'Archive · 1990–2010',
@@ -71,8 +71,8 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'world-cup-2026',
     categorySlug: 'world-cup',
-    accent: '#1A5C44',
-    bgFrom: 'rgba(15,61,46,0.08)',
+    accent: '#35C468',
+    bgFrom: 'rgba(30,157,75,0.08)',
     en: {
       name: 'World Cup 2026',
       kicker: 'National Teams · USA / Canada / Mexico',
@@ -105,8 +105,8 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'drip',
     categorySlug: 'drip',
-    accent: '#FF4D2E',
-    bgFrom: 'rgba(255,77,46,0.05)',
+    accent: '#E8362B',
+    bgFrom: 'rgba(232,54,43,0.05)',
     en: {
       name: 'Drip',
       kicker: 'Street Culture · Limited Drops',
@@ -139,7 +139,7 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'stussy-edition',
     categorySlug: 'stussy-edition',
-    accent: '#C8A24B',
+    accent: '#FFC933',
     bgFrom: 'rgba(30,20,60,0.15)',
     en: {
       name: 'Stussy Edition',

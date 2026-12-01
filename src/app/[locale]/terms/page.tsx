@@ -27,7 +27,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'הזמנות ותשלומים',
-          body: 'כל המחירים מוצגים בשקלים חדשים (₪). תשלום מתבצע דרך PayPal או BIT. לאחר אישור הזמנה, היא תעובד ותישלח לפי מדיניות המשלוח שלנו. אנחנו שומרים את הזכות לבטל הזמנות חשודות.',
+          body: 'כל המחירים מוצגים בשקלים חדשים (₪). תשלום מתבצע דרך BIT או כרטיס אשראי. לאחר אישור הזמנה, היא תעובד ותישלח לפי מדיניות המשלוח שלנו. אנחנו שומרים את הזכות לבטל הזמנות חשודות.',
         },
         {
           title: 'משלוח',
@@ -53,7 +53,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
         },
         {
           title: 'Orders & Payments',
-          body: 'All prices are displayed in Israeli New Shekels (₪). Payment is processed through PayPal or BIT. Once an order is confirmed, it will be processed and shipped per our shipping policy. We reserve the right to cancel suspicious orders.',
+          body: 'All prices are displayed in Israeli New Shekels (₪). Payment is processed through BIT or credit card. Once an order is confirmed, it will be processed and shipped per our shipping policy. We reserve the right to cancel suspicious orders.',
         },
         {
           title: 'Shipping',
@@ -85,7 +85,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
             fontFamily: 'Playfair Display, serif',
             fontWeight: 900,
             fontSize: 'clamp(6rem, 20vw, 14rem)',
-            color: 'rgba(200,162,75,0.04)',
+            color: 'rgba(255,201,51,0.04)',
             letterSpacing: '-0.06em',
             lineHeight: 1,
             top: '50%',
@@ -129,9 +129,9 @@ export default async function TermsPage({ params }: { params: { locale: string }
           <span
             className="inline-flex items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-full"
             style={{
-              backgroundColor: 'rgba(200,162,75,0.08)',
-              border: '1px solid rgba(200,162,75,0.18)',
-              color: 'rgba(200,162,75,0.7)',
+              backgroundColor: 'rgba(255,201,51,0.08)',
+              border: '1px solid rgba(255,201,51,0.18)',
+              color: 'rgba(255,201,51,0.7)',
             }}
           >
             <span
@@ -155,7 +155,7 @@ export default async function TermsPage({ params }: { params: { locale: string }
               <div
                 className="shrink-0 w-px mt-1"
                 style={{
-                  background: 'linear-gradient(to bottom, rgba(200,162,75,0.6), rgba(200,162,75,0.08))',
+                  background: 'linear-gradient(to bottom, rgba(255,201,51,0.6), rgba(255,201,51,0.08))',
                   alignSelf: 'stretch',
                   minHeight: '100%',
                 }}
@@ -179,8 +179,8 @@ export default async function TermsPage({ params }: { params: { locale: string }
         <div
           className="mt-14 rounded-2xl p-6 md:p-8"
           style={{
-            backgroundColor: 'rgba(200,162,75,0.05)',
-            border: '1px solid rgba(200,162,75,0.15)',
+            backgroundColor: 'rgba(255,201,51,0.05)',
+            border: '1px solid rgba(255,201,51,0.15)',
           }}
         >
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] mb-3" style={{ color: 'var(--gold)' }}>
@@ -203,8 +203,8 @@ export default async function TermsPage({ params }: { params: { locale: string }
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] px-5 py-3 rounded-xl transition-all duration-200"
             style={{
-              backgroundColor: 'rgba(200,162,75,0.12)',
-              border: '1px solid rgba(200,162,75,0.35)',
+              backgroundColor: 'rgba(255,201,51,0.12)',
+              border: '1px solid rgba(255,201,51,0.35)',
               color: 'var(--gold)',
             }}
           >

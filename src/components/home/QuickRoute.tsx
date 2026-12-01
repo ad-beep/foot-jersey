@@ -18,8 +18,8 @@ const TILES = [
 ] as const;
 
 function toneStyle(tone: string): React.CSSProperties {
-  if (tone === 'gold') return { background: 'linear-gradient(150deg, rgba(200,162,75,0.16), rgba(200,162,75,0.03))', borderColor: 'rgba(200,162,75,0.3)' };
-  if (tone === 'flare') return { background: 'linear-gradient(150deg, rgba(255,77,46,0.16), rgba(255,77,46,0.03))', borderColor: 'rgba(255,77,46,0.3)' };
+  if (tone === 'gold') return { background: 'linear-gradient(150deg, rgba(255,201,51,0.16), rgba(255,201,51,0.03))', borderColor: 'rgba(255,201,51,0.3)' };
+  if (tone === 'flare') return { background: 'linear-gradient(150deg, rgba(232,54,43,0.16), rgba(232,54,43,0.03))', borderColor: 'rgba(232,54,43,0.3)' };
   return { background: 'linear-gradient(150deg, #1a1a1e, #101013)', borderColor: 'var(--border)' };
 }
 
@@ -38,7 +38,7 @@ export function QuickRoute() {
   return (
     <section
       className="px-4 md:px-6 py-10 md:py-12"
-      style={{ background: 'linear-gradient(180deg, rgba(200,162,75,0.05), transparent)', borderBottom: '1px solid var(--border)' }}
+      style={{ background: 'linear-gradient(180deg, rgba(255,201,51,0.05), transparent)', borderBottom: '1px solid var(--border)' }}
       aria-label={isHe ? 'מה אתה מחפש' : 'What are you looking for'}
     >
       <div className="max-w-[760px] mx-auto">
@@ -71,7 +71,7 @@ export function QuickRoute() {
               <button
                 type="submit"
                 className="shrink-0 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors"
-                style={{ backgroundColor: 'rgba(200,162,75,0.14)', color: 'var(--gold)', border: '1px solid rgba(200,162,75,0.3)' }}
+                style={{ backgroundColor: 'rgba(255,201,51,0.14)', color: 'var(--gold)', border: '1px solid rgba(255,201,51,0.3)' }}
               >
                 {isHe ? 'חפש' : 'Go'}
               </button>

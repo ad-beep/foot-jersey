@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Shop premium football jerseys from every league. Fast shipping to Israel.',
     start_url: '/en',
     display: 'standalone',
-    background_color: '#0A0A0B',
-    theme_color: '#C8A24B',
+    background_color: '#0A0C0B',
+    theme_color: '#FFC933',
     orientation: 'portrait-primary',
     categories: ['shopping', 'sports'],
     icons: [

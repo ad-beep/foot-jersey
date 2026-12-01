@@ -153,7 +153,7 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
       <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center" style={{ backgroundColor: 'var(--ink)' }}>
         <div
           className="w-16 h-16 rounded-full flex items-center justify-center mb-5"
-          style={{ backgroundColor: 'rgba(200,162,75,0.10)', border: '2px solid rgba(200,162,75,0.25)' }}
+          style={{ backgroundColor: 'rgba(255,201,51,0.10)', border: '2px solid rgba(255,201,51,0.25)' }}
         >
           <CheckCircle2 className="w-8 h-8" style={{ color: 'var(--gold)' }} />
         </div>
@@ -185,14 +185,14 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
               : 'We\'re still loading your order details. Please refresh in a moment — if you receive a confirmation email, your order is safely saved.'}
           </p>
           {supportRef && (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, backgroundColor: 'rgba(200,162,75,0.10)', border: '1px solid rgba(200,162,75,0.22)', borderRadius: 100, padding: '8px 20px', fontSize: 13, fontFamily: 'monospace', color: '#C8A24B', marginBottom: 24 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,201,51,0.10)', border: '1px solid rgba(255,201,51,0.22)', borderRadius: 100, padding: '8px 20px', fontSize: 13, fontFamily: 'monospace', color: '#FFC933', marginBottom: 24 }}>
               {isHe ? 'קוד הזמנה:' : 'Order ref:'} {supportRef}
             </div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <button
               onClick={() => window.location.reload()}
-              style={{ display: 'block', backgroundColor: 'var(--flare)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '13px 20px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 0 24px rgba(255,77,46,0.3)' }}
+              style={{ display: 'block', backgroundColor: 'var(--flare)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '13px 20px', borderRadius: 12, border: 'none', cursor: 'pointer', boxShadow: '0 0 24px rgba(232,54,43,0.3)' }}
             >
               {isHe ? 'רענן' : 'Refresh'}
             </button>
@@ -214,9 +214,9 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
   const orderRef = order.id.slice(0, 8).toUpperCase();
 
   // ── colour tokens (inline so no CSS vars needed in inline styles)
-  const gold = '#C8A24B';
-  const goldFaint = 'rgba(200,162,75,0.10)';
-  const goldBorder = 'rgba(200,162,75,0.22)';
+  const gold = '#FFC933';
+  const goldFaint = 'rgba(255,201,51,0.10)';
+  const goldBorder = 'rgba(255,201,51,0.22)';
   const amber = '#FFBE32';
   const amberFaint = 'rgba(255,190,50,0.08)';
   const amberBorder = 'rgba(255,190,50,0.18)';
@@ -444,7 +444,7 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
             </Link>
             <Link
               href={`/${locale}/discover`}
-              style={{ flex: '2 1 0', minWidth: 140, textAlign: 'center', backgroundColor: 'var(--flare)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '13px 20px', borderRadius: 12, textDecoration: 'none', display: 'block', boxShadow: '0 0 24px rgba(255,77,46,0.3)' }}
+              style={{ flex: '2 1 0', minWidth: 140, textAlign: 'center', backgroundColor: 'var(--flare)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '13px 20px', borderRadius: 12, textDecoration: 'none', display: 'block', boxShadow: '0 0 24px rgba(232,54,43,0.3)' }}
             >
               {isHe ? 'המשך קנייה' : 'Continue Shopping'}
             </Link>
@@ -461,7 +461,7 @@ export function OrderConfirmedClient({ allJerseys = [] }: { allJerseys?: Jersey[
         return (
           <div style={{ maxWidth: 680, margin: '32px auto 0' }}>
             <p
-              style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.25em', color: 'rgba(200,162,75,0.7)', marginBottom: 8 }}
+              style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.25em', color: 'rgba(255,201,51,0.7)', marginBottom: 8 }}
             >
               {isHe ? 'בחירות מותאמות' : 'Curated For You'}
             </p>

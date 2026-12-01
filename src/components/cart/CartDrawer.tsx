@@ -125,7 +125,7 @@ function FreeShippingIndicator({ itemCount, isHe }: { itemCount: number; isHe: b
   const progress = Math.min(itemCount / threshold, 1);
 
   return (
-    <div className="px-6 py-3" style={{ backgroundColor: 'rgba(200,162,75,0.04)', borderBottom: '1px solid var(--border)' }}>
+    <div className="px-6 py-3" style={{ backgroundColor: 'rgba(255,201,51,0.04)', borderBottom: '1px solid var(--border)' }}>
       <div className="flex items-center gap-2 mb-2">
         <Truck className="w-4 h-4 shrink-0" style={{ color: progress >= 1 ? 'var(--gold)' : 'var(--text-muted)' }} />
         <p className="text-xs" style={{ color: progress >= 1 ? 'var(--gold)' : 'var(--text-secondary)' }}>
@@ -222,7 +222,7 @@ export function CartDrawer({ dict: _dict }: CartDrawerProps) {
                 {hasItems && (
                   <span
                     className="text-xs font-bold px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: 'rgba(200,162,75,0.12)', color: 'var(--gold)' }}
+                    style={{ backgroundColor: 'rgba(255,201,51,0.12)', color: 'var(--gold)' }}
                   >
                     {itemCount}
                   </span>
@@ -293,7 +293,7 @@ export function CartDrawer({ dict: _dict }: CartDrawerProps) {
                 <div className="flex-1 flex flex-col items-center justify-center gap-4 px-6 text-center">
                   <div
                     className="w-16 h-16 rounded-full flex items-center justify-center"
-                    style={{ backgroundColor: 'rgba(200,162,75,0.08)', border: '1px solid rgba(200,162,75,0.15)' }}
+                    style={{ backgroundColor: 'rgba(255,201,51,0.08)', border: '1px solid rgba(255,201,51,0.15)' }}
                   >
                     <ShoppingBag className="w-7 h-7" style={{ color: 'var(--gold)' }} />
                   </div>

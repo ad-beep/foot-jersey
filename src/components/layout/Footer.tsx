@@ -105,7 +105,7 @@ export function Footer() {
             <div className={`flex items-center gap-2 mb-5 ${isHe ? 'flex-row-reverse' : ''}`}>
               <div className="flex items-center gap-0.5">
                 {[1,2,3,4,5].map((s) => (
-                  <svg key={s} className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" style={{ color: s <= Math.round(AGGREGATE_RATING.ratingValue) ? '#C8A24B' : '#2a2a2d' }}>
+                  <svg key={s} className="w-3 h-3" viewBox="0 0 20 20" fill="currentColor" style={{ color: s <= Math.round(AGGREGATE_RATING.ratingValue) ? '#FFC933' : '#2a2a2d' }}>
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
                 ))}
@@ -176,16 +176,17 @@ export function Footer() {
             <span className="font-mono text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
               {isHe ? 'תשלום מאובטח' : 'Secure Payment'}
             </span>
-            {/* PayPal badge */}
+            {/* Card badge */}
             <div
               className="flex items-center gap-1.5 px-3 py-1.5 rounded"
               style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
             >
-              <svg viewBox="0 0 101 32" className="h-4" fill="currentColor" style={{ color: '#003087' }}>
-                <path fill="#003087" d="M12.237 2.8H5.207c-.48 0-.89.35-.97.825L1.01 27.475c-.057.332.2.633.535.633H5.64c.48 0 .89-.35.97-.825l.81-5.136c.079-.476.49-.826.97-.826h2.265c4.719 0 7.44-2.283 8.153-6.806.32-1.977.013-3.53-.913-4.617-.999-1.187-2.77-1.815-4.658-1.815v-.282zm.827 6.702c-.391 2.565-2.352 2.565-4.25 2.565h-1.078l.757-4.797c.046-.28.29-.487.573-.487h.494c1.292 0 2.512 0 3.14.737.374.44.489 1.096.364 1.982z"/>
-                <path fill="#009cde" d="M35.714 9.405h-4.1c-.284 0-.528.207-.573.487l-1.668 10.57-.166 1.051c-.058.332.198.632.535.632h3.667c.48 0 .89-.35.97-.826l1.669-10.578.168-1.068c.055-.331-.2-.631-.534-.631l-.168.363zm3.43 0h-4.098c-.284 0-.528.207-.573.487l-.094.595-.166 1.051-1.575 9.977-.168 1.068c-.057.332.2.633.535.633h3.667c.48 0 .89-.35.97-.826l1.67-10.578.168-1.068c.055-.331-.2-.631-.535-.631l-.168.292z"/>
+              <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" style={{ color: 'rgba(255,255,255,0.7)' }}>
+                <rect x="1" y="4" width="18" height="13" rx="2" />
+                <path d="M1 8h18" />
+                <path d="M5 13h3" strokeWidth={2} strokeLinecap="round" />
               </svg>
-              <span className="font-mono text-[9px] text-white" style={{ opacity: 0.7 }}>PayPal</span>
+              <span className="font-mono text-[9px] text-white" style={{ opacity: 0.7 }}>{isHe ? 'אשראי' : 'Card'}</span>
             </div>
             {/* BIT badge */}
             <div

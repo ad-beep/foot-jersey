@@ -125,7 +125,7 @@ export function BitPayment({
       <div className="text-center space-y-3">
         <div
           className="w-12 h-12 rounded-full flex items-center justify-center mx-auto"
-          style={{ backgroundColor: 'rgba(200,162,75,0.12)' }}
+          style={{ backgroundColor: 'rgba(255,201,51,0.12)' }}
         >
           <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--gold)' }} />
         </div>
@@ -146,9 +146,9 @@ export function BitPayment({
       <div className="text-center space-y-4">
         <div
           className="w-12 h-12 rounded-full flex items-center justify-center mx-auto"
-          style={{ backgroundColor: 'rgba(255,77,46,0.12)' }}
+          style={{ backgroundColor: 'rgba(232,54,43,0.12)' }}
         >
-          <AlertTriangle className="w-6 h-6" style={{ color: '#FF4D2E' }} />
+          <AlertTriangle className="w-6 h-6" style={{ color: '#E8362B' }} />
         </div>
         <p className="text-sm text-white font-medium">
           {isHe ? 'פג תוקף הזמן' : 'Session Expired'}
@@ -183,19 +183,19 @@ export function BitPayment({
       <div
         className="flex items-center justify-between px-3 py-2 rounded-lg"
         style={{
-          backgroundColor: secondsLeft < 120 ? 'rgba(255,77,46,0.08)' : 'rgba(255,255,255,0.04)',
-          border: `1px solid ${secondsLeft < 120 ? 'rgba(255,77,46,0.3)' : 'var(--border)'}`,
+          backgroundColor: secondsLeft < 120 ? 'rgba(232,54,43,0.08)' : 'rgba(255,255,255,0.04)',
+          border: `1px solid ${secondsLeft < 120 ? 'rgba(232,54,43,0.3)' : 'var(--border)'}`,
         }}
       >
         <div className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5" style={{ color: secondsLeft < 120 ? '#FF4D2E' : 'var(--text-muted)' }} />
-          <span className="text-xs" style={{ color: secondsLeft < 120 ? '#FF4D2E' : 'var(--text-muted)' }}>
+          <Clock className="w-3.5 h-3.5" style={{ color: secondsLeft < 120 ? '#E8362B' : 'var(--text-muted)' }} />
+          <span className="text-xs" style={{ color: secondsLeft < 120 ? '#E8362B' : 'var(--text-muted)' }}>
             {isHe ? 'זמן שנותר להעברה' : 'Time remaining to transfer'}
           </span>
         </div>
         <span
           className="font-mono text-sm font-bold"
-          style={{ color: secondsLeft < 120 ? '#FF4D2E' : 'white' }}
+          style={{ color: secondsLeft < 120 ? '#E8362B' : 'white' }}
         >
           {formatTime(secondsLeft)}
         </span>
@@ -204,7 +204,7 @@ export function BitPayment({
       {/* Owner Details - Send payment to */}
       <div
         className="rounded-xl p-4 space-y-2"
-        style={{ backgroundColor: 'rgba(200,162,75,0.06)', border: '1px solid rgba(200,162,75,0.2)' }}
+        style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.2)' }}
       >
         <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--gold)' }}>
           {isHe ? 'שלח תשלום אל' : 'Send Payment To'}
@@ -232,7 +232,7 @@ export function BitPayment({
               className="p-2 rounded-lg transition-colors"
               style={{
                 backgroundColor: copied
-                  ? 'rgba(200,162,75,0.2)'
+                  ? 'rgba(255,201,51,0.2)'
                   : 'rgba(255,255,255,0.06)',
                 color: copied ? 'var(--gold)' : 'var(--text-muted)',
               }}
@@ -274,15 +274,15 @@ export function BitPayment({
         onClick={handleDeepLink}
         className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2"
         style={{
-          backgroundColor: 'rgba(200,162,75,0.12)',
+          backgroundColor: 'rgba(255,201,51,0.12)',
           color: 'var(--gold)',
-          border: '1px solid rgba(200,162,75,0.35)',
+          border: '1px solid rgba(255,201,51,0.35)',
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(200,162,75,0.22)';
+          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,201,51,0.22)';
         }}
         onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(200,162,75,0.12)';
+          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,201,51,0.12)';
         }}
       >
         <Smartphone className="w-4 h-4" />
@@ -351,8 +351,8 @@ export function BitPayment({
           <div
             className="w-full rounded-lg px-3 py-2.5 text-sm font-bold text-white"
             style={{
-              backgroundColor: 'rgba(200,162,75,0.08)',
-              border: '1px solid rgba(200,162,75,0.3)',
+              backgroundColor: 'rgba(255,201,51,0.08)',
+              border: '1px solid rgba(255,201,51,0.3)',
               direction: 'ltr',
             }}
           >
@@ -366,7 +366,7 @@ export function BitPayment({
         onClick={handleConfirm}
         disabled={loading}
         className="w-full py-3 rounded-xl font-bold text-base transition-all duration-200 disabled:opacity-60"
-        style={{ backgroundColor: 'var(--gold)', color: '#0A0A0B' }}
+        style={{ backgroundColor: 'var(--gold)', color: '#0A0C0B' }}
         onMouseEnter={(e) => {
           if (!loading) (e.currentTarget as HTMLElement).style.opacity = '0.88';
         }}

@@ -97,15 +97,15 @@ export function RetroSpotlight() {
                 className={`group inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white transition-all duration-300 ${isHe ? 'flex-row-reverse' : ''}`}
                 style={{
                   backgroundColor: '#111',
-                  boxShadow: '0 0 24px rgba(200,162,75,0.2)',
+                  boxShadow: '0 0 24px rgba(255,201,51,0.2)',
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.backgroundColor = '#000';
-                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 32px rgba(200,162,75,0.35)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 32px rgba(255,201,51,0.35)';
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLElement).style.backgroundColor = '#111';
-                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 24px rgba(200,162,75,0.2)';
+                  (e.currentTarget as HTMLElement).style.boxShadow = '0 0 24px rgba(255,201,51,0.2)';
                 }}
               >
                 {copy.cta}
@@ -130,7 +130,7 @@ export function RetroSpotlight() {
                   className="flex items-center gap-4 px-5 py-3 rounded-xl"
                   style={{
                     backgroundColor: '#111',
-                    border: '1px solid rgba(200,162,75,0.18)',
+                    border: '1px solid rgba(255,201,51,0.18)',
                     opacity: 1 - i * 0.12,
                     transform: `scale(${1 - i * 0.025})`,
                     transformOrigin: 'left center',
@@ -144,7 +144,7 @@ export function RetroSpotlight() {
                   </span>
                   <div
                     className="w-px self-stretch shrink-0"
-                    style={{ backgroundColor: 'rgba(200,162,75,0.2)' }}
+                    style={{ backgroundColor: 'rgba(255,201,51,0.2)' }}
                   />
                   <span
                     className="font-mono text-[10px] uppercase tracking-[0.15em]"
@@ -157,10 +157,10 @@ export function RetroSpotlight() {
               {/* 50+ badge */}
               <div
                 className="mt-2 flex items-center gap-3 px-5 py-3 rounded-xl"
-                style={{ backgroundColor: 'rgba(200,162,75,0.08)', border: '1px solid rgba(200,162,75,0.3)' }}
+                style={{ backgroundColor: 'rgba(255,201,51,0.08)', border: '1px solid rgba(255,201,51,0.3)' }}
               >
                 <span className="font-playfair font-bold text-2xl" style={{ color: 'var(--gold)' }}>50+</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: 'rgba(200,162,75,0.7)' }}>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: 'rgba(255,201,51,0.7)' }}>
                   {isHe ? 'ערכות קלאסיות זמינות' : 'Classic kits available'}
                 </span>
               </div>

@@ -11,19 +11,8 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Reveal } from '@/components/ui/reveal';
 import Fuse from 'fuse.js';
 import { getJerseyName } from '@/lib/utils';
+import { searchJerseys, buildSearchIndex } from '@/lib/search';
 import type { Jersey } from '@/types';
-
-// ─── Fuse.js searchable shape ────────────────────────────────────────────────
-
-interface SearchableJersey {
-  id: string;
-  nameEn: string;
-  nameHe: string;
-  tags: string;
-  intlTeam: string;
-  league: string;
-  category: string;
-}
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -190,16 +179,6 @@ function collectionMatchesJersey(colId: string, j: Jersey): boolean {
   }
 }
 
-function searchMatchesJersey(j: Jersey, q: string): boolean {
-  const en   = getJerseyName(j, 'en').toLowerCase();
-  const he   = j.teamName.toLowerCase();
-  const tags = j.tags.join(' ').toLowerCase();
-  const intl = (j.internationalTeam || '').toLowerCase();
-  const league = j.league.toLowerCase();
-  const cat  = j.category.toLowerCase();
-  return en.includes(q) || he.includes(q) || tags.includes(q) || intl.includes(q) || league.includes(q) || cat.includes(q);
-}
-
 // ─── Sort ────────────────────────────────────────────────────────────────────
 
 function sortJerseys(jerseys: Jersey[], sort: string): Jersey[] {
@@ -281,41 +260,8 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
   // ── Suggested jerseys (analytics + hype fallback) ──────────────────────────
   const suggestedJerseys = useMemo(() => getSuggestedJerseys(allJerseys, getScore), [allJerseys, getScore]);
 
-  // ── Fuse.js indexes ────────────────────────────────────────────────────────
-
-  // Searchable jersey data for fuzzy matching
-  const searchData = useMemo<SearchableJersey[]>(
-    () =>
-      allJerseys.map((j) => ({
-        id: j.id,
-        nameEn: getJerseyName(j, 'en'),
-        nameHe: j.teamName,
-        tags: j.tags.join(' '),
-        intlTeam: j.internationalTeam || '',
-        league: j.league,
-        category: j.category,
-      })),
-    [allJerseys],
-  );
-
-  const jerseyFuse = useMemo(
-    () =>
-      new Fuse(searchData, {
-        keys: [
-          { name: 'nameEn', weight: 2 },
-          { name: 'nameHe', weight: 2 },
-          { name: 'tags', weight: 1 },
-          { name: 'intlTeam', weight: 1 },
-          { name: 'league', weight: 0.5 },
-          { name: 'category', weight: 0.5 },
-        ],
-        threshold: 0.35,
-        distance: 200,
-        includeScore: true,
-        minMatchCharLength: 2,
-      }),
-    [searchData],
-  );
+  // ── Shared search index (built once, reused as league/collection pools narrow) ──
+  const searchIndex = useMemo(() => buildSearchIndex(allJerseys), [allJerseys]);
 
   // Unique terms index for "Did you mean?" suggestions
   const termsFuse = useMemo(() => {
@@ -357,27 +303,14 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
       pool = pool.filter((j) => selectedCollections.some((c) => collectionMatchesJersey(c, j)));
     }
 
-    // Search (stacks on everything)
+    // Search (stacks on everything) — every query token must match (AND).
     let suggestion: string | null = null;
     if (debouncedQuery.trim()) {
       const q = debouncedQuery.toLowerCase().trim();
+      pool = searchJerseys(pool, debouncedQuery, { index: searchIndex });
 
-      // Try exact matching first
-      const exactResults = pool.filter((j) => searchMatchesJersey(j, q));
-
-      if (exactResults.length > 0) {
-        pool = exactResults;
-      } else {
-        // Fuzzy fallback — search all jerseys, then intersect with current pool
-        const fuseHits = jerseyFuse.search(debouncedQuery.trim());
-        const fuzzyIds = new Set(fuseHits.map((r) => r.item.id));
-        const fuzzyPool = pool.filter((j) => fuzzyIds.has(j.id));
-
-        if (fuzzyPool.length > 0) {
-          pool = fuzzyPool;
-        }
-
-        // Find "Did you mean?" term
+      if (pool.length === 0) {
+        // Did you mean? — fuzzy suggestion only, never widens the result set itself.
         const termHits = termsFuse.search(debouncedQuery.trim());
         if (termHits.length > 0 && (termHits[0].score ?? 1) < 0.4) {
           const best = termHits[0].item.term;
@@ -389,7 +322,7 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
     }
 
     return { filteredJerseys: sortJerseys(pool, sortBy), suggestion };
-  }, [allJerseys, suggestedJerseys, selectedLeagues, selectedCollections, debouncedQuery, sortBy, hasFilters, jerseyFuse, termsFuse]);
+  }, [allJerseys, suggestedJerseys, selectedLeagues, selectedCollections, debouncedQuery, sortBy, hasFilters, searchIndex, termsFuse]);
 
   // ── Analytics: track search queries & matches ──────────────────────────────
   useEffect(() => {
@@ -544,9 +477,9 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
             className="shrink-0 rounded-lg px-3.5 font-mono text-[11px] uppercase tracking-wide transition-all duration-200"
             style={{
               height: 34,
-              backgroundColor: active ? 'rgba(200,162,75,0.12)' : 'rgba(255,255,255,0.04)',
+              backgroundColor: active ? 'rgba(255,201,51,0.12)' : 'rgba(255,255,255,0.04)',
               color: active ? 'var(--gold)' : 'rgba(255,255,255,0.45)',
-              border: active ? '1px solid rgba(200,162,75,0.45)' : '1px solid rgba(255,255,255,0.07)',
+              border: active ? '1px solid rgba(255,201,51,0.45)' : '1px solid rgba(255,255,255,0.07)',
               fontWeight: active ? 600 : 400,
             }}
           >
@@ -622,8 +555,8 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
             className="flex items-center h-11 rounded-xl overflow-hidden transition-all duration-200 mb-4"
             style={{
               backgroundColor: 'var(--steel)',
-              border: `1px solid ${searchFocused ? 'rgba(200,162,75,0.45)' : 'rgba(255,255,255,0.07)'}`,
-              boxShadow: searchFocused ? '0 0 22px rgba(200,162,75,0.09)' : 'none',
+              border: `1px solid ${searchFocused ? 'rgba(255,201,51,0.45)' : 'rgba(255,255,255,0.07)'}`,
+              boxShadow: searchFocused ? '0 0 22px rgba(255,201,51,0.09)' : 'none',
             }}
           >
             <Search
@@ -660,13 +593,13 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
           {/* Desktop: full league + collection groups (room to show everything) */}
           <div className="hidden md:block space-y-3">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2" style={{ color: 'rgba(200,162,75,0.5)' }}>
+              <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2" style={{ color: 'rgba(255,201,51,0.5)' }}>
                 {t.leagues}
               </p>
               {pillRow(LEAGUE_PILLS, selectedLeagues, toggleLeague, t.leagues)}
             </div>
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2" style={{ color: 'rgba(200,162,75,0.5)' }}>
+              <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2" style={{ color: 'rgba(255,201,51,0.5)' }}>
                 {t.collections}
               </p>
               {pillRow(COLLECTION_PILLS, selectedCollections, toggleCollection, t.collections)}
@@ -680,9 +613,9 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
               onClick={() => setFiltersOpen(true)}
               className="shrink-0 flex items-center gap-1.5 h-9 px-3 rounded-lg font-mono text-[11px] uppercase tracking-wide transition-colors"
               style={{
-                backgroundColor: activeFilterCount > 0 ? 'rgba(200,162,75,0.12)' : 'rgba(255,255,255,0.04)',
+                backgroundColor: activeFilterCount > 0 ? 'rgba(255,201,51,0.12)' : 'rgba(255,255,255,0.04)',
                 color: activeFilterCount > 0 ? 'var(--gold)' : 'rgba(255,255,255,0.55)',
-                border: activeFilterCount > 0 ? '1px solid rgba(200,162,75,0.45)' : '1px solid rgba(255,255,255,0.08)',
+                border: activeFilterCount > 0 ? '1px solid rgba(255,201,51,0.45)' : '1px solid rgba(255,255,255,0.08)',
               }}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -723,9 +656,9 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
                     className="shrink-0 rounded-lg px-2.5 font-mono text-[10px] uppercase tracking-wide transition-all duration-200"
                     style={{
                       height: 30,
-                      backgroundColor: active ? 'rgba(200,162,75,0.12)' : 'transparent',
+                      backgroundColor: active ? 'rgba(255,201,51,0.12)' : 'transparent',
                       color: active ? 'var(--gold)' : 'rgba(255,255,255,0.3)',
-                      border: active ? '1px solid rgba(200,162,75,0.35)' : '1px solid rgba(255,255,255,0.06)',
+                      border: active ? '1px solid rgba(255,201,51,0.35)' : '1px solid rgba(255,255,255,0.06)',
                       fontWeight: active ? 600 : 400,
                     }}
                   >
@@ -793,8 +726,8 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
                 onClick={clearAll}
                 className="px-5 py-2.5 rounded-xl font-mono text-[11px] uppercase tracking-wide transition-all duration-200 hover:opacity-80"
                 style={{
-                  backgroundColor: 'rgba(200,162,75,0.1)',
-                  border: '1px solid rgba(200,162,75,0.35)',
+                  backgroundColor: 'rgba(255,201,51,0.1)',
+                  border: '1px solid rgba(255,201,51,0.35)',
                   color: 'var(--gold)',
                 }}
               >
@@ -854,11 +787,11 @@ export function DiscoverClient({ initialJerseys }: { initialJerseys: Jersey[] })
             </div>
             <div className="space-y-5">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2.5" style={{ color: 'rgba(200,162,75,0.5)' }}>{t.leagues}</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2.5" style={{ color: 'rgba(255,201,51,0.5)' }}>{t.leagues}</p>
                 {pillRow(LEAGUE_PILLS, selectedLeagues, toggleLeague, t.leagues, true)}
               </div>
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2.5" style={{ color: 'rgba(200,162,75,0.5)' }}>{t.collections}</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.25em] mb-2.5" style={{ color: 'rgba(255,201,51,0.5)' }}>{t.collections}</p>
                 {pillRow(COLLECTION_PILLS, selectedCollections, toggleCollection, t.collections, true)}
               </div>
             </div>

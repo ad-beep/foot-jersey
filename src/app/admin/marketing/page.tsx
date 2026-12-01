@@ -245,7 +245,7 @@ export default function MarketingPage() {
     <div className="p-6 max-w-5xl">
       <div className="flex items-center justify-between mb-2">
         <h1 className="text-xl font-bold flex items-center gap-2">
-          <Mail className="w-5 h-5" style={{ color: '#C8A24B' }} />
+          <Mail className="w-5 h-5" style={{ color: '#FFC933' }} />
           Marketing
         </h1>
         <button

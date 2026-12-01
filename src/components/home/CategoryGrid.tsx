@@ -70,7 +70,7 @@ const CATEGORIES: CategoryDef[] = [
     symbol: "'90",
     masthead: 'VINTAGE · THE ARCHIVE',
     meta: '1960 — 2005 · CLASSICS',
-    accent: 'rgba(200,162,75,0.8)',
+    accent: 'rgba(255,201,51,0.8)',
     grid: 'min-h-[140px] lg:col-start-5 lg:col-end-7 lg:row-start-4 lg:row-end-5 lg:min-h-0',
     size: 'sm',
   },
@@ -108,7 +108,7 @@ const CATEGORIES: CategoryDef[] = [
     symbol: '25',
     masthead: 'CURRENT · 2025 — 2026',
     meta: 'THIS SEASON · FRESH DROP',
-    accent: 'rgba(15,61,46,1)',
+    accent: 'rgba(30,157,75,1)',
     grid: 'col-span-2 min-h-[180px] lg:col-start-1 lg:col-end-3 lg:row-start-3 lg:row-end-5 lg:min-h-0',
     size: 'lg',
     sub: { en: 'PREMIER LEAGUE · LA LIGA · SERIE A', he: 'פרמייר ליג · לה ליגה · סרייה A' },
@@ -121,7 +121,7 @@ const CATEGORIES: CategoryDef[] = [
     symbol: 'WC',
     masthead: 'FIFA WORLD CUP · 2026',
     meta: 'USA · CANADA · MEXICO',
-    accent: 'rgba(15,61,46,1)',
+    accent: 'rgba(30,157,75,1)',
     grid: 'col-span-2 min-h-[200px] lg:col-start-1 lg:col-end-4 lg:row-start-1 lg:row-end-3 lg:min-h-0',
     size: 'lg',
     sub: { en: 'FRANCE · BRAZIL · ARGENTINA · ENGLAND', he: 'צרפת · ברזיל · ארגנטינה · אנגליה' },
@@ -159,7 +159,7 @@ const CATEGORIES: CategoryDef[] = [
     symbol: '★',
     masthead: 'SPECIAL · LIMITED',
     meta: 'RARE DROPS · NUMBERED',
-    accent: 'rgba(255,77,46,0.8)',
+    accent: 'rgba(232,54,43,0.8)',
     special: true,
     grid: 'min-h-[140px] lg:col-start-3 lg:col-end-5 lg:row-start-4 lg:row-end-5 lg:min-h-0',
     size: 'sm',
@@ -226,7 +226,7 @@ const CATEGORIES: CategoryDef[] = [
     symbol: 'S',
     masthead: 'STUSSY · COLLAB',
     meta: 'STREETWEAR · EXCLUSIVE',
-    accent: 'rgba(200,162,75,0.8)',
+    accent: 'rgba(255,201,51,0.8)',
     special: true,
     grid: 'min-h-[140px] lg:col-start-1 lg:col-end-4 lg:row-start-7 lg:row-end-8 lg:min-h-0',
     size: 'sm',
@@ -318,7 +318,7 @@ export function CategoryGrid() {
                 fontFamily: 'Playfair Display, serif',
                 fontWeight: 900,
                 fontSize: 'clamp(8rem, 22vw, 18rem)',
-                color: 'rgba(200,162,75,0.055)',
+                color: 'rgba(255,201,51,0.055)',
                 letterSpacing: '-0.06em',
                 lineHeight: 0.85,
                 top: '-0.1em',
@@ -364,7 +364,7 @@ export function CategoryGrid() {
                     background: `linear-gradient(135deg, ${accentSplit} 0%, ${cat.bg} 55%, ${cat.bg} 100%)`,
                     backgroundColor: cat.bg,
                     border: cat.special
-                      ? '1px solid rgba(255,77,46,0.22)'
+                      ? '1px solid rgba(232,54,43,0.22)'
                       : '1px solid rgba(255,255,255,0.06)',
                     boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
                   }}
@@ -375,7 +375,7 @@ export function CategoryGrid() {
                   }}
                   onMouseLeave={(e) => {
                     const el = e.currentTarget as HTMLElement;
-                    el.style.borderColor  = cat.special ? 'rgba(255,77,46,0.22)' : 'rgba(255,255,255,0.06)';
+                    el.style.borderColor  = cat.special ? 'rgba(232,54,43,0.22)' : 'rgba(255,255,255,0.06)';
                     el.style.boxShadow    = 'inset 0 1px 0 rgba(255,255,255,0.04)';
                   }}
                 >

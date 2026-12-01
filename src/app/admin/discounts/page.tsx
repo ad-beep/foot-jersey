@@ -44,7 +44,7 @@ function UsageChart({ discounts }: { discounts: Discount[] }) {
                   className="h-full rounded-full transition-all duration-700"
                   style={{
                     width: `${pct}%`,
-                    backgroundColor: uses > 0 ? '#C8A24B' : 'rgba(255,255,255,0.08)',
+                    backgroundColor: uses > 0 ? '#FFC933' : 'rgba(255,255,255,0.08)',
                     minWidth: uses > 0 ? '4px' : undefined,
                   }}
                 />

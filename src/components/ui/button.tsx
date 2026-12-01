@@ -9,11 +9,11 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variantStyles: Record<Variant, string> = {
   primary:
-    'bg-[var(--cta)] text-white font-bold uppercase tracking-wide hover:bg-[var(--cta-hover)] hover:shadow-[0_0_24px_rgba(255,77,46,0.4)] rounded-lg',
+    'bg-[var(--cta)] text-white font-playfair font-extrabold uppercase tracking-wide hover:bg-[var(--cta-hover)] hover:shadow-[0_0_24px_rgba(232,54,43,0.4)] rounded-sm',
   secondary:
-    'bg-transparent border border-[var(--gold)] text-[var(--gold)] hover:bg-[rgba(200,162,75,0.1)] rounded-lg',
+    'bg-transparent border-2 border-[var(--gold)] text-[var(--gold)] font-playfair font-extrabold uppercase tracking-wide hover:bg-[rgba(255,201,51,0.1)] rounded-sm',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.05)] hover:text-white rounded-lg',
+    'bg-transparent text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.05)] hover:text-white rounded-sm',
   icon:
     'bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)] rounded-full',
 };

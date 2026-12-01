@@ -673,7 +673,7 @@ export function ProductPageClient({ productId, initialJersey, initialJerseys }: 
                     </div>
                     <p
                       className="mt-3 p-3 rounded-lg text-xs"
-                      style={{ backgroundColor: 'rgba(200,162,75,0.08)', color: 'rgba(200,162,75,0.8)', border: '1px solid rgba(200,162,75,0.15)' }}
+                      style={{ backgroundColor: 'rgba(255,201,51,0.08)', color: 'rgba(255,201,51,0.8)', border: '1px solid rgba(255,201,51,0.15)' }}
                     >
                       {KIDS_SIZE_GUIDE.note[isHe ? 'he' : 'en']}
                     </p>
@@ -703,7 +703,7 @@ export function ProductPageClient({ productId, initialJersey, initialJerseys }: 
                     </div>
                     <p
                       className="mt-3 p-3 rounded-lg text-xs font-mono uppercase tracking-wide"
-                      style={{ backgroundColor: 'rgba(200,162,75,0.08)', color: 'rgba(200,162,75,0.8)', border: '1px solid rgba(200,162,75,0.15)' }}
+                      style={{ backgroundColor: 'rgba(255,201,51,0.08)', color: 'rgba(255,201,51,0.8)', border: '1px solid rgba(255,201,51,0.15)' }}
                     >
                       {SIZE_GUIDE.playerVersionNote[isHe ? 'he' : 'en']}
                     </p>

@@ -164,7 +164,7 @@ export default function AuthClient() {
         <div className="flex items-center justify-center gap-2 mb-8">
           <span
             className="w-2.5 h-2.5 rounded-full"
-            style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(200,162,75,0.6)' }}
+            style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(255,201,51,0.6)' }}
           />
           <span className="font-playfair font-bold text-white text-xl tracking-tight">
             FootJersey

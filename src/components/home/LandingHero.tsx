@@ -29,19 +29,9 @@ export default function LandingHero() {
     >
       {/* ── Centred hero ── */}
       <div
-        className="flex-1 flex flex-col items-center justify-center text-center px-6 py-10"
-        style={{ backgroundImage: 'radial-gradient(ellipse 80% 60% at 50% 32%, rgba(200,162,75,0.10) 0%, transparent 70%)' }}
+        className="halftone flex-1 flex flex-col items-center justify-center text-center px-6 py-10"
+        style={{ color: 'var(--pitch)', backgroundImage: 'radial-gradient(ellipse 80% 60% at 50% 32%, rgba(30,157,75,0.14) 0%, transparent 70%)' }}
       >
-        {/* Dot grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(200,162,75,0.05) 1px, transparent 1px)',
-            backgroundSize: '30px 30px',
-          }}
-          aria-hidden="true"
-        />
-
         {/* Jersey centrepiece */}
         <div
           className="relative z-10 flex flex-col items-center mb-6"
@@ -50,7 +40,7 @@ export default function LandingHero() {
         >
           <div
             className="absolute pointer-events-none"
-            style={{ width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(200,162,75,0.18) 0%, transparent 70%)', filter: 'blur(20px)' }}
+            style={{ width: 260, height: 260, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,201,51,0.16) 0%, transparent 70%)', filter: 'blur(20px)' }}
           />
           <svg
             viewBox="-130 -100 260 215"
@@ -58,31 +48,32 @@ export default function LandingHero() {
             style={{
               width: 'clamp(150px, 34vw, 220px)',
               height: 'auto',
-              filter: 'drop-shadow(0 6px 30px rgba(200,162,75,0.4)) drop-shadow(0 0 8px rgba(200,162,75,0.2))',
+              filter: 'drop-shadow(0 6px 30px rgba(30,157,75,0.45)) drop-shadow(0 0 8px rgba(255,201,51,0.2))',
               animation: 'heroFloat 4.5s ease-in-out infinite',
             }}
           >
             <defs>
               <linearGradient id="jBody" x1="0%" y1="0%" x2="85%" y2="100%">
-                <stop offset="0%" stopColor="#D4AC50" stopOpacity="0.95" />
-                <stop offset="55%" stopColor="#A07828" stopOpacity="0.92" />
-                <stop offset="100%" stopColor="#6B4E10" stopOpacity="0.9" />
+                <stop offset="0%" stopColor="#35C468" />
+                <stop offset="55%" stopColor="#1E9D4B" />
+                <stop offset="100%" stopColor="#0F6E33" />
               </linearGradient>
             </defs>
             <path
               d="M-28,-88 Q0,-72 28,-88 L72,-82 L124,-50 L112,-8 L62,-16 L62,98 L-62,98 L-62,-16 L-112,-8 L-124,-50 L-72,-82 Z"
               fill="url(#jBody)"
             />
-            <path d="M-28,-88 Q0,-72 28,-88" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeLinecap="round" />
-            <rect x="-62" y="4" width="124" height="7" fill="rgba(255,255,255,0.09)" rx="1" />
-            <text x="0" y="76" textAnchor="middle" fontSize="54" fontWeight="900" letterSpacing="-3" fill="rgba(10,10,11,0.48)" fontFamily="ui-monospace,monospace">10</text>
+            <path d="M-28,-88 Q0,-72 28,-88" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth="2.5" strokeLinecap="round" />
+            {/* Card-yellow trim stripe */}
+            <rect x="-62" y="4" width="124" height="6" fill="#FFC933" rx="1" />
+            <text x="0" y="78" textAnchor="middle" fontSize="58" fontWeight="900" letterSpacing="-3" fill="rgba(10,12,11,0.4)" fontFamily="var(--font-playfair), sans-serif">10</text>
           </svg>
         </div>
 
         {/* Kicker */}
         <p
-          className="section-kicker mb-3 relative z-10"
-          style={{ opacity: 0, animation: 'heroFadeUp 0.5s ease 0.45s forwards' }}
+          className="ticket-stub relative z-10 mb-4 inline-flex items-center font-playfair text-[11px] font-extrabold uppercase tracking-[0.15em] px-4 py-1.5 rounded-sm"
+          style={{ backgroundColor: 'var(--gold)', color: 'var(--ink)', opacity: 0, animation: 'heroFadeUp 0.5s ease 0.45s forwards' }}
         >
           {isHe ? 'מאז 2023 · ישראל · 18 קולקציות' : 'EST. IL · SINCE 2023 · 18 COLLECTIONS'}
         </p>
@@ -118,7 +109,7 @@ export default function LandingHero() {
           <Link
             href={`/${locale}/discover`}
             className="flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-200 active:scale-[0.97] hover:opacity-90"
-            style={{ backgroundColor: 'var(--flare)', color: '#fff', boxShadow: '0 0 32px rgba(255,77,46,0.38)' }}
+            style={{ backgroundColor: 'var(--flare)', color: '#fff', boxShadow: '0 0 32px rgba(232,54,43,0.4)' }}
           >
             {isHe ? 'גלה עוד' : 'Discover more'}
             <svg viewBox="0 0 16 16" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5}>
@@ -149,32 +140,38 @@ export default function LandingHero() {
           </div>
           <span style={{ width: 1, height: 10, backgroundColor: 'var(--border)', display: 'inline-block' }} />
           <span className="font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
-            {isHe ? 'PayPal · ביט · אשראי' : 'PayPal · BIT · Credit Card'}
+            {isHe ? 'ביט · אשראי' : 'BIT · Credit Card'}
           </span>
           <span style={{ width: 1, height: 10, backgroundColor: 'var(--border)', display: 'inline-block' }} />
           <span className="flex items-center gap-1 font-mono text-[10px]" style={{ color: 'var(--muted)' }}>
-            <Truck className="w-2.5 h-2.5 shrink-0" style={{ color: 'rgba(200,162,75,0.65)' }} />
+            <Truck className="w-2.5 h-2.5 shrink-0" style={{ color: 'rgba(255,201,51,0.75)' }} />
             {isHe ? '2–3 שבועות' : '2–3 weeks'}
           </span>
         </div>
       </div>
 
-      {/* ── Ticker ── */}
+      {/* ── Scoreboard ticker ── */}
       <div
-        className="w-full overflow-hidden py-2.5 shrink-0"
-        style={{ borderTop: '1px solid rgba(200,162,75,0.12)', backgroundColor: 'rgba(10,10,11,0.95)' }}
+        className="w-full overflow-hidden py-2.5 shrink-0 flex items-center"
+        style={{ borderTop: '2px solid var(--pitch)', backgroundColor: 'rgba(10,12,11,0.97)' }}
         aria-hidden="true"
       >
-        <div style={{ display: 'flex', whiteSpace: 'nowrap', animation: 'tickerScroll 48s linear infinite', direction: 'ltr' }}>
-          {[0, 1].map((n) => (
-            <span
-              key={n}
-              className="font-mono uppercase shrink-0"
-              style={{ fontSize: '10px', letterSpacing: '0.22em', color: 'rgba(200,162,75,0.42)' }}
-            >
-              {ticker}
-            </span>
-          ))}
+        <span
+          className="shrink-0 w-2 h-2 rounded-full mx-3"
+          style={{ backgroundColor: 'var(--flare)', animation: 'cartPop 1.6s ease-in-out infinite' }}
+        />
+        <div className="overflow-hidden flex-1">
+          <div style={{ display: 'flex', whiteSpace: 'nowrap', animation: 'tickerScroll 48s linear infinite', direction: 'ltr' }}>
+            {[0, 1].map((n) => (
+              <span
+                key={n}
+                className="font-mono uppercase shrink-0"
+                style={{ fontSize: '10px', letterSpacing: '0.22em', color: 'rgba(255,201,51,0.55)' }}
+              >
+                {ticker}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

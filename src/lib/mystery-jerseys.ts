@@ -18,7 +18,7 @@ export interface MysteryAccent {
 
 export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
   'retro-mystery': {
-    symbol: "'90", accent: 'rgba(200,162,75,1)', glow: 'rgba(200,162,75,0.35)', bg: '#120e04',
+    symbol: "'90", accent: 'rgba(255,201,51,1)', glow: 'rgba(255,201,51,0.35)', bg: '#120e04',
     labelEn: 'Retro Mystery', labelHe: 'רטרו מיסטרי',
     hintEn: '1980s — 2005', hintHe: '1980 — 2005',
     descEn: 'A legendary kit from the golden eras. Could be 98 World Cup, a 90s Milan, a classic Barcelona.',
@@ -45,7 +45,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת נבחרת לאומית', 'מונדיאל FIFA 2026', 'כל מדינה'],
   },
   'mixed-mystery': {
-    symbol: '∞', accent: 'rgba(255,77,46,1)', glow: 'rgba(255,77,46,0.35)', bg: '#100302',
+    symbol: '∞', accent: 'rgba(232,54,43,1)', glow: 'rgba(232,54,43,0.35)', bg: '#100302',
     labelEn: 'Mixed Mystery', labelHe: 'מיקס מיסטרי',
     hintEn: 'Total Surprise', hintHe: 'הפתעה מוחלטת',
     descEn: "Our wildcard. Could be retro, current season, World Cup, or special. Maximum surprise.",

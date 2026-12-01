@@ -131,7 +131,7 @@ export function ExitIntentPopup() {
         {/* Discount badge */}
         <div
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono uppercase tracking-wide mb-5"
-          style={{ backgroundColor: 'rgba(200,162,75,0.12)', border: '1px solid rgba(200,162,75,0.3)', color: 'var(--gold)' }}
+          style={{ backgroundColor: 'rgba(255,201,51,0.12)', border: '1px solid rgba(255,201,51,0.3)', color: 'var(--gold)' }}
         >
           🏷️ {isHe ? '10% הנחה' : '10% Off'}
         </div>
@@ -140,7 +140,7 @@ export function ExitIntentPopup() {
           <>
             <div
               className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
-              style={{ backgroundColor: 'rgba(200,162,75,0.12)', border: '2px solid rgba(200,162,75,0.3)' }}
+              style={{ backgroundColor: 'rgba(255,201,51,0.12)', border: '2px solid rgba(255,201,51,0.3)' }}
             >
               <svg className="w-7 h-7" style={{ color: 'var(--gold)' }} fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
@@ -151,7 +151,7 @@ export function ExitIntentPopup() {
             </h2>
             <div
               className="inline-block px-6 py-3 rounded-xl font-mono font-black text-xl tracking-widest mb-3"
-              style={{ backgroundColor: 'rgba(200,162,75,0.1)', border: '1px solid rgba(200,162,75,0.35)', color: 'var(--gold)' }}
+              style={{ backgroundColor: 'rgba(255,201,51,0.1)', border: '1px solid rgba(255,201,51,0.35)', color: 'var(--gold)' }}
             >
               {DISCOUNT_CODE}
             </div>
@@ -184,7 +184,7 @@ export function ExitIntentPopup() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isHe ? 'האימייל שלך' : 'your@email.com'}
                 required
-                className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[rgba(200,162,75,0.4)]"
+                className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-[rgba(255,201,51,0.4)]"
                 style={{
                   backgroundColor: 'rgba(255,255,255,0.05)',
                   border: '1px solid var(--border)',

@@ -31,8 +31,8 @@ export default function ShippingPage({ params }: { params: { locale: string } })
     },
     {
       num: '02',
-      en: { title: 'Checkout',       desc: 'Enter your shipping address and pay securely with PayPal or BIT. Your order is confirmed instantly — no WhatsApp needed.' },
-      he: { title: 'תשלום',           desc: 'הזן את כתובת המשלוח ושלם בצורה מאובטחת עם PayPal או BIT. ההזמנה מאושרת מיד — ללא צורך ב-WhatsApp.' },
+      en: { title: 'Checkout',       desc: 'Enter your shipping address and pay securely with BIT or card. Your order is confirmed instantly — no WhatsApp needed.' },
+      he: { title: 'תשלום',           desc: 'הזן את כתובת המשלוח ושלם בצורה מאובטחת עם BIT או כרטיס אשראי. ההזמנה מאושרת מיד — ללא צורך ב-WhatsApp.' },
     },
     {
       num: '03',
@@ -97,8 +97,8 @@ export default function ShippingPage({ params }: { params: { locale: string } })
             {[
               { en: 'Delivery time',        he: 'זמן אספקה',       value: isHe ? '2–3 שבועות' : '2–3 Weeks',    accent: 'var(--gold)' },
               { en: 'Shipping cost',        he: 'עלות משלוח',      value: '₪15',                                  accent: 'var(--gold)' },
-              { en: 'Free on',              he: 'חינם על',         value: isHe ? '3+ חולצות' : '3+ jerseys',    accent: '#1A5C44' },
-              { en: 'Damaged item?',        he: 'מוצר פגום?',      value: isHe ? 'החלפה חינם' : 'Free Replace', accent: '#1A5C44' },
+              { en: 'Free on',              he: 'חינם על',         value: isHe ? '3+ חולצות' : '3+ jerseys',    accent: '#35C468' },
+              { en: 'Damaged item?',        he: 'מוצר פגום?',      value: isHe ? 'החלפה חינם' : 'Free Replace', accent: '#35C468' },
             ].map((item) => (
               <div key={item.en} className="p-4 rounded-xl" style={{ backgroundColor: 'var(--ink)', border: '1px solid var(--border)' }}>
                 <p className="font-mono text-[9px] uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
@@ -134,7 +134,7 @@ export default function ShippingPage({ params }: { params: { locale: string } })
               left: isHe ? 'auto' : '16px',
               right: isHe ? '16px' : 'auto',
               width: '1px',
-              background: 'linear-gradient(to bottom, var(--gold), rgba(200,162,75,0.1))',
+              background: 'linear-gradient(to bottom, var(--gold), rgba(255,201,51,0.1))',
             }}
             aria-hidden="true"
           />
@@ -153,7 +153,7 @@ export default function ShippingPage({ params }: { params: { locale: string } })
                       className="w-8 h-8 rounded-full flex items-center justify-center font-mono text-[10px]"
                       style={{
                         backgroundColor: i === steps.length - 1 ? 'var(--gold)' : 'var(--steel)',
-                        border: `1px solid ${i === steps.length - 1 ? 'var(--gold)' : 'rgba(200,162,75,0.4)'}`,
+                        border: `1px solid ${i === steps.length - 1 ? 'var(--gold)' : 'rgba(255,201,51,0.4)'}`,
                         color: i === steps.length - 1 ? '#000' : 'var(--gold)',
                       }}
                     >
@@ -262,7 +262,7 @@ export default function ShippingPage({ params }: { params: { locale: string } })
         {/* Contact nudge */}
         <div
           className={`mt-10 p-5 rounded-xl flex items-center gap-4 ${isHe ? 'flex-row-reverse text-right' : ''}`}
-          style={{ backgroundColor: 'rgba(15,61,46,0.2)', border: '1px solid rgba(15,61,46,0.4)' }}
+          style={{ backgroundColor: 'rgba(30,157,75,0.2)', border: '1px solid rgba(30,157,75,0.4)' }}
         >
           <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#25D366' }}>
             <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="currentColor">

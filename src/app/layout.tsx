@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: '%s | FootJersey',
   },
   description:
-    "FootJersey — Israel's top online store for premium football jerseys. Shop all leagues: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Israeli League, Retro Classics, World Cup 2026, Drip, Stussy, and more. Secure PayPal & BIT payments. Fast delivery across Israel. חולצות כדורגל פרמיום לכל אוהד.",
+    "FootJersey — Israel's top online store for premium football jerseys. Shop all leagues: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Israeli League, Retro Classics, World Cup 2026, Drip, Stussy, and more. Secure BIT & card payments. Fast delivery across Israel. חולצות כדורגל פרמיום לכל אוהד.",
   keywords: [
     // English
     'football jerseys', 'soccer jerseys', 'buy football jersey Israel',
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0A0A0B',
+  themeColor: '#0A0C0B',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

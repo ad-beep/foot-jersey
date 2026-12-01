@@ -112,9 +112,9 @@ export function StockAlertModal({ open, onClose, jerseyId, jerseyName, size }: S
               onClick={onClose}
               className="mt-5 w-full h-11 rounded-lg text-sm font-semibold transition-colors"
               style={{
-                backgroundColor: 'rgba(200,162,75,0.12)',
+                backgroundColor: 'rgba(255,201,51,0.12)',
                 color: 'var(--gold)',
-                border: '1px solid rgba(200,162,75,0.4)',
+                border: '1px solid rgba(255,201,51,0.4)',
               }}
             >
               {isHe ? 'סגור' : 'Done'}
@@ -143,7 +143,7 @@ export function StockAlertModal({ open, onClose, jerseyId, jerseyName, size }: S
               className="w-full h-11 rounded-lg px-3 text-sm text-white outline-none transition-colors"
               style={{
                 backgroundColor: 'rgba(255,255,255,0.04)',
-                border: `1px solid ${status === 'error' ? 'rgba(255,77,46,0.5)' : 'var(--border)'}`,
+                border: `1px solid ${status === 'error' ? 'rgba(232,54,43,0.5)' : 'var(--border)'}`,
               }}
               dir={isHe ? 'rtl' : 'ltr'}
             />
@@ -157,7 +157,7 @@ export function StockAlertModal({ open, onClose, jerseyId, jerseyName, size }: S
               style={{
                 backgroundColor: 'var(--flare)',
                 color: '#fff',
-                boxShadow: '0 0 18px rgba(255,77,46,0.25)',
+                boxShadow: '0 0 18px rgba(232,54,43,0.25)',
               }}
             >
               {status === 'sending'

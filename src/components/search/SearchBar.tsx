@@ -7,6 +7,7 @@ import { Search, X } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { getJerseyName } from '@/lib/utils';
 import { CURRENCY } from '@/lib/constants';
+import { searchJerseys, jerseyMatchesQuery } from '@/lib/search';
 import type { Jersey } from '@/types';
 
 // ─── Recent searches helpers ────────────────────────────────────────────────
@@ -59,55 +60,13 @@ function levenshtein(a: string, b: string): number {
   return prev[n];
 }
 
-/** Check if query fuzzy-matches a target word (allows ~30% character errors) */
-function fuzzyWordMatch(query: string, target: string): boolean {
-  if (!target || !query) return false;
-  const q = query.toLowerCase();
-  const t = target.toLowerCase();
-
-  // Exact substring → always match
-  if (t.includes(q)) return true;
-
-  // For short queries (< 4 chars), only allow 1 error
-  // For longer queries, allow roughly 1 error per 3-4 chars
-  const maxDist = q.length < 4 ? 1 : Math.floor(q.length / 3);
-
-  // Check against each word in target
-  const targetWords = t.split(/\s+/);
-  for (const word of targetWords) {
-    if (word.includes(q)) return true;
-    if (word.length >= 3 && q.includes(word)) return true;
-    if (levenshtein(q, word) <= maxDist) return true;
-    // Also check if query is a fuzzy prefix of the word
-    if (word.length >= q.length && levenshtein(q, word.slice(0, q.length)) <= Math.max(1, maxDist - 1)) return true;
-  }
-
-  // Full string distance check for multi-word queries
-  if (levenshtein(q, t) <= maxDist) return true;
-
-  return false;
-}
-
 // ─── Search matching ────────────────────────────────────────────────────────
+// Delegates to the shared search engine (src/lib/search.ts) so the header
+// dropdown, /discover and /search all agree on what "matches" means: every
+// query token must match (AND), not any single word.
 
-function matchesQuery(jersey: Jersey, q: string, locale: 'en' | 'he'): boolean {
-  const name = getJerseyName(jersey, locale);
-  const teamName = jersey.teamName;
-  const altName = getJerseyName(jersey, locale === 'he' ? 'en' : 'he');
-  const tags = jersey.tags.join(' ');
-  const league = jersey.league;
-  const category = jersey.category;
-  const international = jersey.internationalTeam ?? '';
-
-  return (
-    fuzzyWordMatch(q, name) ||
-    fuzzyWordMatch(q, teamName) ||
-    fuzzyWordMatch(q, altName) ||
-    fuzzyWordMatch(q, tags) ||
-    fuzzyWordMatch(q, league) ||
-    fuzzyWordMatch(q, category) ||
-    fuzzyWordMatch(q, international)
-  );
+function matchesQuery(jersey: Jersey, q: string, _locale?: 'en' | 'he'): boolean {
+  return jerseyMatchesQuery(jersey, q);
 }
 
 /** Collect all unique team names from jerseys for "did you mean" suggestions */
@@ -218,11 +177,11 @@ export function SearchBar({ className, mobile, onClose }: SearchBarProps) {
     if (mobile && inputRef.current) inputRef.current.focus();
   }, [mobile]);
 
-  // Filter results (with fuzzy matching)
+  // Filter + rank results (exact team matches first)
   const results = useMemo(() => {
     if (debouncedQuery.length < 2) return [];
-    return jerseys.filter((j) => matchesQuery(j, debouncedQuery, locale));
-  }, [debouncedQuery, jerseys, locale]);
+    return searchJerseys(jerseys, debouncedQuery);
+  }, [debouncedQuery, jerseys]);
 
   // "Did you mean?" suggestion (only when no results from exact match)
   const suggestion = useMemo(() => {

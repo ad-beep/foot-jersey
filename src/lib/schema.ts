@@ -24,7 +24,7 @@ export function organizationSchema() {
         },
         image: `${SITE_URL}/favicon.svg`,
         description:
-          'FootJersey is Israel\'s leading online store for premium football jerseys. We carry over 18 collections including Premier League, La Liga, Serie A, Bundesliga, Retro Classics, World Cup 2026, and special editions. Fast shipping across Israel, secure PayPal and BIT payments. Free replacement for damaged goods.',
+          'FootJersey is Israel\'s leading online store for premium football jerseys. We carry over 18 collections including Premier League, La Liga, Serie A, Bundesliga, Retro Classics, World Cup 2026, and special editions. Fast shipping across Israel, secure BIT and card payments. Free replacement for damaged goods.',
         foundingDate: '2023',
         address: {
           '@type': 'PostalAddress',
@@ -298,7 +298,7 @@ export function localBusinessSchema() {
       addressLocality: 'Israel',
     },
     currenciesAccepted: 'ILS',
-    paymentAccepted: 'PayPal, BIT',
+    paymentAccepted: 'BIT, Credit Card',
     openingHours: 'Mo-Su',
     priceRange: '₪100-₪125',
     image: `${SITE_URL}/favicon.svg`,

@@ -151,7 +151,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
                 className="font-playfair font-bold"
                 style={{
                   fontSize: 'clamp(4rem, 10vw, 8rem)',
-                  color: 'rgba(200,162,75,0.12)',
+                  color: 'rgba(255,201,51,0.12)',
                   lineHeight: 0.9,
                   letterSpacing: '-0.05em',
                 }}
@@ -319,7 +319,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
               <Link
                 href={`/${locale}/discover`}
                 className="inline-flex items-center gap-2 px-7 py-4 rounded-xl font-bold text-sm text-white transition-all duration-200 hover:opacity-90 active:scale-95"
-                style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(255,77,46,0.3)' }}
+                style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(232,54,43,0.3)' }}
               >
                 {isHe ? 'עיין בכל החולצות' : 'Browse All Jerseys'}
                 <svg viewBox="0 0 16 16" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5}>

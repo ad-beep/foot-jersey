@@ -58,7 +58,7 @@ function page(icon: string, heading: string, body: string) {
     .icon{font-size:40px;margin-bottom:20px}
     h1{color:#fff;font-size:20px;margin-bottom:10px}
     p{color:#666;font-size:14px;line-height:1.6}
-    a{color:#C8A24B;text-decoration:none;display:inline-block;margin-top:20px;font-size:14px}
+    a{color:#FFC933;text-decoration:none;display:inline-block;margin-top:20px;font-size:14px}
   </style>
 </head>
 <body>

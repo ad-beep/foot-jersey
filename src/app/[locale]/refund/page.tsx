@@ -69,7 +69,7 @@ export default async function RefundPage({ params }: { params: { locale: string 
             fontFamily: 'Playfair Display, serif',
             fontWeight: 900,
             fontSize: 'clamp(5rem, 18vw, 12rem)',
-            color: 'rgba(200,162,75,0.04)',
+            color: 'rgba(255,201,51,0.04)',
             letterSpacing: '-0.06em',
             lineHeight: 1,
             top: '50%',
@@ -113,9 +113,9 @@ export default async function RefundPage({ params }: { params: { locale: string 
           <span
             className="inline-flex items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-full"
             style={{
-              backgroundColor: 'rgba(200,162,75,0.08)',
-              border: '1px solid rgba(200,162,75,0.18)',
-              color: 'rgba(200,162,75,0.7)',
+              backgroundColor: 'rgba(255,201,51,0.08)',
+              border: '1px solid rgba(255,201,51,0.18)',
+              color: 'rgba(255,201,51,0.7)',
             }}
           >
             <span
@@ -130,13 +130,13 @@ export default async function RefundPage({ params }: { params: { locale: string 
       {/* ── Guarantee banner ────────────────────────────────────────── */}
       <div
         className="border-b"
-        style={{ borderColor: 'var(--border)', backgroundColor: 'rgba(200,162,75,0.04)' }}
+        style={{ borderColor: 'var(--border)', backgroundColor: 'rgba(255,201,51,0.04)' }}
       >
         <div className="max-w-3xl mx-auto px-4 md:px-6 py-5">
           <div className={`flex items-center gap-4 ${isHe ? 'flex-row-reverse' : ''}`}>
             <div
               className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: 'rgba(200,162,75,0.12)', border: '1px solid rgba(200,162,75,0.25)' }}
+              style={{ backgroundColor: 'rgba(255,201,51,0.12)', border: '1px solid rgba(255,201,51,0.25)' }}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" style={{ color: 'var(--gold)' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
@@ -166,7 +166,7 @@ export default async function RefundPage({ params }: { params: { locale: string 
               <div
                 className="shrink-0 w-px mt-1"
                 style={{
-                  background: 'linear-gradient(to bottom, rgba(200,162,75,0.6), rgba(200,162,75,0.08))',
+                  background: 'linear-gradient(to bottom, rgba(255,201,51,0.6), rgba(255,201,51,0.08))',
                   alignSelf: 'stretch',
                   minHeight: '100%',
                 }}
@@ -190,8 +190,8 @@ export default async function RefundPage({ params }: { params: { locale: string 
         <div
           className="mt-14 rounded-2xl p-6 md:p-8"
           style={{
-            backgroundColor: 'rgba(200,162,75,0.05)',
-            border: '1px solid rgba(200,162,75,0.15)',
+            backgroundColor: 'rgba(255,201,51,0.05)',
+            border: '1px solid rgba(255,201,51,0.15)',
           }}
         >
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] mb-3" style={{ color: 'var(--gold)' }}>
@@ -214,8 +214,8 @@ export default async function RefundPage({ params }: { params: { locale: string 
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] px-5 py-3 rounded-xl transition-all duration-200"
             style={{
-              backgroundColor: 'rgba(200,162,75,0.12)',
-              border: '1px solid rgba(200,162,75,0.35)',
+              backgroundColor: 'rgba(255,201,51,0.12)',
+              border: '1px solid rgba(255,201,51,0.35)',
               color: 'var(--gold)',
             }}
           >

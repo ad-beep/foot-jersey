@@ -86,7 +86,7 @@ export function Header({ dict: _dict }: HeaderProps) {
       className={cn('fixed top-0 inset-x-0 z-50 h-16 transition-all duration-300')}
       style={
         scrolled
-          ? { backgroundColor: 'rgba(10,10,11,0.94)', backdropFilter: 'blur(16px)', borderBottom: '1px solid var(--border)' }
+          ? { backgroundColor: 'rgba(10,12,11,0.94)', backdropFilter: 'blur(16px)', borderBottom: '2px solid var(--pitch)' }
           // Subtle top-down scrim keeps the white wordmark/icons legible over
           // light hero imagery before the user scrolls.
           : { background: 'linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0))' }
@@ -100,13 +100,20 @@ export function Header({ dict: _dict }: HeaderProps) {
           className="flex items-center gap-2 shrink-0 group"
           aria-label="FootJersey home"
         >
-          {/* Editorial wordmark */}
+          {/* Scoreboard-tag mark */}
+          <span
+            className="flex items-center justify-center w-7 h-7 rounded-md font-playfair font-black text-[13px] leading-none shrink-0 transition-transform duration-200 group-hover:-rotate-6"
+            style={{ backgroundColor: 'var(--pitch)', color: 'var(--ink)' }}
+            aria-hidden="true"
+          >
+            FJ
+          </span>
           <span className="font-playfair font-bold text-white text-xl tracking-tight leading-none group-hover:opacity-80 transition-opacity">
             FootJersey
           </span>
           <span
-            className="hidden md:block font-mono text-[9px] uppercase tracking-[0.2em] self-end mb-0.5"
-            style={{ color: 'var(--gold)', opacity: 0.8 }}
+            className="ticket-stub hidden md:flex items-center font-playfair text-[10px] font-extrabold uppercase tracking-[0.1em] self-center px-2.5 py-1 rounded-sm"
+            style={{ backgroundColor: 'var(--gold)', color: 'var(--ink)' }}
           >
             IL
           </span>
@@ -183,7 +190,7 @@ export function Header({ dict: _dict }: HeaderProps) {
             onMouseEnter={(e) => {
               const el = e.currentTarget as HTMLElement;
               if (hydrated && firstName) {
-                el.style.backgroundColor = 'rgba(15,61,46,0.15)';
+                el.style.backgroundColor = 'rgba(30,157,75,0.15)';
               } else {
                 el.style.backgroundColor = 'var(--flare-hover)';
               }

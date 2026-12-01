@@ -12,7 +12,7 @@ function StarRating({ rating }: { rating: number }) {
           key={star}
           className="w-3.5 h-3.5"
           viewBox="0 0 20 20"
-          style={{ color: star <= rating ? '#C8A24B' : '#2a2a2d' }}
+          style={{ color: star <= rating ? '#FFC933' : '#2a2a2d' }}
           fill="currentColor"
           aria-hidden="true"
         >
@@ -68,7 +68,7 @@ function ReviewCard({ review, locale }: { review: ReturnType<typeof getSortedRev
             {review.verified && (
               <span
                 className="font-mono text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded"
-                style={{ backgroundColor: 'rgba(15,61,46,0.35)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.2)' }}
+                style={{ backgroundColor: 'rgba(30,157,75,0.35)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.2)' }}
               >
                 {isHe ? '✓ מאומת' : '✓ Verified'}
               </span>
@@ -148,14 +148,14 @@ export function LockerRoom() {
                 </div>
                 <div className={`flex gap-0.5 ${isHe ? 'mr-auto' : 'ml-auto'}`}>
                   {[1,2,3,4,5].map((s) => (
-                    <svg key={s} viewBox="0 0 16 16" className="w-3.5 h-3.5" fill={s <= featured.rating ? '#C8A24B' : '#ccc'}>
+                    <svg key={s} viewBox="0 0 16 16" className="w-3.5 h-3.5" fill={s <= featured.rating ? '#FFC933' : '#ccc'}>
                       <path d="M8 1l1.9 3.9L14 5.6l-3 2.9.7 4.1L8 10.4l-3.7 2.2.7-4.1-3-2.9 4.1-.7z" />
                     </svg>
                   ))}
                 </div>
                 <div
                   className="font-playfair font-bold"
-                  style={{ fontSize: '2.2rem', color: 'rgba(200,162,75,0.25)', letterSpacing: '-0.04em', lineHeight: 1, marginLeft: isHe ? 0 : 'auto', marginRight: isHe ? 'auto' : 0 }}
+                  style={{ fontSize: '2.2rem', color: 'rgba(255,201,51,0.25)', letterSpacing: '-0.04em', lineHeight: 1, marginLeft: isHe ? 0 : 'auto', marginRight: isHe ? 'auto' : 0 }}
                   aria-hidden="true"
                 >
                   {AGGREGATE_RATING.ratingValue}★
@@ -216,7 +216,7 @@ export function LockerRoom() {
                   <rect x="3" y="7" width="10" height="8" rx="1.5" />
                   <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
                 </svg>
-                {isHe ? 'PayPal + BIT מאובטח' : 'Secure · PayPal + BIT'}
+                {isHe ? 'BIT + אשראי מאובטח' : 'Secure · BIT + Card'}
               </span>
             </div>
           </Reveal>

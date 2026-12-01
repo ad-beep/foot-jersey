@@ -8,8 +8,8 @@ export const BOXES = [
     slug: 'retro-mystery',
     price: 100,
     symbol: "'90",
-    accent: 'rgba(200,162,75,1)',
-    accentGlow: 'rgba(200,162,75,0.35)',
+    accent: 'rgba(255,201,51,1)',
+    accentGlow: 'rgba(255,201,51,0.35)',
     bg: '#120e04',
     en: {
       name: 'Retro Mystery',
@@ -68,8 +68,8 @@ export const BOXES = [
     slug: 'mixed-mystery',
     price: 100,
     symbol: '∞',
-    accent: 'rgba(255,77,46,1)',
-    accentGlow: 'rgba(255,77,46,0.35)',
+    accent: 'rgba(232,54,43,1)',
+    accentGlow: 'rgba(232,54,43,0.35)',
     bg: '#100302',
     en: {
       name: 'Mixed Mystery',

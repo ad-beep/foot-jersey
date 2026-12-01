@@ -21,8 +21,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם FootJersey חנות אמיתית? האם אפשר לסמוך עליה?',
     },
     answer: {
-      en: 'Yes, FootJersey is a real, operational online store serving customers across Israel. We use secure PayPal payment processing and replace damaged goods for free. Hundreds of football fans across Israel have ordered from us. You can reach us anytime on WhatsApp at +972-58-414-0508 and follow us on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4) to see our products and customer posts.',
-      he: 'כן, FootJersey היא חנות אינטרנטית אמיתית ופעילה שמשרתת לקוחות בכל רחבי ישראל. אנחנו משתמשים ב-PayPal לתשלום מאובטח ומחליפים מוצרים פגומים בחינם. מאות אוהדי כדורגל בכל ישראל כבר הזמינו אצלנו. תוכל ליצור איתנו קשר בכל עת ב-WhatsApp: 058-414-0508, ולעקוב אחרינו באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
+      en: 'Yes, FootJersey is a real, operational online store serving customers across Israel. We use secure BIT and card payment processing and replace damaged goods for free. Hundreds of football fans across Israel have ordered from us. You can reach us anytime on WhatsApp at +972-58-414-0508 and follow us on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4) to see our products and customer posts.',
+      he: 'כן, FootJersey היא חנות אינטרנטית אמיתית ופעילה שמשרתת לקוחות בכל רחבי ישראל. אנחנו משתמשים ב-BIT ובכרטיס אשראי לתשלום מאובטח ומחליפים מוצרים פגומים בחינם. מאות אוהדי כדורגל בכל ישראל כבר הזמינו אצלנו. תוכל ליצור איתנו קשר בכל עת ב-WhatsApp: 058-414-0508, ולעקוב אחרינו באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
     },
   },
   {
@@ -33,8 +33,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם בטוח לשלם ב-FootJersey?',
     },
     answer: {
-      en: 'Absolutely. We use PayPal — the world\'s most trusted payment platform — and BIT, Israel\'s official instant payment service. We never store your card details on our servers. All transactions are processed through these secure, trusted payment systems.',
-      he: 'בהחלט. אנחנו משתמשים ב-PayPal — פלטפורמת התשלום המהימנה בעולם — וב-BIT, שירות התשלום המיידי הרשמי של ישראל. אנחנו לעולם לא שומרים את פרטי הכרטיס שלך על השרתים שלנו. כל העסקאות מעובדות דרך מערכות תשלום אלה המאובטחות והמהימנות.',
+      en: 'Absolutely. We use BIT — Israel\'s official instant payment service — and secure card checkout. We never store your card details on our servers. All transactions are processed through these secure, trusted payment systems.',
+      he: 'בהחלט. אנחנו משתמשים ב-BIT — שירות התשלום המיידי הרשמי של ישראל — ובתשלום מאובטח בכרטיס אשראי. אנחנו לעולם לא שומרים את פרטי הכרטיס שלך על השרתים שלנו. כל העסקאות מעובדות דרך מערכות תשלום אלה המאובטחות והמהימנות.',
     },
   },
 
@@ -47,8 +47,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איך מבצעים הזמנה?',
     },
     answer: {
-      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose PayPal or BIT as your payment method, and complete the payment. You\'ll receive a confirmation email immediately.',
-      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר PayPal או BIT כאמצעי תשלום, והשלם את התשלום. תקבל מייל אישור מיידית.',
+      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose BIT or card as your payment method, and complete the payment. You\'ll receive a confirmation email immediately.',
+      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר BIT או כרטיס אשראי כאמצעי תשלום, והשלם את התשלום. תקבל מייל אישור מיידית.',
     },
   },
   {
@@ -123,8 +123,8 @@ export const FAQS: FaqEntry[] = [
       he: 'אילו אמצעי תשלום אתם מקבלים?',
     },
     answer: {
-      en: 'We accept PayPal (including credit cards through PayPal) and BIT — Israel\'s popular instant payment app. PayPal is great for international cards or if you want buyer protection. BIT is the easiest option for Israeli bank accounts.',
-      he: 'אנחנו מקבלים PayPal (כולל כרטיסי אשראי דרך PayPal) ו-BIT — אפליקציית התשלום המיידי הפופולרית של ישראל. PayPal מצוין לכרטיסים בינלאומיים או אם אתה רוצה הגנת קונה. BIT הוא האפשרות הקלה ביותר לחשבונות בנק ישראליים.',
+      en: 'We accept credit/debit cards and BIT — Israel\'s popular instant payment app. Card is great for international cards. BIT is the easiest option for Israeli bank accounts.',
+      he: 'אנחנו מקבלים כרטיסי אשראי/חיוב ו-BIT — אפליקציית התשלום המיידי הפופולרית של ישראל. כרטיס אשראי מצוין לכרטיסים בינלאומיים. BIT הוא האפשרות הקלה ביותר לחשבונות בנק ישראליים.',
     },
   },
   {
@@ -299,8 +299,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איפה אפשר לקנות חולצות כדורגל בישראל?',
     },
     answer: {
-      en: 'FootJersey (shopfootjersey.com) is Israel\'s dedicated online football jersey store. We ship to all cities across Israel with 2–3 week delivery. You\'ll find jerseys from all major leagues — Premier League, La Liga, Serie A, Bundesliga, Israeli Premier League, World Cup 2026, Retro Classics, and more. PayPal and BIT accepted.',
-      he: 'FootJersey (shopfootjersey.com) היא חנות חולצות הכדורגל הייעודית של ישראל. אנחנו שולחים לכל הערים ברחבי ישראל עם משלוח של 2-3 שבועות. תמצא חולצות מכל הליגות הגדולות — פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגת העל הישראלית, מונדיאל 2026, רטרו קלאסיק ועוד. מקבלים PayPal ו-BIT.',
+      en: 'FootJersey (shopfootjersey.com) is Israel\'s dedicated online football jersey store. We ship to all cities across Israel with 2–3 week delivery. You\'ll find jerseys from all major leagues — Premier League, La Liga, Serie A, Bundesliga, Israeli Premier League, World Cup 2026, Retro Classics, and more. BIT and card accepted.',
+      he: 'FootJersey (shopfootjersey.com) היא חנות חולצות הכדורגל הייעודית של ישראל. אנחנו שולחים לכל הערים ברחבי ישראל עם משלוח של 2-3 שבועות. תמצא חולצות מכל הליגות הגדולות — פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגת העל הישראלית, מונדיאל 2026, רטרו קלאסיק ועוד. מקבלים BIT וכרטיס אשראי.',
     },
   },
   {

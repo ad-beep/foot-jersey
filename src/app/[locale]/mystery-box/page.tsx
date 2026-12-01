@@ -30,11 +30,11 @@ export default function MysteryBoxPage({ params }: { params: { locale: string } 
         {/* Background glows */}
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px]"
-            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(255,77,46,0.12) 0%, transparent 65%)' }} />
+            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(232,54,43,0.12) 0%, transparent 65%)' }} />
           <div className="absolute bottom-0 left-1/4 w-[400px] h-[300px]"
-            style={{ background: 'radial-gradient(ellipse, rgba(200,162,75,0.06) 0%, transparent 70%)' }} />
+            style={{ background: 'radial-gradient(ellipse, rgba(255,201,51,0.06) 0%, transparent 70%)' }} />
           <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px]"
-            style={{ background: 'radial-gradient(ellipse, rgba(200,162,75,0.06) 0%, transparent 70%)' }} />
+            style={{ background: 'radial-gradient(ellipse, rgba(255,201,51,0.06) 0%, transparent 70%)' }} />
         </div>
 
         {/* Floating question marks */}
@@ -57,8 +57,8 @@ export default function MysteryBoxPage({ params }: { params: { locale: string } 
             <span className="font-playfair font-black select-none" style={{
               fontSize: 'clamp(7rem, 22vw, 13rem)', lineHeight: 0.85,
               color: 'transparent',
-              WebkitTextStroke: '2px rgba(255,77,46,0.4)',
-              filter: 'drop-shadow(0 0 40px rgba(255,77,46,0.2))',
+              WebkitTextStroke: '2px rgba(232,54,43,0.4)',
+              filter: 'drop-shadow(0 0 40px rgba(232,54,43,0.2))',
               display: 'block',
             }}>?</span>
             <span className="absolute inset-0 font-playfair font-black select-none flex items-center justify-center" style={{
@@ -83,11 +83,11 @@ export default function MysteryBoxPage({ params }: { params: { locale: string } 
 
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs uppercase tracking-wide"
-              style={{ backgroundColor: 'rgba(255,77,46,0.12)', color: 'var(--flare)', border: '1px solid rgba(255,77,46,0.25)' }}>
+              style={{ backgroundColor: 'rgba(232,54,43,0.12)', color: 'var(--flare)', border: '1px solid rgba(232,54,43,0.25)' }}>
               🔥 {isHe ? 'פופולרי' : 'Popular'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs uppercase tracking-wide"
-              style={{ backgroundColor: 'rgba(200,162,75,0.1)', color: 'var(--gold)', border: '1px solid rgba(200,162,75,0.2)' }}>
+              style={{ backgroundColor: 'rgba(255,201,51,0.1)', color: 'var(--gold)', border: '1px solid rgba(255,201,51,0.2)' }}>
               ✓ {isHe ? 'תמיד שווה יותר' : 'Always worth more'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-xs uppercase tracking-wide"
@@ -146,7 +146,7 @@ export default function MysteryBoxPage({ params }: { params: { locale: string } 
                 <div key={step.num} className="relative rounded-xl p-6 overflow-hidden"
                   style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}>
                   <div className="absolute top-3 end-4 font-playfair font-black text-[4.5rem] leading-none select-none pointer-events-none"
-                    aria-hidden="true" style={{ color: 'rgba(255,77,46,0.06)', letterSpacing: '-0.06em' }}>
+                    aria-hidden="true" style={{ color: 'rgba(232,54,43,0.06)', letterSpacing: '-0.06em' }}>
                     {step.num}
                   </div>
                   <div className="text-2xl mb-3">{step.icon}</div>

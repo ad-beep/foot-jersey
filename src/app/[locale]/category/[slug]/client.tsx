@@ -379,10 +379,10 @@ export function CategoryPageClient({ slug, initialJerseys }: CategoryPageClientP
                         className="shrink-0 rounded-full px-4 text-sm font-medium transition-all duration-200"
                         style={{
                           height: 44,
-                          backgroundColor: active ? 'rgba(200,162,75,0.15)' : 'rgba(255,255,255,0.05)',
+                          backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
                           color: active ? 'var(--gold)' : 'var(--text-secondary)',
                           border: active
-                            ? '1px solid rgba(200,162,75,0.4)'
+                            ? '1px solid rgba(255,201,51,0.4)'
                             : '1px solid var(--border)',
                         }}
                       >
@@ -407,9 +407,9 @@ export function CategoryPageClient({ slug, initialJerseys }: CategoryPageClientP
                         className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
                         style={{
                           height: 36,
-                          backgroundColor: active ? 'rgba(200,162,75,0.15)' : 'rgba(255,255,255,0.05)',
+                          backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
                           color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                          border: active ? '1px solid rgba(200,162,75,0.4)' : '1px solid var(--border)',
+                          border: active ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
                         }}
                       >
                         {isHe ? opt.he : opt.en}
@@ -427,9 +427,9 @@ export function CategoryPageClient({ slug, initialJerseys }: CategoryPageClientP
                       className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
                       style={{
                         height: 36,
-                        backgroundColor: selectedTeam === '' ? 'rgba(200,162,75,0.15)' : 'rgba(255,255,255,0.05)',
+                        backgroundColor: selectedTeam === '' ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
                         color: selectedTeam === '' ? 'var(--gold)' : 'var(--text-secondary)',
-                        border: selectedTeam === '' ? '1px solid rgba(200,162,75,0.4)' : '1px solid var(--border)',
+                        border: selectedTeam === '' ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
                       }}
                     >
                       {isHe ? 'כל הקבוצות' : 'All Teams'}
@@ -444,9 +444,9 @@ export function CategoryPageClient({ slug, initialJerseys }: CategoryPageClientP
                           className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
                           style={{
                             height: 36,
-                            backgroundColor: active ? 'rgba(200,162,75,0.15)' : 'rgba(255,255,255,0.05)',
+                            backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
                             color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                            border: active ? '1px solid rgba(200,162,75,0.4)' : '1px solid var(--border)',
+                            border: active ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
                           }}
                         >
                           {team}

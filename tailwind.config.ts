@@ -10,44 +10,45 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // ── New "Dark Luxury Editorial" tokens ───────────────────────────
-        ink:   '#0A0A0B',
-        steel: '#141416',
+        // ── "Matchday Press" tokens — floodlit night + scoreboard green +
+        // referee-card yellow/red. No luxury gold, no navy. ────────────────
+        ink:   '#0A0C0B',
+        steel: '#13201A',
         pitch: {
-          DEFAULT: '#0F3D2E',
-          light:   '#1A5C44',
-          glow:    'rgba(15,61,46,0.35)',
+          DEFAULT: '#1E9D4B',
+          light:   '#35C468',
+          glow:    'rgba(30,157,75,0.32)',
         },
         gold: {
-          DEFAULT: '#C8A24B',
-          light:   '#D9B870',
+          DEFAULT: '#FFC933',
+          light:   '#FFD866',
         },
         chalk: {
-          DEFAULT: '#F4F1EA',
-          dark:    '#E8E4D9',
+          DEFAULT: '#F4F1E6',
+          dark:    '#E7E0C9',
         },
         flare: {
-          DEFAULT: '#FF4D2E',
-          hover:   '#E63D20',
-          glow:    'rgba(255,77,46,0.25)',
+          DEFAULT: '#E8362B',
+          hover:   '#C72A20',
+          glow:    'rgba(232,54,43,0.28)',
         },
-        muted: '#6B6B6F',
+        muted: '#7C8580',
 
         // ── Legacy aliases (keep existing components working) ─────────────
-        primary:   '#0A0A0B',
-        secondary: '#141416',
-        elevated:  '#1C1C1F',
+        primary:   '#0A0C0B',
+        secondary: '#13201A',
+        elevated:  '#1B2C22',
         accent: {
-          DEFAULT: '#0F3D2E',
-          hover:   '#1A5C44',
+          DEFAULT: '#1E9D4B',
+          hover:   '#35C468',
         },
         cta: {
-          DEFAULT: '#FF4D2E',
-          hover:   '#E63D20',
+          DEFAULT: '#E8362B',
+          hover:   '#C72A20',
         },
-        border:  '#1E1E21',
-        success: '#00C853',
-        error:   '#FF3D00',
+        border:  '#212924',
+        success: '#1E9D4B',
+        error:   '#E8362B',
 
         // ── Legacy brand shades (kept for any usage in admin) ─────────────
         brand: {
@@ -98,12 +99,12 @@ const config: Config = {
         subtle:      '0 1px 3px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.7)',
         medium:      '0 4px 16px rgba(0,0,0,0.6)',
         large:       '0 8px 32px rgba(0,0,0,0.7)',
-        'glow-pitch': '0 0 24px rgba(15,61,46,0.4)',
-        'glow-gold':  '0 0 24px rgba(200,162,75,0.3)',
-        'glow-flare': '0 0 24px rgba(255,77,46,0.35)',
+        'glow-pitch': '0 0 24px rgba(30,157,75,0.4)',
+        'glow-gold':  '0 0 24px rgba(255,201,51,0.3)',
+        'glow-flare': '0 0 24px rgba(232,54,43,0.35)',
         // Legacy aliases
-        glow:        '0 0 24px rgba(15,61,46,0.3)',
-        'glow-cta':  '0 0 24px rgba(255,77,46,0.3)',
+        glow:        '0 0 24px rgba(30,157,75,0.3)',
+        'glow-cta':  '0 0 24px rgba(232,54,43,0.3)',
       },
       screens: {
         xs:  '420px',

@@ -64,7 +64,7 @@ export function Newsletter() {
             <div
               role="status"
               className="px-6 py-4 rounded-xl text-sm font-medium"
-              style={{ backgroundColor: 'rgba(15,61,46,0.3)', color: '#86efac', border: '1px solid rgba(15,61,46,0.5)' }}
+              style={{ backgroundColor: 'rgba(30,157,75,0.3)', color: '#86efac', border: '1px solid rgba(30,157,75,0.5)' }}
             >
               {isHe ? '✓ נרשמת בהצלחה!' : "✓ You're in! Talk soon."}
             </div>

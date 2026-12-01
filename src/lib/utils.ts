@@ -37,14 +37,61 @@ export function calculateCustomizationPrice(options: {
   return extra;
 }
 
+// ─── Season Normalization ──────────────────────────────────────
+// Fixes two-digit seasons that were expanded to the wrong century (e.g. a
+// "96/97" season blindly turned into "2096/97" instead of "1996/97"). Uses
+// the standard convention: the start year's last two digits decide the
+// century — >=50 means 1900s, otherwise 2000s. Already-correct 4-digit
+// seasons pass through unchanged.
+export function normalizeSeason(raw: string): string {
+  const season = (raw || '').trim();
+  if (!season) return season;
+
+  const parts = season.split('/');
+  if (parts.length !== 2) return season;
+
+  const [p1, p2] = parts;
+  if (!/^\d+$/.test(p1) || !/^\d+$/.test(p2)) return season;
+
+  const yy = p1.slice(-2);
+  const century = parseInt(yy, 10) >= 50 ? '19' : '20';
+  const fixedP1 = `${century}${yy}`;
+  const fixedP2 = p2.length > 2 ? p2.slice(-2) : p2.padStart(2, '0');
+
+  return `${fixedP1}/${fixedP2}`;
+}
+
 // ─── Slug Generation ─────────────────────────────────────────
+// Team names sometimes already spell out the season inline (e.g. a team name
+// ending in "2026" for a World Cup kit, or a short "96/97" baked into a retro
+// team name). Appending the season again on top of that produced duplicated
+// slugs like "curacao-away-2026-2025-26". We only append the season when it
+// isn't already represented by the team name's trailing token.
 export function generateSlug(teamName: string, season: string): string {
-  return `${teamName.toLowerCase().replace(/\s+/g, '-')}-${season.replace('/', '-')}`;
+  const teamSlug = teamName.trim().toLowerCase().replace(/[\s/]+/g, '-');
+  const normalizedSeason = normalizeSeason(season);
+  if (!normalizedSeason) return teamSlug;
+
+  const seasonSlug = normalizedSeason.replace('/', '-');
+  const seasonParts = normalizedSeason.split('/');
+  const startYear = seasonParts[0];
+  const endYearShort = seasonParts[1];
+  const endYearFull = endYearShort ? `${startYear.slice(0, 2)}${endYearShort}` : undefined;
+
+  const teamTokens = teamSlug.split('-');
+  const lastToken = teamTokens[teamTokens.length - 1];
+  const alreadyPresent =
+    teamSlug.endsWith(seasonSlug) ||
+    lastToken === startYear ||
+    lastToken === endYearShort ||
+    lastToken === endYearFull;
+
+  return alreadyPresent ? teamSlug : `${teamSlug}-${seasonSlug}`;
 }
 
 // ─── Sheet Row to Jersey Mapping ─────────────────────────────
 export function mapSheetRowToJersey(row: SheetRow): Jersey {
-  const season = row.season?.trim() || '';
+  const season = normalizeSeason(row.season?.trim() || '');
   const rawType = row.type?.trim().toLowerCase() || 'regular';
 
   // Parse tags (pipe-separated) — used for long sleeve, world_cup, images, etc.

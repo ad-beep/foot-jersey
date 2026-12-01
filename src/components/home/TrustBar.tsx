@@ -39,7 +39,7 @@ const Icons = {
       <path d="M7 9V6a3 3 0 0 1 6 0v3" />
     </svg>
   ),
-  /** Credit/payment card — used for BIT to distinguish from PayPal lock */
+  /** Credit/payment card — used for BIT, distinct from the generic lock icon */
   card: (
     <svg viewBox="0 0 20 20" fill="none" className="w-3.5 h-3.5 shrink-0" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
       <rect x="1" y="4" width="18" height="13" rx="2" />
@@ -51,7 +51,7 @@ const Icons = {
 
 const ITEMS = {
   en: [
-    { icon: Icons.lock,    label: 'PayPal Protected' },
+    { icon: Icons.lock,    label: 'Card Accepted' },
     { icon: Icons.card,    label: 'BIT Accepted' },
     { icon: Icons.truck,   label: 'Ships All of Israel' },
     { icon: Icons.refresh, label: 'Free Replacement on Damage' },
@@ -61,7 +61,7 @@ const ITEMS = {
     { icon: Icons.truck,   label: 'Free Ship on 3+ Jerseys' },
   ],
   he: [
-    { icon: Icons.lock,    label: 'PayPal מאובטח' },
+    { icon: Icons.lock,    label: 'אשראי מתקבל' },
     { icon: Icons.card,    label: 'BIT מתקבל' },
     { icon: Icons.truck,   label: 'משלוח לכל ישראל' },
     { icon: Icons.refresh, label: 'החלפה חינם על פגם' },
@@ -76,7 +76,7 @@ const ITEMS = {
 const Dot = () => (
   <span
     className="inline-block w-1 h-1 rounded-full shrink-0 mx-4"
-    style={{ backgroundColor: 'rgba(200,162,75,0.3)' }}
+    style={{ backgroundColor: 'rgba(255,201,51,0.3)' }}
     aria-hidden="true"
   />
 );

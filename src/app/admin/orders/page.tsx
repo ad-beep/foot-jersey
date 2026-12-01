@@ -95,7 +95,7 @@ export default function OrdersPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-6 h-6 animate-spin" style={{ color: '#C8A24B' }} />
+        <Loader2 className="w-6 h-6 animate-spin" style={{ color: '#FFC933' }} />
       </div>
     );
   }
@@ -116,7 +116,7 @@ export default function OrdersPage() {
             placeholder="Search by name or order ID…"
             className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-white/10 bg-white/[0.04] text-white placeholder-gray-600 focus:outline-none"
           style={{ '--tw-ring-shadow': 'none' } as React.CSSProperties}
-          onFocus={(e) => (e.target.style.borderColor = 'rgba(200,162,75,0.45)')}
+          onFocus={(e) => (e.target.style.borderColor = 'rgba(255,201,51,0.45)')}
           onBlur={(e) => (e.target.style.borderColor = '')}
           />
         </div>
@@ -144,7 +144,7 @@ export default function OrdersPage() {
                   ? 'border-transparent'
                   : 'text-gray-500 border-transparent hover:text-gray-300'
               }`}
-            style={tab === t.id ? { color: '#C8A24B', borderBottomColor: '#C8A24B' } : {}}
+            style={tab === t.id ? { color: '#FFC933', borderBottomColor: '#FFC933' } : {}}
             >
               {t.label}
               {count > 0 && (

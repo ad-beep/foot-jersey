@@ -23,8 +23,8 @@ const GUARANTEES = [
   },
   {
     icon: Shield,
-    en: { title: 'Secure Payment',       desc: 'PayPal and BIT — Israel\'s most trusted payment methods.' },
-    he: { title: 'תשלום מאובטח',         desc: 'PayPal ו-BIT — אמצעי התשלום המהימנים ביותר בישראל.' },
+    en: { title: 'Secure Payment',       desc: 'BIT and card — Israel\'s most trusted payment methods.' },
+    he: { title: 'תשלום מאובטח',         desc: 'BIT וכרטיס אשראי — אמצעי התשלום המהימנים ביותר בישראל.' },
   },
 ];
 

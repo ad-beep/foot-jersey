@@ -179,7 +179,7 @@ export function WhatsHot({ locale, hotJerseys }: WhatsHotProps) {
           color: 'var(--muted)',
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(200,162,75,0.12)';
+          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,201,51,0.12)';
           (e.currentTarget as HTMLElement).style.borderColor = 'var(--gold)';
           (e.currentTarget as HTMLElement).style.color = 'var(--gold)';
         }}
@@ -298,7 +298,7 @@ export function WhatsHot({ locale, hotJerseys }: WhatsHotProps) {
                   {isCenter && (
                     <div
                       className="absolute -inset-1.5 rounded-2xl pointer-events-none"
-                      style={{ boxShadow: '0 0 32px rgba(200,162,75,0.18)' }}
+                      style={{ boxShadow: '0 0 32px rgba(255,201,51,0.18)' }}
                     />
                   )}
                   <ProductCard jersey={jersey} priority={isCenter} imageSizes="(max-width: 768px) 280px, 320px" imageQuality={50} />

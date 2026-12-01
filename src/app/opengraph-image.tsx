@@ -16,7 +16,7 @@ export default function OgImage() {
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'flex-end',
-          backgroundColor: '#0A0A0B',
+          backgroundColor: '#0A0C0B',
           padding: '64px 72px',
           position: 'relative',
           fontFamily: 'Georgia, serif',
@@ -32,7 +32,7 @@ export default function OgImage() {
             width: '600px',
             height: '600px',
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(200,162,75,0.22) 0%, rgba(200,162,75,0.06) 45%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(255,201,51,0.22) 0%, rgba(255,201,51,0.06) 45%, transparent 70%)',
           }}
         />
 
@@ -44,16 +44,16 @@ export default function OgImage() {
             left: 0,
             width: '480px',
             height: '630px',
-            background: 'linear-gradient(135deg, #111113 0%, #0A0A0B 100%)',
-            borderRight: '1px solid rgba(200,162,75,0.12)',
+            background: 'linear-gradient(135deg, #111113 0%, #0A0C0B 100%)',
+            borderRight: '1px solid rgba(255,201,51,0.12)',
           }}
         />
 
         {/* Corner registration marks */}
-        <div style={{ position: 'absolute', top: '24px', left: '24px', width: '20px', height: '20px', borderTop: '1.5px solid rgba(200,162,75,0.5)', borderLeft: '1.5px solid rgba(200,162,75,0.5)' }} />
-        <div style={{ position: 'absolute', top: '24px', right: '24px', width: '20px', height: '20px', borderTop: '1.5px solid rgba(200,162,75,0.5)', borderRight: '1.5px solid rgba(200,162,75,0.5)' }} />
-        <div style={{ position: 'absolute', bottom: '24px', left: '24px', width: '20px', height: '20px', borderBottom: '1.5px solid rgba(200,162,75,0.5)', borderLeft: '1.5px solid rgba(200,162,75,0.5)' }} />
-        <div style={{ position: 'absolute', bottom: '24px', right: '24px', width: '20px', height: '20px', borderBottom: '1.5px solid rgba(200,162,75,0.5)', borderRight: '1.5px solid rgba(200,162,75,0.5)' }} />
+        <div style={{ position: 'absolute', top: '24px', left: '24px', width: '20px', height: '20px', borderTop: '1.5px solid rgba(255,201,51,0.5)', borderLeft: '1.5px solid rgba(255,201,51,0.5)' }} />
+        <div style={{ position: 'absolute', top: '24px', right: '24px', width: '20px', height: '20px', borderTop: '1.5px solid rgba(255,201,51,0.5)', borderRight: '1.5px solid rgba(255,201,51,0.5)' }} />
+        <div style={{ position: 'absolute', bottom: '24px', left: '24px', width: '20px', height: '20px', borderBottom: '1.5px solid rgba(255,201,51,0.5)', borderLeft: '1.5px solid rgba(255,201,51,0.5)' }} />
+        <div style={{ position: 'absolute', bottom: '24px', right: '24px', width: '20px', height: '20px', borderBottom: '1.5px solid rgba(255,201,51,0.5)', borderRight: '1.5px solid rgba(255,201,51,0.5)' }} />
 
         {/* Gold top hairline */}
         <div
@@ -63,7 +63,7 @@ export default function OgImage() {
             left: 0,
             width: '45%',
             height: '2px',
-            background: 'linear-gradient(to right, #C8A24B, transparent)',
+            background: 'linear-gradient(to right, #FFC933, transparent)',
           }}
         />
 
@@ -75,7 +75,7 @@ export default function OgImage() {
             right: '60px',
             fontSize: '320px',
             fontStyle: 'italic',
-            color: 'rgba(200,162,75,0.05)',
+            color: 'rgba(255,201,51,0.05)',
             letterSpacing: '-0.06em',
             lineHeight: 1,
             userSelect: 'none',
@@ -93,7 +93,7 @@ export default function OgImage() {
               fontSize: '13px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: 'rgba(200,162,75,0.75)',
+              color: 'rgba(255,201,51,0.75)',
               marginBottom: '20px',
               fontFamily: 'monospace',
             }}
@@ -120,7 +120,7 @@ export default function OgImage() {
                 fontSize: '90px',
                 fontWeight: 900,
                 fontStyle: 'italic',
-                color: '#C8A24B',
+                color: '#FFC933',
                 letterSpacing: '-0.04em',
                 lineHeight: 1,
               }}
@@ -154,11 +154,11 @@ export default function OgImage() {
                 style={{
                   padding: '6px 14px',
                   borderRadius: '100px',
-                  border: '1px solid rgba(200,162,75,0.3)',
+                  border: '1px solid rgba(255,201,51,0.3)',
                   fontSize: '11px',
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
-                  color: 'rgba(200,162,75,0.7)',
+                  color: 'rgba(255,201,51,0.7)',
                   fontFamily: 'monospace',
                   whiteSpace: 'nowrap',
                 }}
@@ -182,11 +182,11 @@ export default function OgImage() {
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>
               shopfootjersey.com
             </span>
-            <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'rgba(200,162,75,0.4)' }} />
+            <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'rgba(255,201,51,0.4)' }} />
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>
-              PayPal · BIT
+              BIT · Card
             </span>
-            <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'rgba(200,162,75,0.4)' }} />
+            <span style={{ width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'rgba(255,201,51,0.4)' }} />
             <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.35)', fontFamily: 'monospace', letterSpacing: '0.08em' }}>
               Ships all of Israel
             </span>

@@ -57,9 +57,9 @@ export function FilterSidebar({ jerseys, filters, onFilterChange }: FilterSideba
 
   const pillActive: React.CSSProperties = {
     ...pillBase,
-    backgroundColor: 'rgba(200,162,75,0.13)',
+    backgroundColor: 'rgba(255,201,51,0.13)',
     color: 'var(--gold)',
-    border: '1px solid rgba(200,162,75,0.4)',
+    border: '1px solid rgba(255,201,51,0.4)',
     fontWeight: 600,
   };
 
@@ -74,7 +74,7 @@ export function FilterSidebar({ jerseys, filters, onFilterChange }: FilterSideba
         <div>
           <p
             className="font-mono text-[10px] uppercase tracking-[0.22em] mb-2"
-            style={{ color: 'rgba(200,162,75,0.55)' }}
+            style={{ color: 'rgba(255,201,51,0.55)' }}
           >
             {isHe ? 'סוג' : 'Type'}
           </p>
@@ -111,7 +111,7 @@ export function FilterSidebar({ jerseys, filters, onFilterChange }: FilterSideba
         <div>
           <p
             className="font-mono text-[10px] uppercase tracking-[0.22em] mb-2"
-            style={{ color: 'rgba(200,162,75,0.55)' }}
+            style={{ color: 'rgba(255,201,51,0.55)' }}
           >
             {isHe ? 'קבוצה' : 'Team'}
           </p>

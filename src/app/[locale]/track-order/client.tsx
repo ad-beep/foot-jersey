@@ -153,7 +153,7 @@ export function TrackOrderClient() {
             style={{
               backgroundColor: 'var(--flare)',
               color: '#fff',
-              boxShadow: '0 0 18px rgba(255,77,46,0.25)',
+              boxShadow: '0 0 18px rgba(232,54,43,0.25)',
             }}
           >
             {loading ? (isHe ? 'מחפש…' : 'Looking up…') : (isHe ? 'מצא הזמנה' : 'Track order')}
@@ -225,7 +225,7 @@ export function TrackOrderClient() {
               {/* Current status line */}
               <div
                 className="rounded-lg px-3 py-2.5 mb-4 flex items-center gap-2"
-                style={{ backgroundColor: 'rgba(200,162,75,0.08)', border: '1px solid rgba(200,162,75,0.22)' }}
+                style={{ backgroundColor: 'rgba(255,201,51,0.08)', border: '1px solid rgba(255,201,51,0.22)' }}
               >
                 <span className="text-sm font-semibold text-white">
                   {statusLabel(order.status, isHe)}

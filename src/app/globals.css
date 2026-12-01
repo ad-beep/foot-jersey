@@ -4,21 +4,26 @@
 
 @layer base {
   :root {
-    /* ── New "Dark Luxury Editorial" palette ────────────────────────────── */
-    --ink:          #0A0A0B;   /* near-black primary background */
-    --steel:        #141416;   /* elevated surfaces / cards */
-    --steel-hover:  #1C1C1F;   /* hover state */
-    --pitch:        #0F3D2E;   /* deep pitch-green — brand accent */
-    --pitch-light:  #1A5C44;   /* lighter pitch for hover/active */
-    --pitch-glow:   rgba(15, 61, 46, 0.35);
-    --gold:         #C8A24B;   /* retro/premium gold accent */
-    --gold-light:   #D9B870;
-    --chalk:        #F4F1EA;   /* editorial off-white — for light bands */
-    --chalk-dark:   #E8E4D9;   /* darker chalk for borders on light bg */
-    --flare:        #FF4D2E;   /* single CTA vermillion */
-    --flare-hover:  #E63D20;
-    --flare-glow:   rgba(255, 77, 46, 0.25);
-    --muted:        #6B6B6F;   /* secondary text */
+    /* ── "Matchday Press" palette ─────────────────────────────────────────
+       Floodlit-night backdrop, broadcast-scoreboard green, referee-card
+       yellow and red. No gold, no navy-luxury serif — this is terrace/press
+       energy, not a template. Variable NAMES are kept stable on purpose so
+       every component already styled with var(--gold) / var(--pitch) / etc.
+       picks up the new palette without being touched individually. */
+    --ink:          #0A0C0B;   /* near-black, cool — primary background */
+    --steel:        #13201A;   /* elevated surfaces / cards — dark pitch undertone */
+    --steel-hover:  #1B2C22;   /* hover state */
+    --pitch:        #1E9D4B;   /* broadcast scoreboard green — brand accent */
+    --pitch-light:  #35C468;   /* brighter pitch for hover/active */
+    --pitch-glow:   rgba(30, 157, 75, 0.32);
+    --gold:         #FFC933;   /* referee-card yellow — secondary accent (legacy name kept) */
+    --gold-light:   #FFD866;
+    --chalk:        #F4F1E6;   /* newsprint off-white — for light bands */
+    --chalk-dark:   #E7E0C9;   /* darker chalk for borders on light bg */
+    --flare:        #E8362B;   /* referee-card red — single CTA color */
+    --flare-hover:  #C72A20;
+    --flare-glow:   rgba(232, 54, 43, 0.28);
+    --muted:        #7C8580;   /* secondary text, cool grey-green */
 
     /* ── Legacy aliases (so existing components don't break) ────────────── */
     --bg-primary:    var(--ink);
@@ -30,12 +35,12 @@
     --cta:           var(--flare);
     --cta-hover:     var(--flare-hover);
     --text-primary:  #FFFFFF;
-    --text-secondary:#B8B8B8;
+    --text-secondary:#C2C7C3;
     --text-muted:    var(--muted);
-    --border:        #1E1E21;
-    --border-accent: rgba(15, 61, 46, 0.4);
-    --success:       #00C853;
-    --error:         #FF3D00;
+    --border:        #212924;
+    --border-accent: rgba(30, 157, 75, 0.4);
+    --success:       #1E9D4B;
+    --error:         #E8362B;
   }
 
   html { scroll-behavior: smooth; }
@@ -65,11 +70,11 @@
     --tw-ring-shadow: none;
   }
   .admin-input:focus {
-    border-color: rgba(200, 162, 75, 0.45);
-    box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.2);
+    border-color: rgba(255,201,51, 0.45);
+    box-shadow: 0 0 0 1px rgba(255,201,51, 0.2);
   }
   .admin-select {
-    @apply w-full rounded-lg border border-white/10 bg-[#141416] px-3 py-2.5 text-sm text-white
+    @apply w-full rounded-lg border border-white/10 bg-[#13201A] px-3 py-2.5 text-sm text-white
            focus:outline-none transition-colors appearance-none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
@@ -78,11 +83,11 @@
     padding-right: 2.25rem;
   }
   .admin-select:focus {
-    border-color: rgba(200, 162, 75, 0.45);
-    box-shadow: 0 0 0 1px rgba(200, 162, 75, 0.2);
+    border-color: rgba(255,201,51, 0.45);
+    box-shadow: 0 0 0 1px rgba(255,201,51, 0.2);
   }
   .admin-select option {
-    background-color: #141416;
+    background-color: #13201A;
     color: #ffffff;
   }
 
@@ -136,6 +141,80 @@
     .hero-visual-panel {
       min-height: 0;
     }
+  }
+
+  /* ── "Matchday Press" motifs ──────────────────────────────────────────── */
+
+  /* Newsprint halftone dots — subtle, like a scanned match photo in a fanzine */
+  .halftone {
+    position: relative;
+    isolation: isolate;
+  }
+  .halftone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
+    background-size: 7px 7px;
+    opacity: 0.08;
+    z-index: 0;
+  }
+
+  /* Torn newsprint edge — place at the bottom of a section, color via
+     border-bottom-color so it matches whatever sits underneath. */
+  .torn-edge {
+    position: relative;
+  }
+  .torn-edge::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 14px;
+    background: inherit;
+    clip-path: polygon(
+      0% 0%, 4% 100%, 9% 20%, 14% 100%, 19% 15%, 24% 100%, 29% 25%, 34% 100%,
+      39% 10%, 44% 100%, 49% 20%, 54% 100%, 59% 15%, 64% 100%, 69% 25%, 74% 100%,
+      79% 10%, 84% 100%, 89% 20%, 94% 100%, 100% 15%, 100% 0%
+    );
+  }
+
+  /* Ticket-stub notches — punched semicircles on the left/right edge of a pill/badge */
+  .ticket-stub {
+    position: relative;
+  }
+  .ticket-stub::before,
+  .ticket-stub::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    background-color: var(--ink);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+  }
+  .ticket-stub::before { left: -5px; }
+  .ticket-stub::after  { right: -5px; }
+
+  /* Oversized ghost numeral — decorative jersey-number watermark */
+  .jersey-ghost-number {
+    font-family: var(--font-playfair), sans-serif;
+    font-weight: 900;
+    color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+    opacity: 0.08;
+    line-height: 0.8;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* Hairline newspaper-column rule */
+  .column-rule {
+    border-inline-start: 1px solid var(--border);
   }
 }
 

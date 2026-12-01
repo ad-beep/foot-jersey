@@ -122,8 +122,8 @@ export function Recommendations({ currentJersey, allJerseys }: RecommendationsPr
               disabled={!canScrollPrev}
               className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200"
               style={{
-                backgroundColor: canScrollPrev ? 'rgba(200,162,75,0.1)' : 'rgba(255,255,255,0.04)',
-                border: `1px solid ${canScrollPrev ? 'rgba(200,162,75,0.3)' : 'var(--border)'}`,
+                backgroundColor: canScrollPrev ? 'rgba(255,201,51,0.1)' : 'rgba(255,255,255,0.04)',
+                border: `1px solid ${canScrollPrev ? 'rgba(255,201,51,0.3)' : 'var(--border)'}`,
                 color: canScrollPrev ? 'var(--gold)' : 'var(--muted)',
                 cursor: canScrollPrev ? 'pointer' : 'not-allowed',
               }}
@@ -136,8 +136,8 @@ export function Recommendations({ currentJersey, allJerseys }: RecommendationsPr
               disabled={!canScrollNext}
               className="w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200"
               style={{
-                backgroundColor: canScrollNext ? 'rgba(200,162,75,0.1)' : 'rgba(255,255,255,0.04)',
-                border: `1px solid ${canScrollNext ? 'rgba(200,162,75,0.3)' : 'var(--border)'}`,
+                backgroundColor: canScrollNext ? 'rgba(255,201,51,0.1)' : 'rgba(255,255,255,0.04)',
+                border: `1px solid ${canScrollNext ? 'rgba(255,201,51,0.3)' : 'var(--border)'}`,
                 color: canScrollNext ? 'var(--gold)' : 'var(--muted)',
                 cursor: canScrollNext ? 'pointer' : 'not-allowed',
               }}

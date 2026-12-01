@@ -104,36 +104,36 @@ function wrapEmail(content: string, title: string, unsubUrl?: string): string {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #0a0a0a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #e5e5e5; }
-    a { color: #C8A24B; text-decoration: none; }
+    a { color: #FFC933; text-decoration: none; }
     .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
     .card { background: #141414; border: 1px solid #1f1f1f; border-radius: 16px; overflow: hidden; }
-    .header { background: linear-gradient(135deg, #0d0d0f 0%, #141416 100%); padding: 32px; border-bottom: 1px solid #1f1f1f; text-align: center; }
+    .header { background: linear-gradient(135deg, #0d0d0f 0%, #13201A 100%); padding: 32px; border-bottom: 1px solid #1f1f1f; text-align: center; }
     .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #fff; font-family: Georgia, 'Times New Roman', serif; }
-    .logo span { color: #C8A24B; }
+    .logo span { color: #FFC933; }
     .body { padding: 32px; }
     .title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 8px; font-family: Georgia, 'Times New Roman', serif; }
     .subtitle { font-size: 14px; color: #888; margin-bottom: 24px; }
-    .order-id { font-family: monospace; font-size: 12px; background: #1a1a1a; border: 1px solid rgba(200,162,75,0.25); border-radius: 8px; padding: 8px 12px; color: #C8A24B; display: inline-block; margin-bottom: 24px; }
+    .order-id { font-family: monospace; font-size: 12px; background: #1a1a1a; border: 1px solid rgba(255,201,51,0.25); border-radius: 8px; padding: 8px 12px; color: #FFC933; display: inline-block; margin-bottom: 24px; }
     .items-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
     .items-table th { text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #666; padding: 8px 0; border-bottom: 1px solid #1f1f1f; }
     .items-table td { padding: 12px 0; border-bottom: 1px solid #111; font-size: 14px; color: #ccc; vertical-align: top; }
     .items-table td:last-child { text-align: right; color: #fff; font-weight: 600; font-family: monospace; }
     .item-name { color: #fff; font-weight: 600; margin-bottom: 2px; }
     .item-meta { font-size: 12px; color: #666; }
-    .item-custom { font-size: 12px; color: #C8A24B; margin-top: 2px; }
+    .item-custom { font-size: 12px; color: #FFC933; margin-top: 2px; }
     .totals { background: #0f0f0f; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
     .total-row { display: flex; justify-content: space-between; font-size: 14px; color: #888; padding: 4px 0; }
     .total-row.final { font-size: 18px; font-weight: 700; color: #fff; padding-top: 12px; margin-top: 8px; border-top: 1px solid #1f1f1f; font-family: monospace; }
-    .total-row.accent { color: #C8A24B; }
+    .total-row.accent { color: #FFC933; }
     .address-box { background: #0f0f0f; border-radius: 12px; padding: 16px; margin-bottom: 24px; font-size: 14px; color: #888; line-height: 1.6; }
     .address-box h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #555; margin-bottom: 8px; }
     .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 600; }
     .status-pending { background: rgba(255,190,50,0.1); color: #FFBE32; border: 1px solid rgba(255,190,50,0.2); }
-    .status-success { background: rgba(200,162,75,0.12); color: #C8A24B; border: 1px solid rgba(200,162,75,0.25); }
+    .status-success { background: rgba(255,201,51,0.12); color: #FFC933; border: 1px solid rgba(255,201,51,0.25); }
     .info-box { border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; font-size: 14px; line-height: 1.6; }
     .info-box.warning { background: rgba(255,190,50,0.06); border: 1px solid rgba(255,190,50,0.15); color: #c9a227; }
-    .info-box.success { background: rgba(200,162,75,0.06); border: 1px solid rgba(200,162,75,0.18); color: #b8923e; }
-    .cta-button { display: block; text-align: center; background: #FF4D2E; color: #fff !important; font-size: 14px; font-weight: 700; padding: 14px 28px; border-radius: 12px; margin: 24px 0; }
+    .info-box.success { background: rgba(255,201,51,0.06); border: 1px solid rgba(255,201,51,0.18); color: #b8923e; }
+    .cta-button { display: block; text-align: center; background: #E8362B; color: #fff !important; font-size: 14px; font-weight: 700; padding: 14px 28px; border-radius: 12px; margin: 24px 0; }
     .footer { padding: 24px 32px; border-top: 1px solid #1a1a1a; text-align: center; }
     .footer p { font-size: 12px; color: #444; line-height: 1.6; }
   </style>
@@ -555,7 +555,7 @@ export async function sendAbandonedCartEmail(opts: {
               <div style="font-size:14px;color:#fff;font-weight:600;">${esc(item.name || 'Jersey')}</div>
               <div style="font-size:12px;color:#666;">${isHe ? 'מידה' : 'Size'}: ${item.size} · ×${item.quantity}</div>
             </td>
-            <td style="padding:10px 0;border-bottom:1px solid #111;text-align:right;font-family:monospace;color:#C8A24B;font-weight:700;">₪${(item.price * item.quantity).toFixed(0)}</td>
+            <td style="padding:10px 0;border-bottom:1px solid #111;text-align:right;font-family:monospace;color:#FFC933;font-weight:700;">₪${(item.price * item.quantity).toFixed(0)}</td>
           </tr>`).join('')}
         </tbody>
       </table>`
@@ -576,8 +576,8 @@ export async function sendAbandonedCartEmail(opts: {
 
       <div class="info-box success" style="margin-top:20px;">
         ${isHe
-          ? '🚚 משלוח חינם על 3 פריטים ומעלה · תשלום מאובטח דרך PayPal או BIT'
-          : '🚚 Free shipping on 3+ items · Secure checkout with PayPal or BIT'}
+          ? '🚚 משלוח חינם על 3 פריטים ומעלה · תשלום מאובטח ב-BIT או כרטיס אשראי'
+          : '🚚 Free shipping on 3+ items · Secure checkout with BIT or card'}
       </div>
     </div>`;
 
@@ -633,15 +633,15 @@ export async function sendMarketingWelcomeEmail(opts: {
       <p class="subtitle">Here's your exclusive 10% discount code — use it on any jersey.</p>
 
       <div style="text-align:center;margin:28px 0;">
-        <div style="display:inline-block;background:rgba(200,162,75,0.12);border:2px dashed rgba(200,162,75,0.5);border-radius:16px;padding:20px 40px;">
+        <div style="display:inline-block;background:rgba(255,201,51,0.12);border:2px dashed rgba(255,201,51,0.5);border-radius:16px;padding:20px 40px;">
           <p style="font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:0.2em;color:#888;margin-bottom:8px;">Your Discount Code</p>
-          <p style="font-size:36px;font-weight:900;font-family:monospace;color:#C8A24B;letter-spacing:0.1em;margin:0;">${opts.discountCode}</p>
+          <p style="font-size:36px;font-weight:900;font-family:monospace;color:#FFC933;letter-spacing:0.1em;margin:0;">${opts.discountCode}</p>
           <p style="font-size:12px;color:#888;margin-top:8px;">10% off your entire order · Valid 14 days</p>
         </div>
       </div>
 
       <div class="info-box success" style="margin-bottom:24px;">
-        🚚 Free shipping on 3+ items &nbsp;·&nbsp; PayPal &amp; BIT accepted &nbsp;·&nbsp; 300+ jerseys in stock
+        🚚 Free shipping on 3+ items &nbsp;·&nbsp; BIT &amp; card accepted &nbsp;·&nbsp; 300+ jerseys in stock
       </div>
 
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
@@ -771,8 +771,8 @@ export async function sendMarketingDay7Email(opts: {
       <p class="subtitle">Your ${opts.discountCode} code gives you 10% off any jersey. After this, we won't contact you again.</p>
 
       <div style="text-align:center;margin:28px 0;">
-        <div style="display:inline-block;background:rgba(200,162,75,0.12);border:2px dashed rgba(200,162,75,0.5);border-radius:16px;padding:20px 40px;">
-          <p style="font-size:36px;font-weight:900;font-family:monospace;color:#C8A24B;letter-spacing:0.1em;margin:0;">${opts.discountCode}</p>
+        <div style="display:inline-block;background:rgba(255,201,51,0.12);border:2px dashed rgba(255,201,51,0.5);border-radius:16px;padding:20px 40px;">
+          <p style="font-size:36px;font-weight:900;font-family:monospace;color:#FFC933;letter-spacing:0.1em;margin:0;">${opts.discountCode}</p>
           <p style="font-size:12px;color:#888;margin-top:8px;">10% off — expires soon</p>
         </div>
       </div>
@@ -857,7 +857,7 @@ export async function sendMarketingBlastEmail(opts: { to: string; dayIndex: numb
       </table>
 
       <div class="info-box success" style="margin-bottom:24px;">
-        🚚 Free shipping on 3+ jerseys &nbsp;·&nbsp; PayPal &amp; BIT accepted &nbsp;·&nbsp; Ships to Israel &amp; worldwide
+        🚚 Free shipping on 3+ jerseys &nbsp;·&nbsp; BIT &amp; card accepted &nbsp;·&nbsp; Ships to Israel &amp; worldwide
       </div>
 
       <a href="${SITE_URL}" class="cta-button">Shop All Jerseys</a>

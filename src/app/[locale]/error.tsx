@@ -22,7 +22,7 @@ export default function Error({
         className="font-playfair font-bold select-none pointer-events-none absolute"
         style={{
           fontSize: 'clamp(14rem, 38vw, 28rem)',
-          color: 'rgba(255,77,46,0.04)',
+          color: 'rgba(232,54,43,0.04)',
           letterSpacing: '-0.06em',
           lineHeight: 0.85,
         }}
@@ -52,7 +52,7 @@ export default function Error({
           <button
             onClick={reset}
             className="flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97]"
-            style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(255,77,46,0.35)' }}
+            style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(232,54,43,0.35)' }}
           >
             {isHe ? 'נסה שוב' : 'Try Again'}
           </button>

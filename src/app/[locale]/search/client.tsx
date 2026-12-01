@@ -9,8 +9,9 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Reveal } from '@/components/ui/reveal';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ProductCardSkeleton } from '@/components/product/ProductCardSkeleton';
-import { saveRecentSearch, matchesQuery, findSuggestion, buildTeamIndex } from '@/components/search/SearchBar';
+import { saveRecentSearch, findSuggestion, buildTeamIndex } from '@/components/search/SearchBar';
 import { getJerseyName } from '@/lib/utils';
+import { searchJerseys } from '@/lib/search';
 import type { Jersey } from '@/types';
 import { useRouter } from 'next/navigation';
 
@@ -102,7 +103,7 @@ function SortDropdown({ value, onChange, isHe }: {
               className="w-full text-start px-4 py-2.5 text-sm transition-colors"
               style={{
                 color: opt.key === value ? 'var(--gold)' : 'var(--text-secondary)',
-                backgroundColor: opt.key === value ? 'rgba(200,162,75,0.08)' : 'transparent',
+                backgroundColor: opt.key === value ? 'rgba(255,201,51,0.08)' : 'transparent',
               }}
               onMouseEnter={(e) => { if (opt.key !== value) (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.03)'; }}
               onMouseLeave={(e) => { if (opt.key !== value) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
@@ -143,10 +144,10 @@ export function SearchPageClient({ initialJerseys }: { initialJerseys: Jersey[] 
   // Reset visible count when query or sort changes
   useEffect(() => { setVisibleCount(PAGE_SIZE); }, [query, sort]);
 
-  // Filter + sort
+  // Filter + sort — every query token must match (AND), exact team matches first.
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    const filtered = allJerseys.filter((j) => matchesQuery(j, query, locale));
+    const filtered = searchJerseys(allJerseys, query);
     return sortJerseys(filtered, sort, query, locale);
   }, [allJerseys, query, sort, locale]);
 

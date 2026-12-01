@@ -18,7 +18,7 @@ export default function NotFound() {
         className="font-playfair font-bold select-none pointer-events-none absolute"
         style={{
           fontSize: 'clamp(14rem, 38vw, 28rem)',
-          color: 'rgba(200,162,75,0.05)',
+          color: 'rgba(255,201,51,0.05)',
           letterSpacing: '-0.06em',
           lineHeight: 0.85,
           userSelect: 'none',
@@ -50,7 +50,7 @@ export default function NotFound() {
         <Link
           href={`/${locale}`}
           className="flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97]"
-          style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(255,77,46,0.35)' }}
+          style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(232,54,43,0.35)' }}
         >
           <svg viewBox="0 0 16 16" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.5}>
             <path d={isHe ? 'M13 8H3M7 4l-4 4 4 4' : 'M3 8h10M9 4l4 4-4 4'} strokeLinecap="round" strokeLinejoin="round" />

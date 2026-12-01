@@ -105,9 +105,9 @@ export function ReviewList({ jerseyId, jerseyName, staticReviews }: ReviewListPr
               onClick={() => setFormOpen(true)}
               className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold transition-colors ${isHe ? 'flex-row-reverse' : ''}`}
               style={{
-                backgroundColor: 'rgba(200,162,75,0.12)',
+                backgroundColor: 'rgba(255,201,51,0.12)',
                 color: 'var(--gold)',
-                border: '1px solid rgba(200,162,75,0.4)',
+                border: '1px solid rgba(255,201,51,0.4)',
               }}
             >
               <PenLine className="w-4 h-4" />
@@ -161,9 +161,9 @@ export function ReviewList({ jerseyId, jerseyName, staticReviews }: ReviewListPr
             onClick={() => setFormOpen(true)}
             className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold transition-colors ${isHe ? 'flex-row-reverse' : ''}`}
             style={{
-              backgroundColor: 'rgba(200,162,75,0.12)',
+              backgroundColor: 'rgba(255,201,51,0.12)',
               color: 'var(--gold)',
-              border: '1px solid rgba(200,162,75,0.4)',
+              border: '1px solid rgba(255,201,51,0.4)',
             }}
           >
             <PenLine className="w-4 h-4" />

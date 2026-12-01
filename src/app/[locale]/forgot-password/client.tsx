@@ -86,7 +86,7 @@ export default function ForgotPasswordClient() {
           <div className="flex items-center justify-center gap-2 mb-8">
             <span
               className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(200,162,75,0.6)' }}
+              style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(255,201,51,0.6)' }}
             />
             <span className="font-playfair font-bold text-white text-xl tracking-tight">
               FootJersey
@@ -98,7 +98,7 @@ export default function ForgotPasswordClient() {
             <div className="text-center space-y-4">
               <div
                 className="w-16 h-16 rounded-full flex items-center justify-center mx-auto"
-                style={{ backgroundColor: 'rgba(200,162,75,0.12)' }}
+                style={{ backgroundColor: 'rgba(255,201,51,0.12)' }}
               >
                 <CheckCircle2 className="w-8 h-8" style={{ color: 'var(--gold)' }} />
               </div>
@@ -108,7 +108,7 @@ export default function ForgotPasswordClient() {
               </p>
               <div
                 className="p-3 rounded-lg text-xs"
-                style={{ backgroundColor: 'rgba(200,162,75,0.06)', border: '1px solid rgba(200,162,75,0.2)', color: 'var(--text-secondary)' }}
+                style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.2)', color: 'var(--text-secondary)' }}
               >
                 <Mail className="w-4 h-4 inline mr-1.5" style={{ color: 'var(--gold)' }} />
                 {t('spamNote')}

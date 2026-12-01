@@ -143,9 +143,9 @@ export function ReviewForm({ open, onClose, jerseyId, jerseyName, onSubmitted }:
               onClick={onClose}
               className="mt-5 w-full h-11 rounded-lg text-sm font-semibold transition-colors"
               style={{
-                backgroundColor: 'rgba(200,162,75,0.12)',
+                backgroundColor: 'rgba(255,201,51,0.12)',
                 color: 'var(--gold)',
-                border: '1px solid rgba(200,162,75,0.4)',
+                border: '1px solid rgba(255,201,51,0.4)',
               }}
             >
               {isHe ? 'סגור' : 'Close'}
@@ -273,7 +273,7 @@ export function ReviewForm({ open, onClose, jerseyId, jerseyName, onSubmitted }:
               style={{
                 backgroundColor: 'var(--flare)',
                 color: '#fff',
-                boxShadow: '0 0 18px rgba(255,77,46,0.25)',
+                boxShadow: '0 0 18px rgba(232,54,43,0.25)',
               }}
             >
               {status === 'sending' ? (isHe ? 'שולח…' : 'Submitting…') : (isHe ? 'פרסם ביקורת' : 'Submit review')}

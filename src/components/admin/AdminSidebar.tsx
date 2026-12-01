@@ -47,13 +47,13 @@ export function AdminSidebar() {
       <div className="px-3 py-4 border-b border-white/10 flex items-center gap-2 min-h-[57px]">
         {!collapsed && (
           <Link href="/admin" className="flex items-center gap-2 flex-1 min-w-0">
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#C8A24B', boxShadow: '0 0 8px rgba(200,162,75,0.7)' }} />
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#FFC933', boxShadow: '0 0 8px rgba(255,201,51,0.7)' }} />
             <span className="font-bold text-white text-sm tracking-tight truncate">FootJersey Admin</span>
           </Link>
         )}
         {collapsed && (
           <Link href="/admin" className="mx-auto">
-            <span className="w-2 h-2 rounded-full block" style={{ background: '#C8A24B', boxShadow: '0 0 8px rgba(200,162,75,0.7)' }} />
+            <span className="w-2 h-2 rounded-full block" style={{ background: '#FFC933', boxShadow: '0 0 8px rgba(255,201,51,0.7)' }} />
           </Link>
         )}
         <button
@@ -79,7 +79,7 @@ export function AdminSidebar() {
                   ? 'text-white hover:bg-white/5'
                   : 'text-gray-400 hover:text-white hover:bg-white/5'
               } ${collapsed ? 'justify-center' : ''}`}
-            style={active ? { color: '#C8A24B', background: 'rgba(200,162,75,0.08)' } : {}}
+            style={active ? { color: '#FFC933', background: 'rgba(255,201,51,0.08)' } : {}}
             >
               <Icon className="w-4 h-4 shrink-0" />
               {!collapsed && <span>{label}</span>}
@@ -113,7 +113,7 @@ export function AdminSidebar() {
               className={`flex flex-col items-center justify-center gap-0.5 flex-1 py-2 min-h-[56px] text-[10px] font-medium transition-colors ${
                 active ? '' : 'text-gray-500 hover:text-white'
               }`}
-            style={active ? { color: '#C8A24B' } : {}}
+            style={active ? { color: '#FFC933' } : {}}
             >
               <Icon className={`w-5 h-5`} />
               <span>{label}</span>

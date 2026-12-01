@@ -196,7 +196,7 @@ export const ProductCard = React.memo(function ProductCard({
       className={cn(
         'group relative flex flex-col rounded-xl overflow-hidden',
         'bg-[var(--steel)] border border-[var(--border)]',
-        'transition-all duration-300 hover:border-[rgba(200,162,75,0.35)] hover:shadow-md',
+        'transition-all duration-300 hover:border-[rgba(255,201,51,0.35)] hover:shadow-md',
         className,
       )}
       aria-label={displayName}
@@ -208,23 +208,23 @@ export const ProductCard = React.memo(function ProductCard({
             style={{ backgroundColor: mysteryAccent?.bg ?? '#0a0a0f' }}>
             {/* Radial glow */}
             <div className="absolute inset-0 pointer-events-none"
-              style={{ background: `radial-gradient(ellipse 80% 80% at 50% 50%, ${mysteryAccent?.glow ?? 'rgba(200,162,75,0.25)'}, transparent 70%)` }} />
+              style={{ background: `radial-gradient(ellipse 80% 80% at 50% 50%, ${mysteryAccent?.glow ?? 'rgba(255,201,51,0.25)'}, transparent 70%)` }} />
             {/* Symbol */}
             <span className="relative font-playfair font-black select-none"
               style={{
                 fontSize: '4.5rem', lineHeight: 1,
                 background: `linear-gradient(135deg, ${mysteryAccent?.accent ?? 'var(--gold)'} 0%, rgba(255,255,255,0.9) 100%)`,
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                filter: `drop-shadow(0 0 20px ${mysteryAccent?.glow ?? 'rgba(200,162,75,0.4)'})`,
+                filter: `drop-shadow(0 0 20px ${mysteryAccent?.glow ?? 'rgba(255,201,51,0.4)'})`,
               }}>
               {mysteryAccent?.symbol ?? '?'}
             </span>
             {/* Sealed badge */}
             <span className="relative mt-2 font-mono text-[8px] uppercase tracking-[0.25em] px-2 py-0.5 rounded-full"
               style={{
-                border: `1px solid ${(mysteryAccent?.accent ?? 'rgba(200,162,75,1)').replace(/[\d.]+\)$/, '0.45)')}`,
+                border: `1px solid ${(mysteryAccent?.accent ?? 'rgba(255,201,51,1)').replace(/[\d.]+\)$/, '0.45)')}`,
                 color: mysteryAccent?.accent ?? 'var(--gold)',
-                background: (mysteryAccent?.glow ?? 'rgba(200,162,75,0.3)').replace(/[\d.]+\)$/, '0.1)'),
+                background: (mysteryAccent?.glow ?? 'rgba(255,201,51,0.3)').replace(/[\d.]+\)$/, '0.1)'),
               }}>
               {isHe ? 'חתום' : 'Sealed'}
             </span>
@@ -341,7 +341,7 @@ export const ProductCard = React.memo(function ProductCard({
                     const el = e.currentTarget;
                     el.style.borderColor = 'var(--gold)';
                     el.style.color = 'var(--gold)';
-                    el.style.backgroundColor = 'rgba(200,162,75,0.12)';
+                    el.style.backgroundColor = 'rgba(255,201,51,0.12)';
                   }}
                   onMouseLeave={(e) => {
                     const el = e.currentTarget;
@@ -369,7 +369,7 @@ export const ProductCard = React.memo(function ProductCard({
             : `${jersey.season} · ${isHe ? typeLabel.he : typeLabel.en}`}
         </p>
         {!isMysteryBox && (
-          <p className="text-[9px] font-mono uppercase tracking-[0.15em]" style={{ color: 'rgba(200,162,75,0.55)' }}>
+          <p className="text-[9px] font-mono uppercase tracking-[0.15em]" style={{ color: 'rgba(255,201,51,0.55)' }}>
             {isHe ? 'מלאי מוגבל' : 'While supplies last'}
           </p>
         )}

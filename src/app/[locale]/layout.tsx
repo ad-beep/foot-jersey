@@ -1,4 +1,4 @@
-import { Playfair_Display, Inter_Tight, JetBrains_Mono, Heebo } from 'next/font/google';
+import { Big_Shoulders_Display, Archivo, IBM_Plex_Mono, Heebo } from 'next/font/google';
 import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { isValidLocale, getDirection } from '@/i18n/config';
@@ -26,27 +26,31 @@ const CartDrawer = dynamic(
   { ssr: false },
 );
 
-// ── Editorial font stack ───────────────────────────────────────────────────
-const playfair = Playfair_Display({
+// ── "Matchday Press" font stack ─────────────────────────────────────────────
+// Bold condensed display (scoreboard/terrace energy) in place of the old
+// Playfair serif — variable name kept as `playfair` / `--font-playfair` so
+// every component already using the `font-playfair` Tailwind class picks up
+// the new look with zero changes.
+const playfair = Big_Shoulders_Display({
   subsets:  ['latin'],
   variable: '--font-playfair',
   display:  'swap',
-  weight:   ['400', '500', '600', '700', '800', '900'],
-  style:    ['normal', 'italic'],
+  weight:   ['600', '700', '800', '900'],
 });
 
-const interTight = Inter_Tight({
+const interTight = Archivo({
   subsets:  ['latin'],
   variable: '--font-inter-tight',
   display:  'swap',
-  weight:   ['400', '500', '600', '700'],
+  weight:   ['400', '500', '600', '700', '800'],
+  style:    ['normal', 'italic'],
 });
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = IBM_Plex_Mono({
   subsets:  ['latin'],
   variable: '--font-jetbrains',
   display:  'swap',
-  weight:   ['400', '500'],
+  weight:   ['400', '500', '600'],
 });
 
 const heebo = Heebo({

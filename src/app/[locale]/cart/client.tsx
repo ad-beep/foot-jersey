@@ -800,7 +800,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
             value={discountCode}
             onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
             placeholder={isHe ? 'קוד הנחה' : 'Discount code'}
-            className="flex-1 px-3 py-2 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-[rgba(200,162,75,0.3)]"
+            className="flex-1 px-3 py-2 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-[rgba(255,201,51,0.3)]"
             style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
             disabled={!!discountApplied}
           />
@@ -943,7 +943,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
               onClick={handleCardClick}
               disabled={submitting}
               className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 disabled:opacity-50"
-              style={{ backgroundColor: '#FFFFFF', color: '#0A0A0B' }}
+              style={{ backgroundColor: '#FFFFFF', color: '#0A0C0B' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#ECECEC'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#FFFFFF'; }}
             >
@@ -1104,7 +1104,7 @@ export function CartPageClient() {
               <Reveal>
                 <div
                   className="rounded-xl p-4 mb-6 flex items-center gap-3"
-                  style={{ backgroundColor: 'rgba(200,162,75,0.04)', border: '1px solid rgba(200,162,75,0.15)' }}
+                  style={{ backgroundColor: 'rgba(255,201,51,0.04)', border: '1px solid rgba(255,201,51,0.15)' }}
                 >
                   <Truck className="w-5 h-5 shrink-0" style={{ color: 'var(--text-muted)' }} />
                   <div className="flex-1">
@@ -1127,7 +1127,7 @@ export function CartPageClient() {
               <Reveal>
                 <div
                   className="rounded-xl p-4 mb-6 flex items-center gap-3"
-                  style={{ backgroundColor: 'rgba(200,162,75,0.06)', border: '1px solid rgba(200,162,75,0.25)' }}
+                  style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.25)' }}
                 >
                   <Truck className="w-5 h-5 shrink-0" style={{ color: 'var(--gold)' }} />
                   <p className="text-sm font-medium" style={{ color: 'var(--gold)' }}>
@@ -1148,7 +1148,7 @@ export function CartPageClient() {
                 <Reveal>
                   <div
                     className="rounded-xl p-4 mb-6"
-                    style={{ backgroundColor: 'rgba(255,77,46,0.05)', border: '1px solid rgba(255,77,46,0.2)' }}
+                    style={{ backgroundColor: 'rgba(232,54,43,0.05)', border: '1px solid rgba(232,54,43,0.2)' }}
                   >
                     <p className="text-sm font-medium mb-2" style={{ color: activePct > 0 ? 'var(--cta)' : 'var(--text-secondary)' }}>
                       {activePct > 0 && !next

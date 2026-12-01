@@ -68,14 +68,14 @@ export function SizeSelector({
               aria-label={outOfStock ? `${size} — ${isHe ? 'אזל מהמלאי — לחץ כדי לקבל התראה' : 'Out of stock — tap to get notified'}` : size}
               className="relative min-w-[48px] h-[48px] rounded-lg flex items-center justify-center text-sm font-semibold transition-all duration-200"
               style={{
-                backgroundColor: selected ? 'rgba(200,162,75,0.12)' : outOfStock ? 'rgba(255,255,255,0.015)' : 'rgba(255,255,255,0.04)',
+                backgroundColor: selected ? 'rgba(255,201,51,0.12)' : outOfStock ? 'rgba(255,255,255,0.015)' : 'rgba(255,255,255,0.04)',
                 color: selected ? 'var(--gold)' : outOfStock ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)',
                 border: selected
-                  ? '1px solid rgba(200,162,75,0.65)'
+                  ? '1px solid rgba(255,201,51,0.65)'
                   : outOfStock
                   ? '1px dashed rgba(255,255,255,0.08)'
                   : '1px solid var(--border)',
-                boxShadow: selected ? '0 0 14px rgba(200,162,75,0.18), inset 0 0 8px rgba(200,162,75,0.07)' : 'none',
+                boxShadow: selected ? '0 0 14px rgba(255,201,51,0.18), inset 0 0 8px rgba(255,201,51,0.07)' : 'none',
                 textDecoration: outOfStock ? 'line-through' : 'none',
                 cursor: outOfStock ? 'pointer' : undefined,
               }}
