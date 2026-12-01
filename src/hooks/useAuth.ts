@@ -91,8 +91,10 @@ export function useAuth() {
         // Sync favorites: merge local (anonymous) favorites with Firestore favorites
         // This runs after setUser so the auth store is populated before any writes.
         await useFavoritesStore.getState().syncFromFirestore(firebaseUser.uid);
-      } else {
-        // User signed out — wipe all user-specific state
+      } else if (useAuthStore.getState().user) {
+        // Only wipe on a real sign-out. Firebase also reports "no user" on first
+        // load for guests, and clearing then would delete a guest's cart and
+        // favourites just for opening the sign-in page.
         useAuthStore.getState().clearUser();
         useCartStore.getState().clearCart();
         useFavoritesStore.getState().clearFavorites();

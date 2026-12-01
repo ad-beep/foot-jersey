@@ -1,31 +1,21 @@
-'use client';
-
 import { cn } from '@/lib/utils';
 
-type BadgeVariant = 'default' | 'accent' | 'cta' | 'success' | 'error';
+// One per card at most. Sits in the data line, never on the photo. No fills.
+type BadgeVariant = 'neutral' | 'error';
 
 const variantStyles: Record<BadgeVariant, string> = {
-  default: 'bg-[rgba(255,255,255,0.12)] text-white',
-  accent:  'bg-[var(--gold)] text-[var(--ink)]',
-  cta:     'bg-[var(--flare)] text-white',
-  success: 'bg-[var(--success)] text-[var(--ink)]',
-  error:   'bg-[var(--error)] text-white',
+  neutral: 'border-border-strong text-text',
+  error: 'border-error text-error',
 };
 
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?: BadgeVariant;
 }
 
-// Tag-shaped, not a generic pill: a clipped corner like a price/match tag.
-export function Badge({ variant = 'default', className, ...props }: BadgeProps) {
+export function Badge({ variant = 'neutral', className, ...props }: BadgeProps) {
   return (
     <span
-      className={cn(
-        'inline-flex items-center font-playfair text-[11px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1',
-        variantStyles[variant],
-        className,
-      )}
-      style={{ clipPath: 'polygon(0 0, 100% 0, 100% 70%, 92% 100%, 0 100%)' }}
+      className={cn('t-micro inline-flex items-center border px-1.5', variantStyles[variant], className)}
       {...props}
     />
   );

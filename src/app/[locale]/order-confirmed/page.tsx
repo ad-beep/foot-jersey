@@ -1,7 +1,6 @@
 // src/app/[locale]/order-confirmed/page.tsx
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { SITE_NAME } from '@/lib/constants';
 import { fetchJerseys } from '@/lib/google-sheets';
 import { OrderConfirmedClient } from './client';
 import type { Jersey } from '@/types';
@@ -9,7 +8,7 @@ import type { Jersey } from '@/types';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: `Order Confirmed | ${SITE_NAME}`,
+  title: 'Order confirmed',
   robots: { index: false, follow: false },
 };
 
@@ -23,8 +22,8 @@ export default async function OrderConfirmedPage() {
 
   return (
     <Suspense fallback={
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: '#0a0a0a' }}>
-        <div style={{ width: 24, height: 24, borderRadius: '50%', border: '2px solid #FFC933', borderTopColor: 'transparent', animation: 'spin 0.7s linear infinite' }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: 'var(--surface)' }}>
+        <div className="animate-spin rounded-full" style={{ width: 24, height: 24, border: '2px solid var(--border-strong)', borderTopColor: 'transparent' }} />
       </div>
     }>
       <OrderConfirmedClient allJerseys={allJerseys} />

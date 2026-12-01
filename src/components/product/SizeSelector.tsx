@@ -1,91 +1,99 @@
 'use client';
 
+import { forwardRef, useImperativeHandle, useRef } from 'react';
 import { useLocale } from '@/hooks/useLocale';
 import { cn } from '@/lib/utils';
 import { KIDS_SIZES, ALL_SIZES } from '@/lib/constants';
 import type { Size, JerseyType } from '@/types';
+
+export interface SizeSelectorHandle {
+  /** focus the first size that can be chosen */
+  focusFirst: () => void;
+}
 
 interface SizeSelectorProps {
   availableSizes: Size[];
   selectedSize: Size | null;
   onSelect: (size: Size) => void;
   jerseyType: JerseyType;
-  shake?: boolean;
-  hideLabel?: boolean;
+  /** show "Choose a size." under the buttons */
+  error?: boolean;
+  labelledBy?: string;
   onOutOfStockClick?: (size: Size) => void;
 }
 
-export function SizeSelector({
-  availableSizes,
-  selectedSize,
-  onSelect,
-  jerseyType,
-  shake = false,
-  hideLabel = false,
-  onOutOfStockClick,
-}: SizeSelectorProps) {
-  const { locale } = useLocale();
+// Buttons, never a dropdown; nothing preselected. Radio semantics with a roving tabindex.
+export const SizeSelector = forwardRef<SizeSelectorHandle, SizeSelectorProps>(function SizeSelector(
+  { availableSizes, selectedSize, onSelect, jerseyType, error = false, labelledBy, onOutOfStockClick },
+  ref,
+) {
+  const { locale, isRtl } = useLocale();
   const isHe = locale === 'he';
   const isKids = jerseyType === 'kids';
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Always render the full size range for the jersey type; mark sizes not in
-  // `availableSizes` as out-of-stock so customers can still tap them to request
-  // a back-in-stock alert.
-  const allSizes = isKids ? ([...KIDS_SIZES] as unknown as Size[]) : ([...ALL_SIZES] as unknown as Size[]);
-  const availableSet = new Set(availableSizes);
-  const sizes = allSizes;
+  const sizes = (isKids ? [...KIDS_SIZES] : [...ALL_SIZES]) as unknown as Size[];
+  const available = new Set(availableSizes);
+  // Kids rows without numeric sizes in the sheet: treat every kids size as available.
+  const hasKidsData = isKids && availableSizes.some((s) => /^\d{2}$/.test(String(s)));
+  const isOut = (s: Size) => (isKids ? hasKidsData && !available.has(s) : availableSizes.length > 0 && !available.has(s));
 
-  // For kids: if the spreadsheet has no numeric kids sizes (e.g. defaulted to adult S/M/L),
-  // treat every kids size as in stock rather than showing all as out-of-stock.
-  const hasKidsSizeData = isKids && availableSizes.some((s) => /^\d{2}$/.test(String(s)));
+  const firstAvailable = Math.max(0, sizes.findIndex((s) => !isOut(s)));
+  const selectedIdx = selectedSize ? sizes.indexOf(selectedSize) : -1;
+  const tabStop = selectedIdx >= 0 ? selectedIdx : firstAvailable;
+
+  useImperativeHandle(ref, () => ({ focusFirst: () => btnRefs.current[firstAvailable]?.focus() }), [firstAvailable]);
+
+  const onKeyDown = (e: React.KeyboardEvent, i: number) => {
+    const fwd = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const back = isRtl ? 'ArrowRight' : 'ArrowLeft';
+    let next = -1;
+    if (e.key === fwd || e.key === 'ArrowDown') next = (i + 1) % sizes.length;
+    else if (e.key === back || e.key === 'ArrowUp') next = (i - 1 + sizes.length) % sizes.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = sizes.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    btnRefs.current[next]?.focus();
+    if (!isOut(sizes[next])) onSelect(sizes[next]);
+  };
 
   return (
-    <div className={cn(shake && 'animate-[shake_0.4s_ease-in-out]')}>
-      {!hideLabel && (
-        <p className="text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
-          {isHe ? 'מידה' : 'Size'}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={isHe ? 'בחר מידה' : 'Select size'}>
-        {sizes.map((size) => {
+    <div>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={labelledBy} aria-invalid={error || undefined} aria-describedby={error ? 'size-error' : undefined}>
+        {sizes.map((size, i) => {
           const selected = selectedSize === size;
-          const inStock = availableSet.has(size);
-          const outOfStock = isKids
-            ? (hasKidsSizeData ? !inStock : false)
-            : (!inStock && availableSizes.length > 0);
+          const out = isOut(size);
           return (
             <button
               key={size}
-              onClick={() => {
-                if (outOfStock) {
-                  onOutOfStockClick?.(size);
-                } else {
-                  onSelect(size);
-                }
-              }}
+              ref={(el) => { btnRefs.current[i] = el; }}
+              type="button"
               role="radio"
               aria-checked={selected}
-              aria-label={outOfStock ? `${size} — ${isHe ? 'אזל מהמלאי — לחץ כדי לקבל התראה' : 'Out of stock — tap to get notified'}` : size}
-              className="relative min-w-[48px] h-[48px] rounded-lg flex items-center justify-center text-sm font-semibold transition-all duration-200"
-              style={{
-                backgroundColor: selected ? 'rgba(255,201,51,0.12)' : outOfStock ? 'rgba(255,255,255,0.015)' : 'rgba(255,255,255,0.04)',
-                color: selected ? 'var(--gold)' : outOfStock ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.5)',
-                border: selected
-                  ? '1px solid rgba(255,201,51,0.65)'
-                  : outOfStock
-                  ? '1px dashed rgba(255,255,255,0.08)'
-                  : '1px solid var(--border)',
-                boxShadow: selected ? '0 0 14px rgba(255,201,51,0.18), inset 0 0 8px rgba(255,201,51,0.07)' : 'none',
-                textDecoration: outOfStock ? 'line-through' : 'none',
-                cursor: outOfStock ? 'pointer' : undefined,
-              }}
-              title={outOfStock ? (isHe ? 'אזל מהמלאי — לחץ כדי לקבל התראה' : 'Out of stock — tap to get notified') : undefined}
+              tabIndex={i === tabStop ? 0 : -1}
+              aria-label={out ? (isHe ? `${size}, אזלה. לחצו לקבלת התראה` : `${size}, sold out. Tap to get notified`) : size}
+              onKeyDown={(e) => onKeyDown(e, i)}
+              onClick={() => (out ? onOutOfStockClick?.(size) : onSelect(size))}
+              className={cn(
+                't-label tabular-nums min-w-12 h-12 px-3 border',
+                selected
+                  ? 'bg-inverse text-on-inverse border-inverse'
+                  : out
+                    ? 'bg-surface text-text-muted border-border line-through'
+                    : 'bg-bg text-text border-border hover:border-border-strong',
+              )}
             >
               {size}
             </button>
           );
         })}
       </div>
+      {error && (
+        <p id="size-error" className="t-meta text-error mt-2" role="alert">
+          {isHe ? 'בחרו מידה.' : 'Choose a size.'}
+        </p>
+      )}
     </div>
   );
-}
+});

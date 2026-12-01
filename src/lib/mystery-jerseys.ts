@@ -4,7 +4,6 @@ import type { Jersey, League, Size } from '@/types';
 export interface MysteryAccent {
   symbol: string;
   accent: string;
-  glow: string;
   bg: string;
   labelEn: string;
   labelHe: string;
@@ -18,16 +17,16 @@ export interface MysteryAccent {
 
 export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
   'retro-mystery': {
-    symbol: "'90", accent: 'rgba(255,201,51,1)', glow: 'rgba(255,201,51,0.35)', bg: '#120e04',
+    symbol: "'90", accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Retro Mystery', labelHe: 'רטרו מיסטרי',
     hintEn: '1980s — 2005', hintHe: '1980 — 2005',
-    descEn: 'A legendary kit from the golden eras. Could be 98 World Cup, a 90s Milan, a classic Barcelona.',
-    descHe: 'ערכה אגדית מתקופות הזהב. יכול להיות מונדיאל 98, מילאן של שנות ה-90, ברצלונה קלאסית.',
+    descEn: 'A club shirt from a season before 2006.',
+    descHe: 'חולצת מועדון מעונה שלפני 2006.',
     insideEn: ['Classic club jersey', 'Pre-2006 era', 'Could be any team'],
     insideHe: ['חולצת מועדון קלאסית', 'עידן לפני 2006', 'יכולה להיות כל קבוצה'],
   },
   '2526-mystery': {
-    symbol: '25', accent: 'rgba(15,200,110,1)', glow: 'rgba(15,200,110,0.3)', bg: '#03100b',
+    symbol: '25', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: '25/26 Season Mystery', labelHe: 'מיסטרי עונת 25/26',
     hintEn: 'Current Season', hintHe: 'עונה נוכחית',
     descEn: 'Fresh from the 25/26 season. Premier League, La Liga, Serie A — any top club. Brand new.',
@@ -36,7 +35,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת עונה נוכחית', '5 הליגות המובילות', 'כל מועדון'],
   },
   'world-cup-mystery': {
-    symbol: 'WC', accent: 'rgba(100,165,255,1)', glow: 'rgba(100,165,255,0.3)', bg: '#020c18',
+    symbol: 'WC', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'World Cup 2026 Mystery', labelHe: 'מונדיאל 2026 מיסטרי',
     hintEn: 'USA · CAN · MEX', hintHe: 'ארה"ב · קנדה · מקסיקו',
     descEn: "A national team jersey from FIFA World Cup 2026. France? Brazil? Argentina?",
@@ -45,34 +44,34 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת נבחרת לאומית', 'מונדיאל FIFA 2026', 'כל מדינה'],
   },
   'mixed-mystery': {
-    symbol: '∞', accent: 'rgba(232,54,43,1)', glow: 'rgba(232,54,43,0.35)', bg: '#100302',
+    symbol: '∞', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Mixed Mystery', labelHe: 'מיקס מיסטרי',
     hintEn: 'Total Surprise', hintHe: 'הפתעה מוחלטת',
     descEn: "Our wildcard. Could be retro, current season, World Cup, or special. Maximum surprise.",
     descHe: "הג'וקר שלנו. יכול להיות רטרו, עונה נוכחית, מונדיאל, או מיוחד.",
-    insideEn: ['Any era, any league', 'Highest surprise factor', 'Always worth more'],
-    insideHe: ['כל עידן, כל ליגה', 'גורם ההפתעה הגבוה ביותר', 'תמיד שווה יותר'],
+    insideEn: ['Any season, any league', 'Retro, current season, World Cup or special'],
+    insideHe: ['כל עונה, כל ליגה', 'רטרו, עונה נוכחית, מונדיאל או מיוחדת'],
   },
   'special-edition-mystery': {
-    symbol: '★', accent: 'rgba(210,130,255,1)', glow: 'rgba(180,80,255,0.3)', bg: '#0c0515',
+    symbol: 'SE', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Special Edition Mystery', labelHe: 'מהדורה מיוחדת מיסטרי',
-    hintEn: 'Limited & Rare', hintHe: 'מוגבל ונדיר',
-    descEn: 'Limited and special edition jerseys — collabs, anniversary editions, unique designs.',
-    descHe: 'חולצות מהדורה מיוחדת ומוגבלת — שיתופי פעולה, מהדורות יובל.',
-    insideEn: ['Limited edition jersey', 'Special collab or design', 'Rare drop'],
-    insideHe: ['חולצת מהדורה מוגבלת', 'שיתוף פעולה מיוחד', 'דרופ נדיר'],
+    hintEn: 'Special editions', hintHe: 'מהדורות מיוחדות',
+    descEn: 'A special-edition shirt: a collaboration, an anniversary or a one-off design.',
+    descHe: 'חולצה ממהדורה מיוחדת: שיתוף פעולה, מהדורת יובל או עיצוב חד-פעמי.',
+    insideEn: ['A special-edition shirt', 'Any club or nation'],
+    insideHe: ['חולצה ממהדורה מיוחדת', 'כל קבוצה או נבחרת'],
   },
   'player-version-mystery': {
-    symbol: 'PV', accent: 'rgba(255,205,55,1)', glow: 'rgba(255,200,50,0.3)', bg: '#120a00',
+    symbol: 'PV', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Player Version Mystery', labelHe: 'גרסת שחקן מיסטרי',
-    hintEn: 'Premium Quality', hintHe: 'איכות פרימיום',
-    descEn: 'The exact jersey worn on the pitch. Better materials, tighter fit, authentic stitching.',
-    descHe: 'אותה חולצה שמשחקים בה במגרש. חומרים טובים יותר, תפירה אמיתית.',
-    insideEn: ['Player-version quality', 'Authentic materials', 'Any team or league'],
-    insideHe: ['איכות גרסת שחקן', 'חומרים אותנטיים', 'כל קבוצה או ליגה'],
+    hintEn: 'Player version', hintHe: 'גרסת שחקן',
+    descEn: 'A player-version replica: tighter fit than the fan version.',
+    descHe: 'רפליקה בגרסת שחקן: גזרה צמודה יותר מגרסת אוהד.',
+    insideEn: ['A player-version replica', 'Any club or league'],
+    insideHe: ['רפליקה בגרסת שחקן', 'כל קבוצה או ליגה'],
   },
   'england-mystery': {
-    symbol: 'PL', accent: 'rgba(110,40,170,1)', glow: 'rgba(88,28,135,0.4)', bg: '#0e0a17',
+    symbol: 'PL', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Premier League Mystery', labelHe: 'מיסטרי פרמייר ליג',
     hintEn: 'England · 20 Clubs', hintHe: 'אנגליה · 20 קבוצות',
     descEn: "A surprise Premier League jersey — could be any of England's 20 top-flight clubs.",
@@ -81,7 +80,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['מועדון פרמייר ליג', 'עונה נוכחית או רטרו', 'הליגה האנגלית'],
   },
   'spain-mystery': {
-    symbol: 'LL', accent: 'rgba(200,50,18,1)', glow: 'rgba(180,50,18,0.35)', bg: '#180a05',
+    symbol: 'LL', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'La Liga Mystery', labelHe: 'מיסטרי לה ליגה',
     hintEn: 'Spain · 20 Clubs', hintHe: 'ספרד · 20 קבוצות',
     descEn: "A surprise La Liga jersey — Barcelona, Real Madrid, Atletico, or any Spanish club.",
@@ -90,7 +89,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת מועדון לה ליגה', 'הליגה הספרדית', 'כל קבוצה'],
   },
   'italy-mystery': {
-    symbol: 'SA', accent: 'rgba(50,80,200,1)', glow: 'rgba(30,58,180,0.35)', bg: '#060d1f',
+    symbol: 'SA', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Serie A Mystery', labelHe: 'מיסטרי סרייה A',
     hintEn: 'Italy · 20 Clubs', hintHe: 'איטליה · 20 קבוצות',
     descEn: "A surprise Serie A jersey — Inter, Juventus, Milan, Napoli, or any Italian club.",
@@ -99,7 +98,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת מועדון סרייה A', 'הליגה האיטלקית', 'כל קבוצה'],
   },
   'germany-mystery': {
-    symbol: 'BL', accent: 'rgba(200,20,20,1)', glow: 'rgba(180,20,20,0.3)', bg: '#170505',
+    symbol: 'BL', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Bundesliga Mystery', labelHe: 'מיסטרי בונדסליגה',
     hintEn: 'Germany · 18 Clubs', hintHe: 'גרמניה · 18 קבוצות',
     descEn: "A surprise Bundesliga jersey — Bayern, Dortmund, Leverkusen, or any German club.",
@@ -108,7 +107,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת מועדון בונדסליגה', 'הליגה הגרמנית', 'כל קבוצה'],
   },
   'france-mystery': {
-    symbol: 'L1', accent: 'rgba(15,140,60,1)', glow: 'rgba(15,120,50,0.35)', bg: '#030f08',
+    symbol: 'L1', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Ligue 1 Mystery', labelHe: 'מיסטרי ליג 1',
     hintEn: 'France · 18 Clubs', hintHe: 'צרפת · 18 קבוצות',
     descEn: "A surprise Ligue 1 jersey — PSG, Monaco, Marseille, or any French club.",
@@ -117,7 +116,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['חולצת מועדון ליג 1', 'הליגה הצרפתית', 'כל קבוצה'],
   },
   'national-teams-mystery': {
-    symbol: 'INT', accent: 'rgba(160,100,20,1)', glow: 'rgba(140,80,18,0.35)', bg: '#130a02',
+    symbol: 'INT', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'International Mystery', labelHe: 'מיסטרי נבחרות',
     hintEn: 'FIFA · 211 Nations', hintHe: 'FIFA · 211 מדינות',
     descEn: "A national team jersey from anywhere in the world — Europe, South America, Asia.",
@@ -126,7 +125,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['כל נבחרת לאומית', 'חברה ב-FIFA', 'כל יבשת'],
   },
   'rest-of-world-mystery': {
-    symbol: '∞', accent: 'rgba(17,110,100,1)', glow: 'rgba(15,94,89,0.35)', bg: '#030f10',
+    symbol: '∞', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Rest of World Mystery', labelHe: 'מיסטרי שאר העולם',
     hintEn: 'Global · All Leagues', hintHe: 'גלובלי · כל הליגות',
     descEn: "A club jersey from leagues outside the top 5 — South America, Asia, Africa, MLS.",
@@ -135,7 +134,7 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['מועדון מחוץ ל-5 מובילות', 'דרום אמריקה / אסיה / אפריקה', 'כדורגל גלובלי'],
   },
   'israeli-mystery': {
-    symbol: 'IL', accent: 'rgba(0,100,230,1)', glow: 'rgba(0,100,230,0.3)', bg: '#010818',
+    symbol: 'IL', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Israeli League Mystery', labelHe: "מיסטרי ליגת העל",
     hintEn: "Israel · Ligat Ha'Al", hintHe: "ישראל · ליגת העל",
     descEn: "A surprise Israeli Premier League jersey — Maccabi, Hapoel, Beitar, or any Israeli club.",
@@ -144,16 +143,16 @@ export const MYSTERY_ACCENT: Record<string, MysteryAccent> = {
     insideHe: ['קבוצת ליגת העל', 'הליגה הישראלית', 'כל קבוצה'],
   },
   'kids-mystery': {
-    symbol: 'K', accent: 'rgba(50,80,200,1)', glow: 'rgba(50,80,180,0.3)', bg: '#060d1f',
+    symbol: 'K', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Kids Mystery Box', labelHe: 'קופסת הפתעה ילדים',
     hintEn: 'Sizes 16–28', hintHe: 'מידות 16–28',
     descEn: "A surprise kids jersey — any top club or national team, sizes 16–28.",
     descHe: 'חולצת ילדים הפתעה — כל קבוצה מובילה או נבחרת, מידות 16–28.',
-    insideEn: ["Kids jersey (sizes 16–28)", 'Any club or national team', 'New with tags'],
-    insideHe: ["חולצת ילדים (מידות 16–28)", 'כל קבוצה או נבחרת', 'חדש עם תגיות'],
+    insideEn: ["Kids shirt (sizes 16–28)", 'Any club or national team'],
+    insideHe: ["חולצת ילדים (מידות 16–28)", 'כל קבוצה או נבחרת'],
   },
   'drip-mystery': {
-    symbol: 'D', accent: 'rgba(220,60,30,1)', glow: 'rgba(200,60,30,0.3)', bg: '#120302',
+    symbol: 'D', accent: 'var(--text)', bg: 'var(--surface)',
     labelEn: 'Drip Mystery Box', labelHe: 'קופסת הפתעה דריפ',
     hintEn: 'Street · Culture', hintHe: 'רחוב · תרבות',
     descEn: "A surprise drip/streetwear jersey — bold graphics, oversized culture.",

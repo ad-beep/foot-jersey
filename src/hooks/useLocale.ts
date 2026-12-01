@@ -26,7 +26,6 @@ export function useLocale() {
     locale,
     direction: config.direction,
     isRtl: config.direction === 'rtl',
-    fontClass: config.fontClass,
     switchLocale,
     config,
   };

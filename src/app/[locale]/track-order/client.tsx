@@ -89,17 +89,17 @@ export function TrackOrderClient() {
   const link = order ? carrierUrl(order.trackingCarrier, order.trackingNumber) : null;
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--ink)' }}>
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg)' }}>
       <div className="py-16 md:py-24" style={{ borderBottom: '1px solid var(--border)' }}>
-        <div className={`max-w-[700px] mx-auto px-4 md:px-6 ${isHe ? 'text-right' : ''}`}>
-          <p className="section-kicker mb-4">{isHe ? 'סטטוס משלוח' : 'Shipment Status'}</p>
+        <div className={`max-w-[700px] mx-auto px-4 md:px-6 `}>
+          <p className="t-meta text-text-muted mb-4">{isHe ? 'סטטוס משלוח' : 'Shipment Status'}</p>
           <h1
-            className="font-playfair font-bold text-white mb-4"
-            style={{ fontSize: 'clamp(2.2rem, 5.5vw, 3.5rem)', letterSpacing: '-0.04em', lineHeight: 1 }}
+            className="[font-stretch:75%] font-bold text-text mb-4"
+            style={{ fontSize: 'clamp(2.2rem, 5.5vw, 3.5rem)', lineHeight: 1 }}
           >
             {isHe ? 'עקוב אחר ההזמנה שלך' : 'Track your order'}
           </h1>
-          <p className="text-base" style={{ color: 'var(--muted)' }}>
+          <p className="text-base" style={{ color: 'var(--text-muted)' }}>
             {isHe
               ? 'הזן את מספר ההזמנה והאימייל שבו השתמשת בעת ההזמנה.'
               : 'Enter the order number and the email you used at checkout.'}
@@ -110,12 +110,12 @@ export function TrackOrderClient() {
       <div className="max-w-[700px] mx-auto px-4 md:px-6 py-10">
         <form
           onSubmit={submit}
-          className="rounded-2xl p-5 md:p-6 mb-8"
-          style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
+          className="p-5 md:p-6 mb-8"
+          style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
         >
           <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-4">
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--muted)' }}>
+              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>
                 {isHe ? 'מספר הזמנה' : 'Order number'}
               </label>
               <input
@@ -126,12 +126,12 @@ export function TrackOrderClient() {
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
                 placeholder="#123"
-                className="w-full h-11 rounded-lg px-3 text-sm text-white outline-none"
-                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
+                className="w-full h-11 px-3 text-sm text-text"
+                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--muted)' }}>
+              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-muted)' }}>
                 {isHe ? 'אימייל' : 'Email'}
               </label>
               <input
@@ -140,8 +140,8 @@ export function TrackOrderClient() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={isHe ? 'האימייל שבו השתמשת' : 'you@example.com'}
-                className="w-full h-11 rounded-lg px-3 text-sm text-white outline-none"
-                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
+                className="w-full h-11 px-3 text-sm text-text"
+                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
                 dir={isHe ? 'rtl' : 'ltr'}
               />
             </div>
@@ -149,34 +149,34 @@ export function TrackOrderClient() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-4 w-full h-11 rounded-lg text-sm font-bold transition-colors disabled:opacity-60"
+            className="mt-4 w-full h-11 text-sm font-bold transition-colors disabled:opacity-60"
             style={{
-              backgroundColor: 'var(--flare)',
-              color: '#fff',
-              boxShadow: '0 0 18px rgba(232,54,43,0.25)',
+              backgroundColor: 'var(--inverse)',
+              color: 'var(--on-inverse)',
+              
             }}
           >
             {loading ? (isHe ? 'מחפש…' : 'Looking up…') : (isHe ? 'מצא הזמנה' : 'Track order')}
           </button>
           {error && (
-            <p className="text-xs mt-3 text-center" style={{ color: '#ff7a5c' }}>{error}</p>
+            <p className="text-xs mt-3 text-center" style={{ color: 'var(--error)' }}>{error}</p>
           )}
         </form>
 
         {order && (
           <div className="space-y-5">
             <div
-              className="rounded-2xl p-5 md:p-6"
-              style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
+              className="p-5 md:p-6"
+              style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
             >
-              <div className={`flex items-center justify-between mb-4 ${isHe ? 'flex-row-reverse' : ''}`}>
-                <div className={`flex items-center gap-2 ${isHe ? 'flex-row-reverse' : ''}`}>
-                  <Package className="w-4 h-4" style={{ color: 'var(--gold)' }} />
-                  <h2 className="text-base font-bold text-white">
+              <div className={`flex items-center justify-between mb-4 `}>
+                <div className={`flex items-center gap-2 `}>
+                  <Package className="w-4 h-4" style={{ color: 'var(--text)' }} />
+                  <h2 className="text-base font-bold text-text">
                     {isHe ? 'הזמנה' : 'Order'} #{order.orderNumber}
                   </h2>
                 </div>
-                <span className="text-sm font-bold" style={{ color: 'var(--gold)' }}>
+                <span className="text-sm font-bold" style={{ color: 'var(--text)' }}>
                   {order.currency}{order.total}
                 </span>
               </div>
@@ -188,10 +188,10 @@ export function TrackOrderClient() {
                   className="absolute top-3 left-0 h-0.5 transition-all"
                   style={{
                     width: step < 0 ? '0%' : `${Math.min(100, (step / (STATUS_ORDER.length - 1)) * 100)}%`,
-                    backgroundColor: step >= STATUS_ORDER.indexOf('shipped') ? '#4ade80' : 'var(--gold)',
+                    backgroundColor: step >= STATUS_ORDER.indexOf('shipped') ? 'var(--surface)' : 'var(--text)',
                   }}
                 />
-                <div className={`relative flex justify-between ${isHe ? 'flex-row-reverse' : ''}`}>
+                <div className={`relative flex justify-between `}>
                   {[
                     { key: 'pending',    icon: ShoppingBag,  label: isHe ? 'התקבל' : 'Received' },
                     { key: 'processing', icon: Clock,        label: isHe ? 'בהכנה' : 'Processing' },
@@ -204,16 +204,16 @@ export function TrackOrderClient() {
                     return (
                       <div key={s.key} className="flex flex-col items-center gap-1.5" style={{ width: 56 }}>
                         <div
-                          className="w-6 h-6 rounded-full flex items-center justify-center"
+                          className="w-6 h-6 flex items-center justify-center"
                           style={{
-                            backgroundColor: done ? 'var(--gold)' : 'var(--steel)',
-                            border: `1px solid ${done ? 'var(--gold)' : 'var(--border)'}`,
-                            color: done ? '#000' : 'var(--muted)',
+                            backgroundColor: done ? 'var(--text)' : 'var(--surface)',
+                            border: `1px solid ${done ? 'var(--text)' : 'var(--border)'}`,
+                            color: done ? '#000' : 'var(--text-muted)',
                           }}
                         >
                           <Icon className="w-3 h-3" />
                         </div>
-                        <span className="text-[10px] font-semibold text-center" style={{ color: done ? 'var(--gold)' : 'var(--muted)' }}>
+                        <span className="text-[12px] font-semibold text-center" style={{ color: done ? 'var(--text)' : 'var(--text-muted)' }}>
                           {s.label}
                         </span>
                       </div>
@@ -224,30 +224,30 @@ export function TrackOrderClient() {
 
               {/* Current status line */}
               <div
-                className="rounded-lg px-3 py-2.5 mb-4 flex items-center gap-2"
-                style={{ backgroundColor: 'rgba(255,201,51,0.08)', border: '1px solid rgba(255,201,51,0.22)' }}
+                className="px-3 py-2.5 mb-4 flex items-center gap-2"
+                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
               >
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-text">
                   {statusLabel(order.status, isHe)}
                 </span>
               </div>
 
               {/* Tracking number */}
               {order.trackingNumber ? (
-                <div className="rounded-lg p-3 mb-4" style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}>
-                  <p className="text-[10px] uppercase tracking-widest font-bold mb-1" style={{ color: 'var(--muted)' }}>
+                <div className="p-3 mb-4" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}>
+                  <p className="text-[12px] font-bold mb-1" style={{ color: 'var(--text-muted)' }}>
                     {isHe ? 'מספר מעקב' : 'Tracking number'}
-                    {order.trackingCarrier && <span className="ms-2 normal-case tracking-normal font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>· {order.trackingCarrier}</span>}
+                    {order.trackingCarrier && <span className="ms-2 normal-case font-medium" style={{ color: 'var(--text-muted)' }}>· {order.trackingCarrier}</span>}
                   </p>
-                  <div className={`flex items-center justify-between gap-2 ${isHe ? 'flex-row-reverse' : ''}`}>
-                    <code className="text-sm font-mono text-white">{order.trackingNumber}</code>
+                  <div className={`flex items-center justify-between gap-2 `}>
+                    <code className="text-sm tabular-nums text-text">{order.trackingNumber}</code>
                     {link && (
                       <a
                         href={link}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-xs font-bold flex items-center gap-1"
-                        style={{ color: 'var(--gold)' }}
+                        style={{ color: 'var(--text)' }}
                       >
                         {isHe ? 'פתח אצל המוביל' : 'Open on carrier'}
                         <ExternalLink className="w-3 h-3" />
@@ -256,7 +256,7 @@ export function TrackOrderClient() {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs italic mb-4" style={{ color: 'var(--muted)' }}>
+                <p className="text-xs italic mb-4" style={{ color: 'var(--text-muted)' }}>
                   {isHe
                     ? 'מספר מעקב יופיע כאן כשנשלח את החבילה.'
                     : 'Tracking number will appear here once your parcel ships.'}
@@ -266,9 +266,9 @@ export function TrackOrderClient() {
               {/* Items */}
               <div className="space-y-1.5">
                 {order.items.map((item, i) => (
-                  <div key={i} className={`flex items-center justify-between text-xs ${isHe ? 'flex-row-reverse' : ''}`}>
-                    <span className="text-white">{item.teamName}</span>
-                    <span style={{ color: 'var(--muted)' }}>
+                  <div key={i} className={`flex items-center justify-between text-xs `}>
+                    <span className="text-text">{item.teamName}</span>
+                    <span style={{ color: 'var(--text-muted)' }}>
                       {isHe ? 'מידה' : 'Size'} {item.size} · ×{item.quantity}
                     </span>
                   </div>
@@ -276,9 +276,9 @@ export function TrackOrderClient() {
               </div>
             </div>
 
-            <div className="text-center text-xs" style={{ color: 'var(--muted)' }}>
+            <div className="text-center text-xs" style={{ color: 'var(--text-muted)' }}>
               {isHe ? 'יש שאלה? ' : 'Got a question? '}
-              <Link href={`/${locale}/contact`} className="font-semibold" style={{ color: 'var(--gold)' }}>
+              <Link href={`/${locale}/contact`} className="font-semibold" style={{ color: 'var(--text)' }}>
                 {isHe ? 'צור קשר' : 'Contact us'}
               </Link>
             </div>

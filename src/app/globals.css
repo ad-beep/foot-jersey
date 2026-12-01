@@ -4,350 +4,163 @@
 
 @layer base {
   :root {
-    /* ── "Matchday Press" palette ─────────────────────────────────────────
-       Floodlit-night backdrop, broadcast-scoreboard green, referee-card
-       yellow and red. No gold, no navy-luxury serif — this is terrace/press
-       energy, not a template. Variable NAMES are kept stable on purpose so
-       every component already styled with var(--gold) / var(--pitch) / etc.
-       picks up the new palette without being touched individually. */
-    --ink:          #0A0C0B;   /* near-black, cool — primary background */
-    --steel:        #13201A;   /* elevated surfaces / cards — dark pitch undertone */
-    --steel-hover:  #1B2C22;   /* hover state */
-    --pitch:        #1E9D4B;   /* broadcast scoreboard green — brand accent */
-    --pitch-light:  #35C468;   /* brighter pitch for hover/active */
-    --pitch-glow:   rgba(30, 157, 75, 0.32);
-    --gold:         #FFC933;   /* referee-card yellow — secondary accent (legacy name kept) */
-    --gold-light:   #FFD866;
-    --chalk:        #F4F1E6;   /* newsprint off-white — for light bands */
-    --chalk-dark:   #E7E0C9;   /* darker chalk for borders on light bg */
-    --flare:        #E8362B;   /* referee-card red — single CTA color */
-    --flare-hover:  #C72A20;
-    --flare-glow:   rgba(232, 54, 43, 0.28);
-    --muted:        #7C8580;   /* secondary text, cool grey-green */
+    /* Role tokens. One neutral hue; photos supply the colour. */
+    --bg:            #FBF9F5;
+    --surface:       #F2EEE7; /* photo well, input fill, hover row */
+    --text:          #1A1714;
+    --text-muted:    #6A645B; /* 5.6:1 on bg, 5.1:1 on surface */
+    --border:        #E4DFD6;
+    --border-strong: #1A1714;
+    --inverse:       #1A1714;
+    --on-inverse:    #FBF9F5;
+    --link:          #1A1714;
+    --error:         #C4161C; /* errors and sold-out only */
+    --focus:         #1A1714;
+    --scrim:         rgba(26, 23, 20, 0.4);
+    --header-h:      109px; /* 108 + 1px border */
+    --dock-h:        64px;
 
-    /* ── Legacy aliases (so existing components don't break) ────────────── */
-    --bg-primary:    var(--ink);
-    --bg-secondary:  var(--steel);
-    --bg-elevated:   var(--steel-hover);
-    --accent:        var(--pitch);
-    --accent-hover:  var(--pitch-light);
-    --accent-glow:   var(--pitch-glow);
-    --cta:           var(--flare);
-    --cta-hover:     var(--flare-hover);
-    --text-primary:  #FFFFFF;
-    --text-secondary:#C2C7C3;
-    --text-muted:    var(--muted);
-    --border:        #212924;
-    --border-accent: rgba(30, 157, 75, 0.4);
-    --success:       #1E9D4B;
-    --error:         #E8362B;
+  }
+
+  @media (min-width: 768px) {
+    :root { --header-h: 65px; }
   }
 
   html { scroll-behavior: smooth; }
 
   body {
-    background-color: var(--ink);
-    color: var(--text-primary);
+    background-color: var(--bg);
+    color: var(--text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  ::selection { background-color: var(--pitch); color: #fff; }
+  ::selection { background-color: var(--text); color: var(--bg); }
 
-  ::-webkit-scrollbar       { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--ink); }
-  ::-webkit-scrollbar-thumb { background: #2a2a2d; border-radius: 3px; }
-  ::-webkit-scrollbar-thumb:hover { background: #3a3a3d; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible { outline-offset: 0; }
 
   [dir="rtl"] { direction: rtl; }
+
+  /* iOS zooms the page when a focused field is under 16px. */
+  @media (max-width: 767px) {
+    input, select, textarea { font-size: 16px !important; }
+  }
 }
 
 @layer components {
-  /* ── Admin form inputs ───────────────────────────────────────────────── */
+  /* ── Type scale. Letter-spacing 0, no case transforms, 12px minimum. ── */
+  .t-display, .t-h1, .t-h2, .t-title, .t-body, .t-meta, .t-label, .t-price, .t-price-lg, .t-micro {
+    letter-spacing: 0;
+  }
+  .t-display {
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+    font-stretch: 75%;
+    font-weight: 800; line-height: 0.95;
+  }
+  .t-h1 {
+    font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+    font-stretch: 75%;
+    font-weight: 800; line-height: 1;
+  }
+  .t-h2 {
+    font-size: 20px;
+    font-stretch: 87.5%;
+    font-weight: 700; line-height: 1.15;
+  }
+  .t-title {
+    font-size: 15px;
+    font-stretch: 100%;
+    font-weight: 600; line-height: 1.3;
+  }
+  .t-body {
+    font-size: 15px;
+    font-stretch: 100%;
+    font-weight: 400; line-height: 1.55;
+  }
+  .t-meta {
+    font-size: 13px;
+    font-stretch: 100%;
+    font-weight: 500; line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-label {
+    font-size: 15px;
+    font-stretch: 100%;
+    font-weight: 600; line-height: 1.2;
+  }
+  .t-price {
+    font-size: 17px;
+    font-stretch: 75%;
+    font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-price-lg {
+    font-size: 32px;
+    font-stretch: 75%;
+    font-weight: 800; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-micro {
+    font-size: 12px;
+    font-stretch: 100%;
+    font-weight: 400; line-height: 1.4;
+  }
+  @media (min-width: 768px) {
+    .t-h2    { font-size: 24px; }
+    .t-title { font-size: 16px; }
+    .t-body  { font-size: 16px; }
+  }
+  :lang(he) .t-display { line-height: 1.1; }
+  :lang(he) .t-h1      { line-height: 1.15; }
+  :lang(he) .t-h2      { line-height: 1.25; }
+  :lang(he) .t-title   { line-height: 1.4; }
+  :lang(he) .t-body    { line-height: 1.65; }
+  :lang(he) .t-meta    { line-height: 1.5; }
+  :lang(he) .t-label   { line-height: 1.3; }
+  :lang(he) .t-micro   { line-height: 1.5; }
+
+  /* ── Admin form inputs (admin stays dark) ─────────────────────────────── */
   .admin-input {
-    @apply w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-sm text-white
-           placeholder:text-gray-500 focus:outline-none transition-colors;
-    --tw-ring-shadow: none;
+    width: 100%;
+    border: 1px solid #2a2a2a;
+    background-color: #141414;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #f2f2f2;
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
   }
-  .admin-input:focus {
-    border-color: rgba(255,201,51, 0.45);
-    box-shadow: 0 0 0 1px rgba(255,201,51, 0.2);
-  }
+  .admin-input::placeholder { color: #6b7280; }
+  .admin-input:focus { outline: none; border-color: #8a8a8a; }
   .admin-select {
-    @apply w-full rounded-lg border border-white/10 bg-[#13201A] px-3 py-2.5 text-sm text-white
-           focus:outline-none transition-colors appearance-none;
+    width: 100%;
+    border: 1px solid #2a2a2a;
+    background-color: #141414;
+    padding: 0.625rem 2.25rem 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #f2f2f2;
+    appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 6l3.5 4 3.5-4z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 16px;
-    padding-right: 2.25rem;
   }
-  .admin-select:focus {
-    border-color: rgba(255,201,51, 0.45);
-    box-shadow: 0 0 0 1px rgba(255,201,51, 0.2);
-  }
-  .admin-select option {
-    background-color: #13201A;
-    color: #ffffff;
-  }
-
-  /* ── Editorial section label ─────────────────────────────────────────── */
-  .section-kicker {
-    @apply text-[10px] font-mono font-medium uppercase tracking-[0.25em];
-    color: var(--muted);
-  }
-
-  /* ── Light chalk band (editorial contrast break) ────────────────────── */
-  .chalk-band {
-    background-color: var(--chalk);
-    color: #111;
-  }
-  .chalk-band .section-kicker { color: #6B6B6F; }
+  .admin-select:focus { outline: none; border-color: #8a8a8a; }
+  .admin-select option { background-color: #141414; color: #f2f2f2; }
 }
 
 @layer utilities {
-  .scrollbar-hide                         { -ms-overflow-style: none; scrollbar-width: none; }
-  .scrollbar-hide::-webkit-scrollbar      { display: none; }
+  .scrollbar-hide                    { -ms-overflow-style: none; scrollbar-width: none; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-  /* Film grain overlay — add to a pseudo-element or direct on absolute div */
-  .grain {
-    position: relative;
-    isolation: isolate;
-  }
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-    opacity: 0.045;
-    mix-blend-mode: overlay;
-    border-radius: inherit;
-    z-index: 1;
-  }
-
-  /* Pitch-green glow border */
-  .glow-pitch { box-shadow: 0 0 0 1px var(--pitch), 0 0 20px var(--pitch-glow); }
-
-  /* Gold shimmer text */
-  .text-gold { color: var(--gold); }
-
-  /* Hero visual panel — mobile responsive height */
-  .hero-visual-panel {
-    min-height: max(44vw, 280px);
-  }
-  @media (min-width: 768px) {
-    .hero-visual-panel {
-      min-height: 0;
-    }
-  }
-
-  /* ── "Matchday Press" motifs ──────────────────────────────────────────── */
-
-  /* Newsprint halftone dots — subtle, like a scanned match photo in a fanzine */
-  .halftone {
-    position: relative;
-    isolation: isolate;
-  }
-  .halftone::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
-    background-size: 7px 7px;
-    opacity: 0.08;
-    z-index: 0;
-  }
-
-  /* Torn newsprint edge — place at the bottom of a section, color via
-     border-bottom-color so it matches whatever sits underneath. */
-  .torn-edge {
-    position: relative;
-  }
-  .torn-edge::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 14px;
-    background: inherit;
-    clip-path: polygon(
-      0% 0%, 4% 100%, 9% 20%, 14% 100%, 19% 15%, 24% 100%, 29% 25%, 34% 100%,
-      39% 10%, 44% 100%, 49% 20%, 54% 100%, 59% 15%, 64% 100%, 69% 25%, 74% 100%,
-      79% 10%, 84% 100%, 89% 20%, 94% 100%, 100% 15%, 100% 0%
-    );
-  }
-
-  /* Ticket-stub notches — punched semicircles on the left/right edge of a pill/badge */
-  .ticket-stub {
-    position: relative;
-  }
-  .ticket-stub::before,
-  .ticket-stub::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    background-color: var(--ink);
-    border-radius: 50%;
-    transform: translateY(-50%);
-    z-index: 2;
-  }
-  .ticket-stub::before { left: -5px; }
-  .ticket-stub::after  { right: -5px; }
-
-  /* Oversized ghost numeral — decorative jersey-number watermark */
-  .jersey-ghost-number {
-    font-family: var(--font-playfair), sans-serif;
-    font-weight: 900;
-    color: transparent;
-    -webkit-text-stroke: 1.5px currentColor;
-    opacity: 0.08;
-    line-height: 0.8;
-    pointer-events: none;
-    user-select: none;
-  }
-
-  /* Hairline newspaper-column rule */
-  .column-rule {
-    border-inline-start: 1px solid var(--border);
-  }
 }
 
-/* ── Animations ──────────────────────────────────────────────────────────── */
-
-@keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-.animate-shimmer { animation: shimmer 2s infinite ease-in-out; }
-
-/* Hide hover overlay on touch devices */
-[data-hover-overlay] { display: none; }
-@media (hover: hover) {
-  [data-hover-overlay] { display: flex; }
-}
-
-/* Hero marquee */
-@keyframes marqueeLeft {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-1536px); }
-}
-@keyframes marqueeRight {
-  from { transform: translateX(-1536px); }
-  to   { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-row { animation-play-state: paused !important; }
-}
-
-/* Hero content — zero-JS fade-up */
-@keyframes heroFadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes heroIndicatorIn {
-  from { opacity: 0; }
-  to   { opacity: 0.6; }
-}
-@keyframes heroBounce {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(8px); }
-}
-@keyframes heroFloat {
-  0%, 100% { transform: translateY(0px) rotate(-1deg); }
-  50%       { transform: translateY(-14px) rotate(1deg); }
-}
-
-/* Editorial word-reveal: clip-path from bottom → top */
-@keyframes wordReveal {
-  from { clip-path: inset(0 0 100% 0); transform: translateY(12px); opacity: 0; }
-  to   { clip-path: inset(0 0 0% 0);   transform: translateY(0);    opacity: 1; }
-}
-.word-reveal {
-  display: inline-block;
-  padding-bottom: 0.18em;
-  margin-bottom: -0.18em;
-  animation: wordReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Ticker scroll */
-@keyframes tickerScroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Fade-in for lazy-loaded sections */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Cart/UI shake */
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%      { transform: translateX(-4px); }
-  40%      { transform: translateX(4px); }
-  60%      { transform: translateX(-3px); }
-  80%      { transform: translateX(3px); }
-}
-
-@keyframes searchDropIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Stars rating animation */
-@keyframes starPop {
-  0%   { transform: scale(0.8); opacity: 0; }
-  60%  { transform: scale(1.15); }
-  100% { transform: scale(1);   opacity: 1; }
-}
-
-/* Jersey silhouette breathe — gentle float + slight tilt */
-@keyframes breathe {
-  0%, 100% { transform: translateY(0)    rotate(-2deg); }
-  50%       { transform: translateY(-14px) rotate(0deg); }
-}
-
-/* Gold hairline draw-in from left (set transform-origin on element) */
-@keyframes hairlineIn {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
-
-/* Shipping page / map city dots pulse */
-@keyframes citypulse {
-  0%, 100% { transform: scale(1);   opacity: 1; }
-  50%       { transform: scale(2.5); opacity: 0; }
-}
-
-/* Modal/popup entrance — gentle fade + scale-up (e.g. the welcome offer) */
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0.94) translateY(8px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* Cart badge pop — replayed by remounting the badge with a changing key */
-@keyframes cartPop {
-  0%   { transform: scale(1); }
-  35%  { transform: scale(1.5); }
-  70%  { transform: scale(0.92); }
-  100% { transform: scale(1); }
-}
-.cart-badge-pop { animation: cartPop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-
-/* ── Accessibility: honor reduced-motion globally ──────────────────────────
-   Users who set "reduce motion" get near-instant transitions and no looping
-   decorative animations, while content still appears (no opacity:0 traps). */
+/* ── Accessibility: honour reduced motion globally ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;

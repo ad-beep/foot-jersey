@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { X, Check, Star } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useLocale } from '@/hooks/useLocale';
 
 interface ReviewFormProps {
@@ -18,42 +20,25 @@ export function ReviewForm({ open, onClose, jerseyId, jerseyName, onSubmitted }:
   const [orderNumber, setOrderNumber] = useState('');
   const [email, setEmail] = useState('');
   const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
   const [text, setText] = useState('');
   const [city, setCity] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
-  const firstInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
-      setStatus('idle');
-      setErrorMsg('');
-      setTimeout(() => firstInputRef.current?.focus(), 50);
-    }
+    if (open) { setStatus('idle'); setErrorMsg(''); }
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     if (!rating) {
-      setErrorMsg(isHe ? 'בחר דירוג כוכבים' : 'Please select a star rating');
+      setErrorMsg(isHe ? 'בחרו דירוג.' : 'Choose a rating.');
       setStatus('error');
       return;
     }
     if (text.trim().length < 10) {
-      setErrorMsg(isHe ? 'הכתוב קצר מדי (לפחות 10 תווים)' : 'Review too short (min 10 characters)');
+      setErrorMsg(isHe ? 'כתבו לפחות 10 תווים.' : 'Write at least 10 characters.');
       setStatus('error');
       return;
     }
@@ -76,7 +61,7 @@ export function ReviewForm({ open, onClose, jerseyId, jerseyName, onSubmitted }:
         const msgMap: Record<string, { en: string; he: string }> = {
           'Order not found':                  { en: "We couldn't find that order.",                       he: 'לא מצאנו הזמנה כזו.' },
           'Order not found for that email':   { en: "That email doesn't match the order.",                he: 'האימייל לא תואם להזמנה.' },
-          'This jersey is not in that order': { en: "This jersey isn't on that order — nice try 😅",      he: 'החולצה הזו לא בהזמנה הזו.' },
+          'This jersey is not in that order': { en: "This jersey isn't on that order",      he: 'החולצה הזו לא בהזמנה הזו.' },
           'You already reviewed this jersey for this order.': {
             en: 'You already reviewed this jersey for this order.',
             he: 'כבר כתבת ביקורת על החולצה הזו מההזמנה הזו.',
@@ -90,197 +75,80 @@ export function ReviewForm({ open, onClose, jerseyId, jerseyName, onSubmitted }:
       setStatus('done');
       onSubmitted?.();
     } catch {
-      setErrorMsg(isHe ? 'שגיאת רשת. נסה שוב.' : 'Network error. Try again.');
+      setErrorMsg(isHe ? 'זה לא עבד. נסו שוב.' : "That didn't work. Try again.");
       setStatus('error');
     }
   };
 
+  const field = 't-body w-full h-12 px-3 bg-bg text-text border border-border-strong';
+  const label = 't-label block text-text mb-1';
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={isHe ? 'כתוב ביקורת' : 'Write a review'}
-      className="fixed inset-0 z-[200] flex items-end md:items-center justify-center p-0 md:p-4"
-      onClick={onClose}
-      style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full md:max-w-md rounded-t-2xl md:rounded-2xl overflow-hidden max-h-[90vh] flex flex-col"
-        style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-      >
-        <div className="flex items-center justify-between px-5 py-4 shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
-          <div className={`flex items-center gap-2 ${isHe ? 'flex-row-reverse' : ''}`}>
-            <Star className="w-4 h-4" fill="currentColor" style={{ color: '#FFBE32' }} />
-            <h2 className="text-sm font-bold text-white">
-              {isHe ? 'כתוב ביקורת' : 'Write a review'}
-            </h2>
+    <Dialog.Root open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[90] bg-[var(--scrim)]" />
+        <Dialog.Content
+          dir={isHe ? 'rtl' : 'ltr'}
+          className="fixed z-[91] inset-x-0 bottom-0 max-h-[90vh] overflow-y-auto bg-bg border-t border-border-strong md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-[480px] md:border"
+        >
+          <div className="flex items-center justify-between h-14 px-4 border-b border-border">
+            <Dialog.Title className="t-h2 text-text">{isHe ? 'ביקורת' : 'Review'}</Dialog.Title>
+            <Dialog.Close className="w-11 h-11 -me-3 flex items-center justify-center text-text hover:bg-surface" aria-label={isHe ? 'סגירה' : 'Close'}>
+              <X className="w-5 h-5" aria-hidden="true" />
+            </Dialog.Close>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/5"
-            aria-label={isHe ? 'סגור' : 'Close'}
-          >
-            <X className="w-4 h-4" style={{ color: 'var(--muted)' }} />
-          </button>
-        </div>
-
-        {status === 'done' ? (
-          <div className="p-6 text-center">
-            <div
-              className="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center"
-              style={{ backgroundColor: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.3)' }}
-            >
-              <Check className="w-5 h-5" style={{ color: '#4ade80' }} />
+          {status === 'done' ? (
+            <div className="p-4 flex flex-col gap-4">
+              <Dialog.Description className="t-body text-text">
+                {isHe ? 'תודה. הביקורת נשמרה.' : 'Thanks. Your review is saved.'}
+              </Dialog.Description>
+              <Button variant="secondary" onClick={onClose}>{isHe ? 'סגירה' : 'Close'}</Button>
             </div>
-            <p className="text-sm font-semibold text-white mb-1">
-              {isHe ? 'תודה על הביקורת!' : 'Thanks for the review!'}
-            </p>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>
-              {isHe ? 'היא תופיע בדף המוצר בקרוב.' : "It's live on the product page."}
-            </p>
-            <button
-              onClick={onClose}
-              className="mt-5 w-full h-11 rounded-lg text-sm font-semibold transition-colors"
-              style={{
-                backgroundColor: 'rgba(255,201,51,0.12)',
-                color: 'var(--gold)',
-                border: '1px solid rgba(255,201,51,0.4)',
-              }}
-            >
-              {isHe ? 'סגור' : 'Close'}
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={submit} className="p-5 space-y-3 overflow-y-auto">
-            <p className="text-sm text-white font-semibold">{jerseyName}</p>
-            <p className="text-xs" style={{ color: 'var(--muted)' }}>
-              {isHe
-                ? 'רק לקוחות שקנו את החולצה הזו יכולים להשאיר ביקורת. הזן את מספר ההזמנה והאימייל לאימות.'
-                : 'Only buyers of this jersey can leave a review. Enter your order number and email to verify.'}
-            </p>
-
-            {/* Stars */}
-            <div>
-              <label className="block text-[10px] font-bold mb-1.5 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                {isHe ? 'דירוג' : 'Rating'}
-              </label>
-              <div className={`flex items-center gap-1 ${isHe ? 'flex-row-reverse' : ''}`}>
-                {[1, 2, 3, 4, 5].map((n) => {
-                  const active = (hoverRating || rating) >= n;
-                  return (
+          ) : (
+            <form onSubmit={submit} className="p-4 flex flex-col gap-4" noValidate style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}>
+              <Dialog.Description className="t-meta text-text-muted">
+                <bdi>{jerseyName}</bdi>. {isHe ? 'ביקורת נשמרת רק עם מספר הזמנה והאימייל שלה.' : 'A review needs the order number and the email used for it.'}
+              </Dialog.Description>
+              <div>
+                <label htmlFor="rv-order" className={label}>{isHe ? 'מספר הזמנה' : 'Order number'}</label>
+                <input id="rv-order" inputMode="numeric" dir="ltr" autoFocus value={orderNumber} onChange={(e) => setOrderNumber(e.target.value.replace(/\D/g, ''))} className={field} required />
+              </div>
+              <div>
+                <label htmlFor="rv-email" className={label}>{isHe ? 'אימייל' : 'Email'}</label>
+                <input id="rv-email" type="email" autoComplete="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} className={field} required />
+              </div>
+              <fieldset>
+                <legend className={label}>{isHe ? 'דירוג' : 'Rating'}</legend>
+                <div className="flex gap-2" role="radiogroup">
+                  {[1, 2, 3, 4, 5].map((n) => (
                     <button
-                      type="button"
                       key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={rating === n}
                       onClick={() => setRating(n)}
-                      onMouseEnter={() => setHoverRating(n)}
-                      onMouseLeave={() => setHoverRating(0)}
-                      className="w-9 h-9 flex items-center justify-center transition-transform hover:scale-110"
-                      aria-label={`${n} ${isHe ? 'כוכבים' : 'stars'}`}
+                      className={`t-label tabular-nums w-12 h-12 border ${rating === n ? 'bg-inverse text-on-inverse border-inverse' : 'bg-bg text-text border-border hover:border-border-strong'}`}
                     >
-                      <Star
-                        className="w-6 h-6"
-                        fill={active ? '#FFBE32' : 'transparent'}
-                        style={{ color: active ? '#FFBE32' : 'rgba(255,190,50,0.4)' }}
-                      />
+                      {n}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Order number + Email */}
-            <div className="grid grid-cols-2 gap-2">
+                  ))}
+                </div>
+                <p className="t-meta text-text-muted mt-1">{isHe ? '1 גרוע, 5 מצוין' : '1 poor, 5 excellent'}</p>
+              </fieldset>
               <div>
-                <label className="block text-[10px] font-bold mb-1.5 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                  {isHe ? 'מספר הזמנה' : 'Order #'}
-                </label>
-                <input
-                  ref={firstInputRef}
-                  type="number"
-                  min={1}
-                  required
-                  value={orderNumber}
-                  onChange={(e) => setOrderNumber(e.target.value)}
-                  placeholder="123"
-                  className="w-full h-10 rounded-lg px-3 text-sm text-white outline-none"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
-                />
+                <label htmlFor="rv-text" className={label}>{isHe ? 'מה חשבתם?' : 'What did you think?'}</label>
+                <textarea id="rv-text" rows={4} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} className="t-body w-full p-3 bg-bg text-text border border-border-strong" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold mb-1.5 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                  {isHe ? 'אימייל' : 'Email'}
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full h-10 rounded-lg px-3 text-xs text-white outline-none"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
-                  dir={isHe ? 'rtl' : 'ltr'}
-                />
+                <label htmlFor="rv-city" className={label}>{isHe ? 'עיר (לא חובה)' : 'City (optional)'}</label>
+                <input id="rv-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} className={field} />
               </div>
-            </div>
-
-            {/* Review text */}
-            <div>
-              <label className="block text-[10px] font-bold mb-1.5 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                {isHe ? 'הביקורת שלך' : 'Your review'}
-              </label>
-              <textarea
-                required
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={isHe ? 'ספר איך הגיעה החולצה, האיכות, המידה…' : 'Tell us how the jersey arrived, quality, fit…'}
-                rows={4}
-                maxLength={1000}
-                className="w-full rounded-lg px-3 py-2 text-sm text-white outline-none resize-none"
-                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
-                dir={isHe ? 'rtl' : 'ltr'}
-              />
-              <p className="text-[10px] text-end mt-1" style={{ color: 'var(--muted)' }}>
-                {text.length}/1000
-              </p>
-            </div>
-
-            {/* City (optional) */}
-            <div>
-              <label className="block text-[10px] font-bold mb-1.5 uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
-                {isHe ? 'עיר (אופציונלי)' : 'City (optional)'}
-              </label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder={isHe ? 'תל אביב' : 'Tel Aviv'}
-                maxLength={60}
-                className="w-full h-10 rounded-lg px-3 text-sm text-white outline-none"
-                style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
-                dir={isHe ? 'rtl' : 'ltr'}
-              />
-            </div>
-
-            {status === 'error' && errorMsg && (
-              <p className="text-xs" style={{ color: '#ff7a5c' }}>{errorMsg}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="w-full h-11 rounded-lg text-sm font-bold transition-colors disabled:opacity-60"
-              style={{
-                backgroundColor: 'var(--flare)',
-                color: '#fff',
-                boxShadow: '0 0 18px rgba(232,54,43,0.25)',
-              }}
-            >
-              {status === 'sending' ? (isHe ? 'שולח…' : 'Submitting…') : (isHe ? 'פרסם ביקורת' : 'Submit review')}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+              {status === 'error' && errorMsg && <p className="t-meta text-error" role="alert">{errorMsg}</p>}
+              <Button type="submit" loading={status === 'sending'} className="w-full">{isHe ? 'שליחה' : 'Submit'}</Button>
+            </form>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

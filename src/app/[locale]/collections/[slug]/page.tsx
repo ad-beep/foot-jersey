@@ -20,7 +20,7 @@ export async function generateMetadata({
   const isHe = params.locale === 'he';
   const c = isHe ? col.he : col.en;
   return {
-    title: `${c.name} — FootJersey`,
+    title: c.name,
     description: c.description,
     alternates: {
       canonical: `${SITE_URL}/${params.locale}/collections/${params.slug}`,

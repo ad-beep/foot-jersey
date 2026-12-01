@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/i18n/config';
-import { DEFAULT_LOCALE, SITE_URL } from '@/lib/constants';
+import { SITE_URL } from '@/lib/constants';
 import { fetchJerseys } from '@/lib/google-sheets';
 import { getTopSellingJerseyIds } from '@/lib/product-sales';
-import HomeClient from './home-client';
+import { TEAM_DICTIONARY } from '@/data/team-dictionary';
+import type { TeamChip } from '@/components/home/HomeChips';
+import Home from './home-client';
 import type { Locale, Jersey } from '@/types';
 
 export const revalidate = 300;
@@ -12,27 +14,39 @@ export const revalidate = 300;
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const isHe = params.locale === 'he';
   return {
-    title: isHe
-      ? 'FootJersey — חולצות כדורגל פרימיום מכל ליגה'
-      : 'FootJersey — Premium Football Jerseys from Every League',
+    title: {
+      absolute: isHe ? 'FootJersey · חולצות כדורגל מכל הליגות' : 'FootJersey · Football shirts from every league',
+    },
     description: isHe
-      ? 'קנו חולצות כדורגל פרימיום מהליגות המובילות בעולם. פרמייר ליג, לה ליגה, סרייה A, רטרו, מונדיאל 2026 ועוד. משלוח מהיר לישראל.'
-      : 'Shop premium football jerseys from every league worldwide. Premier League, La Liga, Serie A, retro classics, World Cup 2026 and more. Fast shipping to Israel.',
+      ? 'חולצות כדורגל בגרסת אוהד מכל הליגות והנבחרות, מיוצרות בהזמנה. שם ומספר ב-₪10, משלוח לכל הארץ.'
+      : 'Fan-version football shirts from every league and nation, made to order. Name and number for ₪10, shipped across Israel.',
     alternates: {
       canonical: `${SITE_URL}/${params.locale}`,
-      languages: {
-        en: `${SITE_URL}/en`,
-        he: `${SITE_URL}/he`,
-      },
+      languages: { en: `${SITE_URL}/en`, he: `${SITE_URL}/he` },
     },
   };
 }
 
-export default async function HomePage({
-  params,
-}: {
-  params: { locale: string };
-}) {
+const norm = (s: string) => s.replace(/[’‘`]/g, "'");
+
+/** Top clubs and nations by product count, matched through the team dictionary. */
+function topTeams(jerseys: Jersey[], n: number): TeamChip[] {
+  const byEn = new Map<string, TeamChip>();
+  const names = jerseys.map((j) => norm(j.teamName));
+  for (const [heRaw, en] of TEAM_DICTIONARY) {
+    const he = norm(heRaw);
+    const count = names.filter((name) => name.includes(he)).length;
+    const prev = byEn.get(en);
+    if (!prev || count > prev.count) byEn.set(en, { he, en, count });
+  }
+  // A longer name that contains a shorter one ("אינטר מילאן" ⊃ "מילאן") would double-count; keep the larger.
+  return Array.from(byEn.values())
+    .filter((t) => t.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, n);
+}
+
+export default async function HomePage({ params }: { params: { locale: string } }) {
   if (!isValidLocale(params.locale)) notFound();
   const locale: Locale = params.locale as Locale;
 
@@ -42,26 +56,23 @@ export default async function HomePage({
   } catch {
     jerseys = [];
   }
+  const sellable = jerseys.filter((j) => j.type !== 'mystery');
 
-  // Most Wanted — ranked by actual sold quantity (productSales counters,
-  // incremented on paid orders — see src/lib/product-sales.ts). Falls back to
-  // a shuffled sample of real jerseys when there isn't enough sales data yet
-  // (e.g. a brand-new product with zero orders) so the carousel is never empty.
-  const HOT_COUNT = 15;
-  const topSellingIds = await getTopSellingJerseyIds(HOT_COUNT);
-  const jerseysById = new Map(jerseys.map((j) => [j.id, j]));
+  // Best sellers: real order data only. No random filler; hidden below 8.
+  const topIds = await getTopSellingJerseyIds(16).catch(() => [] as string[]);
+  const byId = new Map(sellable.map((j) => [j.id, j]));
+  const bestSellers = topIds.map((id) => byId.get(id)).filter((j): j is Jersey => !!j);
 
-  const ranked = topSellingIds
-    .map((id) => jerseysById.get(id))
-    .filter((j): j is Jersey => !!j && j.type !== 'mystery');
+  const time = (j: Jersey) => new Date(j.createdAt).getTime() || 0;
+  const newest = [...sellable].sort((a, b) => time(b) - time(a)).slice(0, 24);
 
-  const sellableJerseys = jerseys.filter((j) => j.type !== 'mystery');
-  const rankedIds = new Set(ranked.map((j) => j.id));
-  const filler = sellableJerseys
-    .filter((j) => !rankedIds.has(j.id))
-    .sort(() => Math.random() - 0.5);
-
-  const hotJerseys = [...ranked, ...filler].slice(0, HOT_COUNT);
-
-  return <HomeClient locale={locale} hotJerseys={hotJerseys} />;
+  return (
+    <Home
+      locale={locale}
+      teams={topTeams(jerseys, 10)}
+      bestSellers={bestSellers}
+      newest={newest}
+      total={jerseys.length}
+    />
+  );
 }

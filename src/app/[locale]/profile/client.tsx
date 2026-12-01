@@ -18,7 +18,6 @@ import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Reveal } from '@/components/ui/reveal';
 import { ProductCard } from '@/components/product/ProductCard';
 import { cn } from '@/lib/utils';
 import type { Jersey, Size, KidsSize } from '@/types';
@@ -122,15 +121,15 @@ export default function ProfileClient({ allJerseys }: ProfileClientProps) {
   // Not signed in — show prompt
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: 'var(--ink)' }}>
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: 'var(--bg)' }}>
         <div className="text-center">
           <div
-            className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4"
-            style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+            className="w-20 h-20 flex items-center justify-center mx-auto mb-4"
+            style={{ backgroundColor: 'var(--surface)' }}
           >
             <UserIcon className="w-10 h-10" style={{ color: 'var(--text-muted)' }} />
           </div>
-          <p className="text-lg font-semibold text-white mb-2">
+          <p className="text-lg font-semibold text-text mb-2">
             {isHe ? L.signInPrompt.he : L.signInPrompt.en}
           </p>
           <Link href={`/${locale}/auth`}>
@@ -154,16 +153,16 @@ export default function ProfileClient({ allJerseys }: ProfileClientProps) {
   };
 
   return (
-    <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--ink)' }}>
+    <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--bg)' }}>
       <div className="max-w-[1200px] mx-auto px-4 md:px-6">
         <Breadcrumbs items={breadcrumbs} className="mb-6" />
 
         {/* ── User Header ────────────────────────────────────────── */}
-        <Reveal>
+        <div>
         <div className="flex items-center gap-4 mb-8">
           <div
-            className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center shrink-0 overflow-hidden"
-            style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '2px solid var(--border)' }}
+            className="w-16 h-16 md:w-20 md:h-20 flex items-center justify-center shrink-0 overflow-hidden"
+            style={{ backgroundColor: 'var(--surface)', border: '2px solid var(--border)' }}
           >
             {user.photoURL ? (
               <Image src={user.photoURL} alt={user.displayName || 'Profile'} width={80} height={80} className="w-full h-full object-cover" unoptimized />
@@ -172,7 +171,7 @@ export default function ProfileClient({ allJerseys }: ProfileClientProps) {
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl md:text-2xl font-bold text-white truncate">
+            <h1 className="text-xl md:text-2xl font-bold text-text truncate">
               {user.displayName || (isHe ? 'משתמש' : 'User')}
             </h1>
             <p className="text-sm truncate" style={{ color: 'var(--text-muted)' }}>{user.email}</p>
@@ -184,7 +183,7 @@ export default function ProfileClient({ allJerseys }: ProfileClientProps) {
             </p>
           </div>
         </div>
-        </Reveal>
+        </div>
 
         {/* ── Tabs ───────────────────────────────────────────────── */}
         <div className="overflow-x-auto pb-2 mb-6 -mx-4 px-4 md:mx-0 md:px-0" role="tablist" aria-label="Profile sections">
@@ -196,10 +195,10 @@ export default function ProfileClient({ allJerseys }: ProfileClientProps) {
                 aria-selected={activeTab === tab.key}
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  'rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-200',
+                  't-label inline-flex items-center h-11 px-3 whitespace-nowrap border-b-2',
                   activeTab === tab.key
-                    ? 'bg-white/10 text-white'
-                    : 'text-[var(--text-muted)] hover:text-white hover:bg-white/5',
+                    ? 'border-border-strong text-text'
+                    : 'border-transparent text-text-muted hover:text-text',
                 )}
               >
                 {isHe ? tab.label.he : tab.label.en}
@@ -229,12 +228,12 @@ function Section({ title, subtitle, children, trailing }: {
 }) {
   return (
     <div
-      className="rounded-xl p-5 md:p-6 mb-6"
-      style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
+      className="p-5 md:p-6 mb-6"
+      style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
     >
       <div className="flex items-start justify-between gap-4 mb-4">
         <div>
-          <h2 className="text-lg font-bold text-white">{title}</h2>
+          <h2 className="text-lg font-bold text-text">{title}</h2>
           {subtitle && <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>}
         </div>
         {trailing}
@@ -290,17 +289,19 @@ function SizeVault() {
     <Section title={isHe ? L.sizeVault.he : L.sizeVault.en} subtitle={isHe ? L.sizeVaultSub.he : L.sizeVaultSub.en}>
       {/* Adult sizes */}
       <div className="mb-4">
-        <p className="text-sm font-medium text-white mb-2">{isHe ? L.adultSize.he : L.adultSize.en}</p>
+        <p className="text-sm font-medium text-text mb-2">{isHe ? L.adultSize.he : L.adultSize.en}</p>
         <div className="flex flex-wrap gap-2">
           {ADULT_SIZES.map((s) => (
             <button
               key={s}
+              type="button"
+              aria-pressed={adultSize === s}
               onClick={() => setAdultSize(s)}
               className={cn(
-                'h-9 px-4 rounded-full text-sm font-medium transition-all duration-200',
+                't-label tabular-nums min-w-12 h-12 px-3 border',
                 adultSize === s
-                  ? 'bg-[var(--gold)] text-black'
-                  : 'bg-white/5 text-[var(--text-muted)] hover:bg-white/10 hover:text-white',
+                  ? 'bg-inverse text-on-inverse border-inverse'
+                  : 'bg-bg text-text border-border hover:border-border-strong',
               )}
             >
               {s}
@@ -311,17 +312,19 @@ function SizeVault() {
 
       {/* Kids sizes */}
       <div className="mb-4">
-        <p className="text-sm font-medium text-white mb-2">{isHe ? L.kidsSize.he : L.kidsSize.en}</p>
+        <p className="text-sm font-medium text-text mb-2">{isHe ? L.kidsSize.he : L.kidsSize.en}</p>
         <div className="flex flex-wrap gap-2">
           {KIDS_SIZES.map((s) => (
             <button
               key={s}
+              type="button"
+              aria-pressed={kidsSize === s}
               onClick={() => setKidsSize(s)}
               className={cn(
-                'h-9 px-4 rounded-full text-sm font-medium transition-all duration-200',
+                't-label tabular-nums min-w-12 h-12 px-3 border',
                 kidsSize === s
-                  ? 'bg-[var(--gold)] text-black'
-                  : 'bg-white/5 text-[var(--text-muted)] hover:bg-white/10 hover:text-white',
+                  ? 'bg-inverse text-on-inverse border-inverse'
+                  : 'bg-bg text-text border-border hover:border-border-strong',
               )}
             >
               {s}
@@ -354,11 +357,11 @@ function LikedJerseys({ allJerseys }: { allJerseys: Jersey[] }) {
       trailing={
         likedJerseys.length > 0 ? (
           <div className="flex items-center gap-2">
-            <Badge variant="accent">{likedJerseys.length}</Badge>
+            <Badge>{likedJerseys.length}</Badge>
             <Link
               href={`/${locale}/favorites`}
               className="text-sm font-medium transition-colors hover:underline"
-              style={{ color: 'var(--gold)' }}
+              style={{ color: 'var(--text)' }}
             >
               {isHe ? L.viewAll.he : L.viewAll.en} &rarr;
             </Link>
@@ -473,7 +476,7 @@ function OrdersTab() {
     <Section title={isHe ? L.orderHistory.he : L.orderHistory.en}>
       {loadingOrders ? (
         <div className="flex justify-center py-10">
-          <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin" />
         </div>
       ) : orders.length === 0 ? (
         <div className="text-center py-8">
@@ -501,9 +504,7 @@ function OrderCard({ order }: { order: FirestoreOrder }) {
   const [expanded, setExpanded] = useState(false);
 
   const statusVariant =
-    order.status === 'delivered' ? 'success' :
-    order.status === 'cancelled' ? 'error' :
-    order.status === 'shipped' ? 'accent' : 'default';
+    order.status === 'cancelled' ? 'error' : 'neutral';
 
   const statusLabel = L[order.status as keyof typeof L] as { en: string; he: string } | undefined;
 
@@ -515,22 +516,22 @@ function OrderCard({ order }: { order: FirestoreOrder }) {
 
   return (
     <div
-      className="rounded-lg p-4"
-      style={{ backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)' }}
+      className="p-4"
+      style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
     >
       <button
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-between gap-3"
       >
         <div className="text-start min-w-0">
-          <p className="text-sm font-semibold text-white">{displayId}</p>
+          <p className="text-sm font-semibold text-text">{displayId}</p>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             {dateStr}{' · '}{order.items.length} {isHe ? L.items.he : L.items.en}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Badge variant={statusVariant}>{statusLabel ? (isHe ? statusLabel.he : statusLabel.en) : order.status}</Badge>
-          <span className="text-sm font-bold" style={{ color: 'var(--gold)' }}>₪{order.total}</span>
+          <span className="text-sm font-bold" style={{ color: 'var(--text)' }}>₪{order.total}</span>
           {expanded ? <ChevronUp className="w-4 h-4 text-[var(--text-muted)]" /> : <ChevronDown className="w-4 h-4 text-[var(--text-muted)]" />}
         </div>
       </button>
@@ -539,7 +540,7 @@ function OrderCard({ order }: { order: FirestoreOrder }) {
         <div className="mt-3 pt-3 space-y-2" style={{ borderTop: '1px solid var(--border)' }}>
           {order.items.map((item, i) => (
             <div key={i} className="flex items-center justify-between text-sm">
-              <span className="text-white">{item.teamName}</span>
+              <span className="text-text">{item.teamName}</span>
               <span style={{ color: 'var(--text-muted)' }}>
                 {item.size} &times; {item.quantity} · ₪{item.totalPrice}
               </span>
@@ -642,14 +643,14 @@ function AddressesTab() {
           {addresses.map((addr) => (
             <div
               key={addr.id}
-              className="rounded-lg p-4 flex items-start gap-3"
-              style={{ backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)' }}
+              className="p-4 flex items-start gap-3"
+              style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
             >
-              <MapPin className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--gold)' }} />
+              <MapPin className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--text)' }} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <p className="text-sm font-semibold text-white">{addr.fullName}</p>
-                  {addr.isDefault && <Badge variant="accent">{isHe ? L.default.he : L.default.en}</Badge>}
+                  <p className="text-sm font-semibold text-text">{addr.fullName}</p>
+                  {addr.isDefault && <Badge>{isHe ? L.default.he : L.default.en}</Badge>}
                 </div>
                 <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                   {addr.street}, {addr.city} {addr.zipCode}
@@ -664,20 +665,20 @@ function AddressesTab() {
                       <button onClick={() => handleDelete(addr.id)} className="text-xs font-semibold transition-colors hover:opacity-80" style={{ color: 'var(--error)' }}>
                         {isHe ? 'כן' : 'Yes'}
                       </button>
-                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs font-medium transition-colors hover:text-white" style={{ color: 'var(--text-muted)' }}>
+                      <button onClick={() => setConfirmDeleteId(null)} className="text-xs font-medium transition-colors hover:text-text" style={{ color: 'var(--text-muted)' }}>
                         {isHe ? 'ביטול' : 'Cancel'}
                       </button>
                     </>
                   ) : (
                     <>
-                      <button onClick={() => handleEdit(addr)} className="text-xs font-medium flex items-center gap-1 transition-colors hover:text-white" style={{ color: 'var(--text-muted)' }}>
+                      <button onClick={() => handleEdit(addr)} className="text-xs font-medium flex items-center gap-1 transition-colors hover:text-text" style={{ color: 'var(--text-muted)' }}>
                         <Pencil className="w-3 h-3" /> {isHe ? L.edit.he : L.edit.en}
                       </button>
                       <button onClick={() => setConfirmDeleteId(addr.id)} className="text-xs font-medium flex items-center gap-1 transition-colors hover:text-[var(--error)]" style={{ color: 'var(--text-muted)' }}>
                         <Trash2 className="w-3 h-3" /> {isHe ? L.delete.he : L.delete.en}
                       </button>
                       {!addr.isDefault && (
-                        <button onClick={() => handleSetDefault(addr.id)} className="text-xs font-medium transition-colors hover:text-[var(--gold)]" style={{ color: 'var(--text-muted)' }}>
+                        <button onClick={() => handleSetDefault(addr.id)} className="text-xs font-medium transition-colors hover:text-[var(--text)]" style={{ color: 'var(--text-muted)' }}>
                           {isHe ? L.setDefault.he : L.setDefault.en}
                         </button>
                       )}
@@ -713,7 +714,7 @@ function AddressForm({
   const [country, setCountry] = useState(initial?.country ?? (isHe ? 'ישראל' : 'Israel'));
   const [phone, setPhone] = useState(initial?.phone ?? '');
 
-  const inputClass = 'w-full bg-white/5 border border-[var(--border)] rounded-lg px-4 py-3 text-white text-sm outline-none transition-colors duration-200 focus:border-[var(--gold)] placeholder:text-[var(--text-muted)]';
+  const inputClass = 'w-full bg-surface border border-[var(--border)] px-4 py-3 text-text text-sm transition-colors duration-200 focus:border-[var(--text)] placeholder:text-[var(--text-muted)]';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -721,38 +722,38 @@ function AddressForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 mb-4 p-4 rounded-lg" style={{ backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)' }}>
+    <form onSubmit={handleSubmit} className="space-y-3 mb-4 p-4" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.fullName.he : L.fullName.en}</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.fullName.he : L.fullName.en}</label>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputClass} required dir={isHe ? 'rtl' : 'ltr'} />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.phone.he : L.phone.en}</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.phone.he : L.phone.en}</label>
           <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} required dir="ltr" type="tel" />
         </div>
       </div>
       <div>
-        <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.street.he : L.street.en}</label>
+        <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.street.he : L.street.en}</label>
         <input value={street} onChange={(e) => setStreet(e.target.value)} className={inputClass} required dir={isHe ? 'rtl' : 'ltr'} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.city.he : L.city.en}</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.city.he : L.city.en}</label>
           <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClass} required dir={isHe ? 'rtl' : 'ltr'} />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.zipCode.he : L.zipCode.en}</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.zipCode.he : L.zipCode.en}</label>
           <input value={zipCode} onChange={(e) => setZipCode(e.target.value)} className={inputClass} dir="ltr" />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{isHe ? L.country.he : L.country.en}</label>
+          <label className="block text-xs font-medium mb-1" style={{ color: 'var(--text)' }}>{isHe ? L.country.he : L.country.en}</label>
           <input value={country} onChange={(e) => setCountry(e.target.value)} className={inputClass} required dir={isHe ? 'rtl' : 'ltr'} />
         </div>
       </div>
       <div className="flex gap-2 pt-1">
         <Button type="submit" variant="primary" size="sm">{isHe ? L.save.he : L.save.en}</Button>
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>{isHe ? L.cancel.he : L.cancel.en}</Button>
+        <Button type="button" variant="link" size="sm" onClick={onCancel}>{isHe ? L.cancel.he : L.cancel.en}</Button>
       </div>
     </form>
   );
@@ -782,14 +783,14 @@ function SettingsTab({ onSignOut }: { onSignOut: () => void }) {
         {/* Language */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-white">{isHe ? L.prefLanguage.he : L.prefLanguage.en}</p>
+            <p className="text-sm font-medium text-text">{isHe ? L.prefLanguage.he : L.prefLanguage.en}</p>
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => switchLocale('en')}
               className={cn(
-                'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                locale === 'en' ? 'bg-[var(--gold)] text-black' : 'bg-white/5 text-[var(--text-muted)] hover:bg-white/10',
+                'px-3 py-1.5 text-sm font-medium transition-colors',
+                locale === 'en' ? 'bg-[var(--text)] text-on-inverse' : 'bg-surface text-[var(--text-muted)] hover:bg-surface',
               )}
             >
               English
@@ -797,8 +798,8 @@ function SettingsTab({ onSignOut }: { onSignOut: () => void }) {
             <button
               onClick={() => switchLocale('he')}
               className={cn(
-                'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
-                locale === 'he' ? 'bg-[var(--gold)] text-black' : 'bg-white/5 text-[var(--text-muted)] hover:bg-white/10',
+                'px-3 py-1.5 text-sm font-medium transition-colors',
+                locale === 'he' ? 'bg-[var(--text)] text-on-inverse' : 'bg-surface text-[var(--text-muted)] hover:bg-surface',
               )}
             >
               עברית
@@ -809,32 +810,23 @@ function SettingsTab({ onSignOut }: { onSignOut: () => void }) {
         {/* Newsletter */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-medium text-white">{isHe ? L.newsletter.he : L.newsletter.en}</p>
+            <p className="text-sm font-medium text-text">{isHe ? L.newsletter.he : L.newsletter.en}</p>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{isHe ? L.newsletterSub.he : L.newsletterSub.en}</p>
           </div>
-          <button
-            onClick={handleNewsletterToggle}
-            className={cn(
-              'relative w-11 h-6 rounded-full transition-colors duration-200',
-              newsletter ? 'bg-[var(--gold)]' : 'bg-white/10',
-            )}
-            role="switch"
-            aria-checked={newsletter}
-          >
-            <span
-              className={cn(
-                'absolute top-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200',
-                newsletter ? 'translate-x-[22px]' : 'translate-x-0.5',
-              )}
-            />
-          </button>
+          <input
+            type="checkbox"
+            checked={newsletter}
+            onChange={handleNewsletterToggle}
+            aria-label={isHe ? L.newsletter.he : L.newsletter.en}
+            className="w-5 h-5 shrink-0 rounded-none accent-[var(--inverse)] cursor-pointer"
+          />
         </div>
 
         {/* Divider */}
         <div className="h-px" style={{ backgroundColor: 'var(--border)' }} />
 
         {/* Sign Out */}
-        <Button variant="ghost" onClick={onSignOut} className="text-[var(--error)] hover:text-[var(--error)]">
+        <Button variant="link" onClick={onSignOut}>
           <LogOut className="w-4 h-4 me-2" />
           {isHe ? L.signOut.he : L.signOut.en}
         </Button>

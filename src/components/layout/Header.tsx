@@ -1,309 +1,206 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingBag, Globe, X } from 'lucide-react';
+import { Search, Heart, ShoppingBag, User } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { useHydration } from '@/hooks/useHydration';
 import { useCartStore } from '@/stores/cart-store';
 import { useFavoritesStore } from '@/stores/favorites-store';
 import { useAuthStore } from '@/stores/auth-store';
-import { cn } from '@/lib/utils';
+import { whatsappUrl } from '@/config/store';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
 import type { Dictionary } from '@/i18n/dictionaries';
 
-// SearchBar is heavy (fuzzy matching, Levenshtein, debounce) — lazy-load it
+// Until the search bundle loads, a plain GET form does the job (works without JS).
+function SearchFallback() {
+  const { locale } = useLocale();
+  const isHe = locale === 'he';
+  return (
+    <form action={`/${locale}/discover`} method="get" role="search" className="relative w-full">
+      <Search className="absolute top-1/2 -translate-y-1/2 start-3 w-5 h-5 pointer-events-none text-text-muted" aria-hidden="true" />
+      <input
+        name="q"
+        type="search"
+        enterKeyHint="search"
+        placeholder={isHe ? 'קבוצה, נבחרת או עונה' : 'Team, nation or season'}
+        aria-label={isHe ? 'חיפוש חולצות' : 'Search shirts'}
+        className="t-body w-full h-11 ps-10 pe-4 bg-surface text-text placeholder:text-text-muted border border-transparent focus-visible:border-border-strong"
+      />
+    </form>
+  );
+}
+
 const SearchBar = dynamic(
-  () => import('@/components/search/SearchBar').then(m => ({ default: m.SearchBar })),
-  {
-    ssr: false,
-    // Make the placeholder read as a ready search field (icon + prompt) so it
-    // never looks "dead" while the heavy fuzzy-search bundle is still loading.
-    loading: () => (
-      <div
-        className="w-full h-11 rounded-full flex items-center gap-2 px-4"
-        style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)' }}
-        aria-hidden="true"
-      >
-        <Search className="w-4 h-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
-        <span className="text-sm truncate" style={{ color: 'var(--text-muted)' }}>Search jerseys, teams, leagues…</span>
-      </div>
-    ),
-  },
+  () => import('@/components/search/SearchBar').then((m) => ({ default: m.SearchBar })),
+  { ssr: false, loading: () => <SearchFallback /> },
 );
 
 interface HeaderProps {
   dict: Dictionary;
 }
 
-export function Header({ dict: _dict }: HeaderProps) {
-  const { locale, isRtl, switchLocale } = useLocale();
-  const pathname    = usePathname();
-  const router      = useRouter();
-  const hydrated    = useHydration();
-  const cartCount   = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
-  const favCount    = useFavoritesStore((s) => s.favoriteIds.length);
-  const setCartOpen = useCartStore((s) => s.setCartOpen);
-  const authUser    = useAuthStore((s) => s.user);
+const NAV = [
+  { he: 'חולצות', en: 'Shirts', path: '/discover' },
+  { he: 'נבחרות', en: 'Nations', path: '/category/national_teams' },
+  { he: 'רטרו', en: 'Retro', path: '/category/retro' },
+  { he: 'ילדים', en: 'Kids', path: '/category/kids' },
+  { he: 'קופסת הפתעה', en: 'Mystery box', path: '/mystery-box' },
+] as const;
 
-  const [scrolled,   setScrolled]   = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+const iconBtn = 'relative inline-flex items-center justify-center w-11 h-11 text-text hover:bg-surface';
 
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
-  }, []);
-
-  const toggleLocale = () => switchLocale(locale === 'en' ? 'he' : 'en');
-
-  const isHomePage    = pathname === `/${locale}` || pathname === `/${locale}/`;
-  const isAboutPage   = pathname.startsWith(`/${locale}/about`);
-  const isFaqPage     = pathname.startsWith(`/${locale}/faq`);
-
-  const handleCollectionsClick = useCallback(() => {
-    if (isHomePage) {
-      const el = document.getElementById('collections-section');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-    }
-    router.push(`/${locale}#collections-section`);
-  }, [locale, isHomePage, router]);
-
-  // Derive first name from displayName
-  const firstName = hydrated && authUser?.displayName
-    ? authUser.displayName.split(' ')[0]
-    : null;
-
-  // Icon button shared style helpers
-  const iconBtn = 'relative w-11 h-11 flex items-center justify-center rounded-xl transition-all duration-200';
-
+function CountDot({ n }: { n: number }) {
   return (
-    <header
-      className={cn('fixed top-0 inset-x-0 z-50 h-16 transition-all duration-300')}
-      style={
-        scrolled
-          ? { backgroundColor: 'rgba(10,12,11,0.94)', backdropFilter: 'blur(16px)', borderBottom: '2px solid var(--pitch)' }
-          // Subtle top-down scrim keeps the white wordmark/icons legible over
-          // light hero imagery before the user scrolls.
-          : { background: 'linear-gradient(to bottom, rgba(0,0,0,0.45), rgba(0,0,0,0))' }
+    <span
+      className="absolute top-1 end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-inverse text-on-inverse text-[12px] font-bold leading-[18px] text-center tabular-nums"
+      aria-hidden="true"
+    >
+      {n > 9 ? '9+' : n}
+    </span>
+  );
+}
+
+export function Header({ dict: _dict }: HeaderProps) {
+  const { locale } = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
+  const hydrated = useHydration();
+  const cartCount = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
+  const favCount = useFavoritesStore((s) => s.favoriteIds.length);
+  const setCartOpen = useCartStore((s) => s.setCartOpen);
+  const authUser = useAuthStore((s) => s.user);
+  const isHe = locale === 'he';
+
+  // Same page in the other language, query string kept.
+  const otherLocale = isHe ? 'en' : 'he';
+  const segments = pathname.split('/');
+  segments[1] = otherLocale;
+  const otherPath = segments.join('/') || `/${otherLocale}`;
+  const switchLang = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    router.push(`${otherPath}${window.location.search}`);
+  };
+
+  const showCount = (n: number) => hydrated && n > 0;
+  const accountHref = hydrated && authUser ? `/${locale}/profile` : `/${locale}/auth`;
+
+  const langLink = (
+    <Link
+      href={otherPath}
+      onClick={switchLang}
+      hrefLang={otherLocale}
+      lang={otherLocale}
+      className="t-label inline-flex items-center h-11 px-2 text-text underline-offset-4 hover:underline"
+    >
+      {isHe ? 'English' : 'עברית'}
+    </Link>
+  );
+
+  const favLink = (
+    <Link
+      href={`/${locale}/favorites`}
+      className={iconBtn}
+      aria-label={
+        showCount(favCount)
+          ? isHe ? `מועדפים (${favCount})` : `Favourites (${favCount})`
+          : isHe ? 'מועדפים' : 'Favourites'
       }
     >
-      <div className="h-full max-w-[1200px] mx-auto px-4 md:px-6 flex items-center gap-3 md:gap-4">
+      <Heart className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+      {showCount(favCount) && <CountDot n={favCount} />}
+    </Link>
+  );
 
-        {/* ── Logo ─────────────────────────────────────────────── */}
-        <Link
-          href={`/${locale}`}
-          className="flex items-center gap-2 shrink-0 group"
-          aria-label="FootJersey home"
-        >
-          {/* Scoreboard-tag mark */}
-          <span
-            className="flex items-center justify-center w-7 h-7 rounded-md font-playfair font-black text-[13px] leading-none shrink-0 transition-transform duration-200 group-hover:-rotate-6"
-            style={{ backgroundColor: 'var(--pitch)', color: 'var(--ink)' }}
-            aria-hidden="true"
-          >
-            FJ
-          </span>
-          <span className="font-playfair font-bold text-white text-xl tracking-tight leading-none group-hover:opacity-80 transition-opacity">
-            FootJersey
-          </span>
-          <span
-            className="ticket-stub hidden md:flex items-center font-playfair text-[10px] font-extrabold uppercase tracking-[0.1em] self-center px-2.5 py-1 rounded-sm"
-            style={{ backgroundColor: 'var(--gold)', color: 'var(--ink)' }}
-          >
-            IL
-          </span>
-        </Link>
+  const cartBtn = (
+    <button
+      type="button"
+      className={iconBtn}
+      onClick={() => setCartOpen(true)}
+      aria-label={
+        showCount(cartCount)
+          ? isHe ? `סל (${cartCount})` : `Cart (${cartCount})`
+          : isHe ? 'סל' : 'Cart'
+      }
+    >
+      <ShoppingBag className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+      {showCount(cartCount) && <CountDot n={cartCount} />}
+    </button>
+  );
 
-        {/* ── Desktop nav links ─────────────────────────────────── */}
-        <nav className="hidden md:flex items-center gap-1 ms-2">
-          <button
-            onClick={handleCollectionsClick}
-            className="px-3 py-2 rounded-lg text-sm transition-colors duration-200 cursor-pointer"
-            style={{ color: 'var(--muted)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--muted)'; }}
-          >
-            {locale === 'he' ? 'קולקציות' : 'Collections'}
-          </button>
-          <Link
-            href={`/${locale}/about`}
-            className="px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative"
-            style={{ color: isAboutPage ? '#fff' : 'var(--muted)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = isAboutPage ? '#fff' : 'var(--muted)'; }}
-            aria-current={isAboutPage ? 'page' : undefined}
-          >
-            {locale === 'he' ? 'אודות' : 'About'}
-            {isAboutPage && (
-              <span className="absolute bottom-0.5 left-3 right-3 h-0.5 rounded-full" style={{ backgroundColor: 'var(--gold)' }} />
-            )}
-          </Link>
-          <Link
-            href={`/${locale}/faq`}
-            className="px-3 py-2 rounded-lg text-sm transition-colors duration-200 relative"
-            style={{ color: isFaqPage ? '#fff' : 'var(--muted)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = isFaqPage ? '#fff' : 'var(--muted)'; }}
-            aria-current={isFaqPage ? 'page' : undefined}
-          >
-            FAQ
-            {isFaqPage && (
-              <span className="absolute bottom-0.5 left-3 right-3 h-0.5 rounded-full" style={{ backgroundColor: 'var(--gold)' }} />
-            )}
-          </Link>
-        </nav>
+  const wordmark = (
+    <Link
+      href={`/${locale}`}
+      dir="ltr"
+      className="shrink-0 inline-flex items-center h-11 text-[18px] leading-none font-extrabold text-text [font-stretch:75%]"
+    >
+      FootJersey
+    </Link>
+  );
 
-        {/* ── Desktop search bar ────────────────────────────────── */}
-        <div className="hidden md:flex flex-1 max-w-md mx-auto">
-          <SearchBar className="w-full" />
+  return (
+    <header className="fixed top-0 inset-x-0 z-50 bg-bg border-b border-border">
+      {/* ── Mobile (<768): row 1 + always-visible search ── */}
+      <div className="md:hidden">
+        <div className="h-14 px-4 flex items-center gap-1">
+          {wordmark}
+          <div className="ms-auto flex items-center">
+            {langLink}
+            {favLink}
+            {cartBtn}
+          </div>
         </div>
-
-        {/* ── Right icon cluster ────────────────────────────────── */}
-        <div className="flex items-center gap-0.5 ms-auto">
-
-          {/* Mobile: search icon */}
-          <button
-            className={cn(iconBtn, 'md:hidden')}
-            style={{ color: 'var(--text-muted)' }}
-            onClick={() => setSearchOpen(true)}
-            aria-label="Open search"
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-          >
-            <Search className="w-5 h-5" />
-          </button>
-
-          {/* Auth: Sign Up or Hello [Name] — farthest left in cluster */}
-          <Link
-            href={hydrated && authUser ? `/${locale}/profile` : `/${locale}/auth`}
-            className="flex items-center px-3 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-all duration-200 shrink-0 min-h-[44px]"
-            style={{
-              color: hydrated && firstName ? 'var(--pitch-light)' : '#fff',
-              backgroundColor: hydrated && firstName ? 'transparent' : 'var(--flare)',
-              border: hydrated && firstName ? '1px solid var(--pitch)' : '1px solid transparent',
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              if (hydrated && firstName) {
-                el.style.backgroundColor = 'rgba(30,157,75,0.15)';
-              } else {
-                el.style.backgroundColor = 'var(--flare-hover)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              if (hydrated && firstName) {
-                el.style.backgroundColor = 'transparent';
-              } else {
-                el.style.backgroundColor = 'var(--flare)';
-              }
-            }}
-          >
-            {hydrated && firstName
-              ? (locale === 'he' ? `שלום ${firstName}` : `Hello ${firstName}`)
-              : (locale === 'he' ? 'הרשמה' : 'Sign Up')}
-          </Link>
-
-          {/* Language toggle */}
-          <button
-            onClick={toggleLocale}
-            className="flex items-center gap-1 px-2.5 py-2.5 rounded-xl text-[11px] font-bold tracking-wider transition-all duration-200 min-h-[44px]"
-            style={{ color: 'var(--text-muted)', border: '1px solid var(--border)' }}
-            aria-label={`Switch to ${locale === 'en' ? 'Hebrew' : 'English'}`}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.color       = '#fff';
-              el.style.borderColor = 'rgba(255,255,255,0.3)';
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.color       = 'var(--muted)';
-              el.style.borderColor = 'var(--border)';
-            }}
-          >
-            <Globe className="w-3.5 h-3.5" />
-            <span className="hidden sm:block">{locale === 'en' ? 'HE' : 'EN'}</span>
-          </button>
-
-          {/* Favorites */}
-          <Link
-            href={`/${locale}/favorites`}
-            className={iconBtn}
-            style={{ color: 'var(--text-muted)' }}
-            aria-label={
-              hydrated && favCount > 0
-                ? locale === 'he' ? `מועדפים (${favCount})` : `Favorites (${favCount})`
-                : locale === 'he' ? 'מועדפים' : 'Favorites'
-            }
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-          >
-            <Heart className="w-5 h-5" aria-hidden="true" />
-            {hydrated && favCount > 0 && (
-              <span
-                className="absolute top-1.5 right-1.5 w-[17px] h-[17px] rounded-full flex items-center justify-center text-[9px] font-black text-black"
-                style={{ backgroundColor: 'var(--gold)' }}
-                aria-hidden="true"
-              >
-                {favCount > 9 ? '9+' : favCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Cart */}
-          <button
-            className={iconBtn}
-            style={{ color: 'var(--text-muted)' }}
-            onClick={() => setCartOpen(true)}
-            aria-label={
-              hydrated && cartCount > 0
-                ? locale === 'he' ? `סל קניות (${cartCount} פריטים)` : `Open cart (${cartCount} item${cartCount === 1 ? '' : 's'})`
-                : locale === 'he' ? 'פתח סל קניות' : 'Open cart'
-            }
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#fff'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-          >
-            <ShoppingBag className="w-5 h-5" aria-hidden="true" />
-            {hydrated && cartCount > 0 && (
-              <span
-                key={cartCount}
-                className="cart-badge-pop absolute top-1.5 right-1.5 w-[17px] h-[17px] rounded-full flex items-center justify-center text-[9px] font-black text-black"
-                style={{ backgroundColor: 'var(--cta)' }}
-                aria-hidden="true"
-              >
-                {cartCount > 9 ? '9+' : cartCount}
-              </span>
-            )}
-          </button>
+        <div className="px-4 pb-2">
+          <SearchBar className="w-full" />
         </div>
       </div>
 
-      {/* ── Mobile search overlay ─────────────────────────────── */}
-      {searchOpen && (
-        <div
-          className="fixed inset-0 z-[80] flex flex-col"
-          style={{ backgroundColor: 'var(--bg-primary)' }}
-        >
-          <div className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: '1px solid var(--border)' }}>
-            <div className="flex-1">
-              <SearchBar mobile onClose={() => setSearchOpen(false)} />
-            </div>
-            <button
-              onClick={() => setSearchOpen(false)}
-              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl"
-              style={{ color: 'var(--text-muted)' }}
-              aria-label="Close search"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      {/* ── Desktop (≥768): one 64px row ── */}
+      <div className="hidden md:flex h-16 max-w-[1280px] mx-auto px-6 items-center gap-4">
+        {wordmark}
+
+        <nav className="flex items-center" aria-label={isHe ? 'ראשי' : 'Main'}>
+          {NAV.map((item, i) => {
+            const href = `/${locale}${item.path}`;
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <Link
+                key={item.path}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={`t-label ${i < 2 ? 'inline-flex' : 'hidden lg:inline-flex'} items-center h-11 px-2 lg:px-3 text-text underline-offset-[6px] hover:underline aria-[current=page]:underline`}
+              >
+                {isHe ? item.he : item.en}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex-1 min-w-0 max-w-xs lg:max-w-md">
+          <SearchBar className="w-full" />
         </div>
-      )}
+
+        <div className="ms-auto flex items-center">
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-label inline-flex items-center gap-2 h-11 px-2 text-text underline-offset-4 hover:underline"
+            aria-label={isHe ? 'וואטסאפ (נפתח בחלון חדש)' : 'WhatsApp (opens in a new tab)'}
+          >
+            <WhatsAppIcon className="w-5 h-5" />
+            <span className="hidden lg:inline">{isHe ? 'וואטסאפ' : 'WhatsApp'}</span>
+          </a>
+          {langLink}
+          <Link href={accountHref} className={iconBtn} aria-label={isHe ? 'חשבון' : 'Account'}>
+            <User className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          </Link>
+          {favLink}
+          {cartBtn}
+        </div>
+      </div>
     </header>
   );
 }

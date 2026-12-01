@@ -1,18 +1,10 @@
 'use client';
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useState,
-  useEffect,
-  useRef,
-} from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { createContext, useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLocale } from '@/hooks/useLocale';
 
-// ─── Types ────────────────────────────────────────────────
 type ToastVariant = 'success' | 'error' | 'info';
 
 interface ToastData {
@@ -32,7 +24,6 @@ interface ToastContextValue {
   toast: (input: ToastInput) => void;
 }
 
-// ─── Context ──────────────────────────────────────────────
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function useToast() {
@@ -41,76 +32,41 @@ export function useToast() {
   return ctx;
 }
 
-// ─── Colors ───────────────────────────────────────────────
-const barColors: Record<ToastVariant, string> = {
-  success: 'var(--success)',
-  error:   'var(--error)',
-  info:    'var(--gold)',
-};
-
-// ─── Single Toast ─────────────────────────────────────────
 function ToastCard({ data, onDismiss }: { data: ToastData; onDismiss: () => void }) {
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const { locale } = useLocale();
 
   useEffect(() => {
-    timerRef.current = setTimeout(onDismiss, 3000);
+    timerRef.current = setTimeout(onDismiss, 4000);
     return () => clearTimeout(timerRef.current);
   }, [onDismiss]);
 
+  const isError = data.variant === 'error';
+
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 24, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 12, scale: 0.95 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="relative max-w-[400px] w-full rounded-xl overflow-hidden"
-      style={{
-        backgroundColor: 'rgba(26,26,26,0.95)',
-        backdropFilter: 'blur(12px)',
-        border: '1px solid rgba(255,255,255,0.1)',
-      }}
+    <div
+      role={isError ? 'alert' : 'status'}
+      className={cn(
+        'w-full max-w-[400px] flex items-start gap-3 ps-4 pe-1 py-1 bg-bg border',
+        isError ? 'border-error' : 'border-border-strong',
+      )}
     >
-      {/* Left accent bar */}
-      <div
-        className="absolute top-0 bottom-0 w-1 start-0"
-        style={{ backgroundColor: barColors[data.variant] }}
-      />
-
-      <div className="flex items-start gap-3 px-4 py-3 ps-5">
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white leading-tight">{data.title}</p>
-          {data.description && (
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              {data.description}
-            </p>
-          )}
-        </div>
-        <button
-          onClick={onDismiss}
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded transition-colors hover:bg-[rgba(255,255,255,0.1)]"
-          style={{ color: 'var(--text-muted)' }}
-          aria-label="Dismiss"
-        >
-          <X className="w-3.5 h-3.5" />
-        </button>
+      <div className="flex-1 min-w-0 py-2">
+        <p className={cn('t-label', isError ? 'text-error' : 'text-text')}>{data.title}</p>
+        {data.description && <p className="t-meta mt-1 text-text-muted">{data.description}</p>}
       </div>
-
-      {/* Progress bar */}
-      <div className="h-0.5 w-full" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-        <motion.div
-          className="h-full"
-          style={{ backgroundColor: barColors[data.variant] }}
-          initial={{ width: '100%' }}
-          animate={{ width: '0%' }}
-          transition={{ duration: 3, ease: 'linear' }}
-        />
-      </div>
-    </motion.div>
+      <button
+        type="button"
+        onClick={onDismiss}
+        className="shrink-0 w-11 h-11 flex items-center justify-center text-text hover:bg-surface"
+        aria-label={locale === 'he' ? 'סגירה' : 'Dismiss'}
+      >
+        <X className="w-4 h-4" aria-hidden="true" />
+      </button>
+    </div>
   );
 }
 
-// ─── Provider ─────────────────────────────────────────────
 let nextId = 0;
 
 export function ToastProvider({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -128,16 +84,16 @@ export function ToastProvider({ children, className }: { children: React.ReactNo
   return (
     <ToastContext.Provider value={{ toast }}>
       <div className={cn(className)}>{children}</div>
-
-      {/* Toast container */}
-      <div className="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-[80] flex flex-col-reverse items-center gap-2 pointer-events-none w-full px-4">
-        <AnimatePresence mode="popLayout">
-          {toasts.map((t) => (
-            <div key={t.id} className="pointer-events-auto">
-              <ToastCard data={t} onDismiss={() => dismiss(t.id)} />
-            </div>
-          ))}
-        </AnimatePresence>
+      {/* Above the mobile dock; centred, low on screen. */}
+      <div
+        className="fixed inset-x-0 z-[80] flex flex-col-reverse items-center gap-2 px-4 pointer-events-none bottom-[calc(var(--dock-h)+16px)] md:bottom-8"
+        aria-live="polite"
+      >
+        {toasts.map((t) => (
+          <div key={t.id} className="pointer-events-auto w-full flex justify-center">
+            <ToastCard data={t} onDismiss={() => dismiss(t.id)} />
+          </div>
+        ))}
       </div>
     </ToastContext.Provider>
   );

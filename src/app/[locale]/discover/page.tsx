@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { SITE_NAME, SITE_URL } from '@/lib/constants';
+import { SITE_URL } from '@/lib/constants';
 import { fetchJerseys } from '@/lib/google-sheets';
+import { getTopSellingJerseyIds } from '@/lib/product-sales';
 import type { Jersey } from '@/types';
 import { DiscoverClient } from './client';
 
@@ -13,34 +14,34 @@ export async function generateMetadata({
   params: { locale: string };
 }): Promise<Metadata> {
   const isHe = params.locale === 'he';
-  const title = isHe ? `גלה חולצות | ${SITE_NAME}` : `Explore Jerseys | ${SITE_NAME}`;
-  const description = isHe
-    ? 'גלה את כל קולקציית חולצות הכדורגל שלנו — כל הליגות, כל הקולקציות.'
-    : 'Browse our full football jersey collection — every league, every season, every style.';
   return {
-    title,
-    description,
+    title: isHe ? 'כל החולצות' : 'All shirts',
+    description: isHe
+      ? 'כל חולצות הכדורגל בקטלוג: מועדונים, נבחרות, רטרו וילדים. גרסת אוהד, מיוצרות בהזמנה.'
+      : 'Every football shirt in the catalogue: clubs, nations, retro and kids. Fan version, made to order.',
     alternates: {
       canonical: `${SITE_URL}/${params.locale}/discover`,
-      languages: {
-        en: `${SITE_URL}/en/discover`,
-        he: `${SITE_URL}/he/discover`,
-      },
+      languages: { en: `${SITE_URL}/en/discover`, he: `${SITE_URL}/he/discover` },
     },
   };
 }
 
 export default async function DiscoverPage() {
   let initialJerseys: Jersey[] = [];
+  let bestIds: string[] = [];
   try {
     initialJerseys = await fetchJerseys();
   } catch {
     initialJerseys = [];
   }
+  // Real order data only; the "Best-selling" sort appears only with 8+ ranked ids.
+  bestIds = await getTopSellingJerseyIds(48).catch(() => []);
+  const known = new Set(initialJerseys.map((j) => j.id));
+  bestIds = bestIds.filter((id) => known.has(id));
 
   return (
     <Suspense>
-      <DiscoverClient initialJerseys={initialJerseys} />
+      <DiscoverClient initialJerseys={initialJerseys} bestIds={bestIds} />
     </Suspense>
   );
 }

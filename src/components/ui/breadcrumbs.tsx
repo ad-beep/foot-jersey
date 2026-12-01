@@ -34,13 +34,13 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="transition-colors duration-200 hover:text-[var(--gold)]"
+                  className="transition-colors duration-200 hover:text-[var(--text)]"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span style={{ color: 'var(--text-primary)' }}>{item.label}</span>
+                <span style={{ color: 'var(--text)' }}>{item.label}</span>
               )}
             </li>
           );

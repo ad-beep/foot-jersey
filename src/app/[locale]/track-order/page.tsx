@@ -5,7 +5,7 @@ import { TrackOrderClient } from './client';
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const isHe = params.locale === 'he';
   return {
-    title: isHe ? 'מעקב הזמנה — FootJersey' : 'Track Your Order — FootJersey',
+    title: isHe ? 'מעקב הזמנה' : 'Track an order',
     description: isHe
       ? 'עקוב אחר ההזמנה שלך ב-FootJersey. הזן מספר הזמנה ואימייל.'
       : 'Track your FootJersey order. Enter your order number and email.',

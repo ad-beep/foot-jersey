@@ -4,139 +4,22 @@ import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import {
-  ShoppingBag, Trash2, Plus, Minus, Truck, ArrowLeft, ArrowRight,
-  CreditCard, X, AlertCircle, Loader2,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Lock } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { useHydration } from '@/hooks/useHydration';
 import { useCartStore } from '@/stores/cart-store';
 import { useToast } from '@/components/ui/toast';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Reveal } from '@/components/ui/reveal';
-import { getJerseyName } from '@/lib/utils';
-import { CURRENCY, SHIPPING_POLICY, CURRENCY_CODE, PRICES } from '@/lib/constants';
+import { Price } from '@/components/ui/price';
+import { Button } from '@/components/ui/button';
+import { CURRENCY_CODE, PRICES } from '@/lib/constants';
 import { summarizeCart, type CartSummary } from '@/lib/shipping-split';
-import { quantityDiscountPercent, quantityDiscountAmount, nextQuantityTier } from '@/lib/quantity-discount';
+import { quantityDiscountPercent, quantityDiscountAmount } from '@/lib/quantity-discount';
 import { trackBeginCheckout, trackAddPaymentInfo } from '@/lib/analytics-events';
+import { IL_CITIES } from '@/data/il-cities';
 import { BitPayment, type BitSenderDetails } from '@/components/payment/BitPayment';
 import { PayPalButton } from '@/components/payment/PayPalButton';
+import { CartLine, cartNudge, ArrivalLine } from '@/components/cart/CartParts';
 import type { CartItem } from '@/types';
-
-// ─── Cart Item Row (full page) ──────────────────────────────────────────────
-
-function CartItemCard({ item }: { item: CartItem }) {
-  const { locale, isRtl } = useLocale();
-  const isHe = locale === 'he';
-  const updateQuantity = useCartStore((s) => s.updateQuantity);
-  const removeItem = useCartStore((s) => s.removeItem);
-
-  const displayName = getJerseyName(item.jersey, locale);
-  const lineTotal = item.totalPrice * item.quantity;
-
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, x: isRtl ? -60 : 60 }}
-      transition={{ duration: 0.2 }}
-      className="flex gap-4 p-4 rounded-xl"
-      style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-    >
-      {/* Image */}
-      <Link
-        href={`/${locale}/product/${item.jerseyId}`}
-        className="shrink-0 w-[88px] h-[110px] rounded-lg overflow-hidden"
-        style={{ backgroundColor: 'var(--ink)' }}
-      >
-        <Image
-          src={item.jersey.imageUrl}
-          alt={displayName}
-          width={88}
-          height={110}
-          sizes="88px"
-          className="w-full h-full object-cover"
-        />
-      </Link>
-
-      {/* Info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-start justify-between gap-2">
-          <Link
-            href={`/${locale}/product/${item.jerseyId}`}
-            className="text-sm font-semibold text-white line-clamp-2 hover:text-[var(--gold)] transition-colors"
-          >
-            {displayName}
-          </Link>
-          <button
-            onClick={() => removeItem(item.jerseyId, item.size, item.customization)}
-            className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
-            style={{ color: 'var(--text-muted)' }}
-            aria-label={isHe ? 'הסר' : 'Remove'}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#FF4D6D'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 mt-1 flex-wrap">
-          <span
-            className="text-xs px-2 py-0.5 rounded"
-            style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}
-          >
-            {isHe ? 'מידה' : 'Size'}: {item.size}
-          </span>
-          {(item.customization.customName || item.customization.customNumber) && (
-            <span className="text-xs" style={{ color: 'var(--gold)' }}>
-              {item.customization.customName} {item.customization.customNumber ? `#${item.customization.customNumber}` : ''}
-            </span>
-          )}
-        </div>
-
-        {item.customization.hasPatch && (
-          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-            + {isHe ? "פאצ'" : 'Patch'}{item.customization.patchText ? `: ${item.customization.patchText}` : ''}
-          </p>
-        )}
-        {item.customization.hasPants && (
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>+ {isHe ? 'מכנסיים' : 'Pants'}</p>
-        )}
-        {item.customization.isPlayerVersion && (
-          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>+ {isHe ? 'גרסת שחקן' : 'Player Version'}</p>
-        )}
-
-        {/* Price + Qty */}
-        <div className="flex items-center justify-between mt-3">
-          <p className="text-base font-bold font-mono" style={{ color: 'var(--gold)' }}>
-            {CURRENCY}{lineTotal}
-          </p>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => updateQuantity(item.jerseyId, item.size, item.customization, item.quantity - 1)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-              style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}
-              aria-label={isHe ? 'הפחת' : 'Decrease'}
-            >
-              {item.quantity === 1 ? <Trash2 className="w-3.5 h-3.5" /> : <Minus className="w-3.5 h-3.5" />}
-            </button>
-            <span className="text-sm font-bold text-white w-7 text-center">{item.quantity}</span>
-            <button
-              onClick={() => updateQuantity(item.jerseyId, item.size, item.customization, item.quantity + 1)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-              style={{ backgroundColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}
-              aria-label={isHe ? 'הוסף' : 'Increase'}
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
 
 // ─── Abandoned-cart session helpers ────────────────────────────────────────
 function getOrCreateSessionId(): string {
@@ -152,7 +35,7 @@ function getOrCreateSessionId(): string {
 async function saveAbandonedCartData(
   sessionId: string,
   email: string,
-  items: import('@/types').CartItem[],
+  items: CartItem[],
   locale: string,
 ) {
   try {
@@ -205,7 +88,9 @@ interface CheckoutForm {
   street: string;
   zip: string;
   notes: string;
-  // Billing address fields
+  /** optional; joined into `street` before anything is sent, so the payload shape is unchanged */
+  apartment: string;
+  // Billing address fields (kept for the payload shape; always equal to shipping)
   billingCountry: string;
   billingCity: string;
   billingStreet: string;
@@ -214,7 +99,8 @@ interface CheckoutForm {
 
 const EMPTY_FORM: CheckoutForm = {
   firstName: '', lastName: '', phone: '', email: '',
-  country: '', city: '', street: '', zip: '', notes: '',
+  // Israel only: the country is fixed, never asked.
+  country: 'Israel', city: '', street: '', zip: '', notes: '', apartment: '',
   billingCountry: '', billingCity: '', billingStreet: '', billingZip: '',
 };
 
@@ -241,12 +127,18 @@ function CheckoutSection({ isHe, isRtl, split }: {
   const { locale } = useLocale();
   const { subtotal, shipping: shippingCost, itemCount, freeShipping } = split;
 
-  const [form, setForm] = useState<CheckoutForm>(EMPTY_FORM);
+  const [rawForm, setForm] = useState<CheckoutForm>(EMPTY_FORM);
+  // What the handlers read: apartment/floor folded into the street line.
+  const form = useMemo<CheckoutForm>(
+    () => ({ ...rawForm, street: rawForm.apartment.trim() ? `${rawForm.street.trim()}, ${rawForm.apartment.trim()}` : rawForm.street }),
+    [rawForm],
+  );
+  const [method, setMethod] = useState<'bit' | 'card' | null>(null);
   const [errors, setErrors] = useState<FieldError>({});
   const [submitting, setSubmitting] = useState(false);
   const [showBitFlow, setShowBitFlow] = useState(false);
   const [paymentError, setPaymentError] = useState('');
-  const [sameAsBilling, setSameAsBilling] = useState(true);
+  const sameAsBilling = true; // billing block removed; billing = shipping
 
   // Discount code — pre-fill from exit-intent popup if available
   const [discountCode, setDiscountCode] = useState(() => {
@@ -385,18 +277,20 @@ function CheckoutSection({ isHe, isRtl, split }: {
 
   const validate = (): boolean => {
     const e: FieldError = {};
-    if (!form.firstName.trim()) e.firstName = isHe ? 'שם פרטי הוא שדה חובה' : 'First name is required';
-    if (!form.lastName.trim()) e.lastName = isHe ? 'שם משפחה הוא שדה חובה' : 'Last name is required';
-    if (!form.phone.trim()) e.phone = isHe ? 'טלפון הוא שדה חובה' : 'Phone is required';
-    else if (!/^[\d\-+() ]{7,15}$/.test(form.phone.trim())) e.phone = isHe ? 'מספר טלפון לא תקין' : 'Invalid phone number';
-    if (!form.email.trim()) e.email = isHe ? 'אימייל הוא שדה חובה' : 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = isHe ? 'כתובת אימייל לא תקינה' : 'Invalid email address';
-    if (!form.country.trim()) e.country = isHe ? 'מדינה היא שדה חובה' : 'Country is required';
-    if (!form.city.trim()) e.city = isHe ? 'עיר היא שדה חובה' : 'City is required';
-    if (!form.street.trim()) e.street = isHe ? 'רחוב הוא שדה חובה' : 'Street is required';
-    if (!form.zip.trim()) e.zip = isHe ? 'מיקוד הוא שדה חובה' : 'Zip code is required';
-    else if (!/^[a-zA-Z0-9][a-zA-Z0-9\- ]{1,11}$/.test(form.zip.trim())) e.zip = isHe ? 'מיקוד לא תקין' : 'Invalid postal code';
+    if (!form.firstName.trim()) e.firstName = isHe ? 'כתבו שם פרטי.' : 'Enter a first name.';
+    if (!form.lastName.trim()) e.lastName = isHe ? 'כתבו שם משפחה.' : 'Enter a last name.';
+    if (!form.phone.trim()) e.phone = isHe ? 'כתבו מספר טלפון.' : 'Enter a phone number.';
+    else if (!/^[\d\-+() ]{7,15}$/.test(form.phone.trim())) e.phone = isHe ? 'מספר הטלפון לא תקין.' : 'That phone number is not valid.';
+    if (!form.email.trim()) e.email = isHe ? 'כתבו אימייל.' : 'Enter an email.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = isHe ? 'כתובת האימייל לא תקינה.' : 'That email address is not valid.';
+    if (!form.city.trim()) e.city = isHe ? 'כתבו עיר.' : 'Enter a city.';
+    if (!rawForm.street.trim()) e.street = isHe ? 'כתבו רחוב ומספר.' : 'Enter a street and number.';
+    if (!form.zip.trim()) e.zip = isHe ? 'כתבו מיקוד.' : 'Enter a postcode.';
+    else if (!/^\d{7}$/.test(form.zip.trim())) e.zip = isHe ? 'מיקוד הוא 7 ספרות.' : 'A postcode is 7 digits.';
     setErrors(e);
+    // Move focus to the first field with an error.
+    const first = (['firstName', 'lastName', 'phone', 'email', 'city', 'street', 'zip'] as const).find((k) => e[k]);
+    if (first) requestAnimationFrame(() => document.getElementById(`co-${first}`)?.focus());
     return Object.keys(e).length === 0;
   };
 
@@ -577,337 +471,225 @@ function CheckoutSection({ isHe, isRtl, split }: {
   }, [saveOrder, clearCart, router, locale]);
 
 
-  const inputClass = 'w-full rounded-xl px-4 py-3 text-sm text-white placeholder:text-[var(--text-muted)] outline-none transition-all duration-200 focus:ring-1';
-  const inputStyle = (hasError: boolean) => ({
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    border: `1px solid ${hasError ? '#FF4D6D' : 'var(--border)'}`,
-    direction: (isRtl ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
-  });
+  const field = (err?: string) => `t-body w-full h-12 px-3 bg-bg text-text placeholder:text-text-muted border ${err ? 'border-error' : 'border-border-strong'}`;
+  const labelCls = 't-label block text-text mb-1';
+  const Err = ({ id, msg }: { id: string; msg?: string }) => (msg ? <p id={id} className="t-meta text-error mt-1">{msg}</p> : null);
+  const nudge = cartNudge(itemCount, isHe);
+  const opt = isHe ? '(לא חובה)' : '(optional)';
+
+  const input = (
+    key: keyof CheckoutForm,
+    label: string,
+    props: React.InputHTMLAttributes<HTMLInputElement> = {},
+    err?: string,
+  ) => (
+    <div>
+      <label htmlFor={`co-${key}`} className={labelCls}>{label}</label>
+      <input
+        id={`co-${key}`}
+        name={key}
+        value={rawForm[key]}
+        onChange={(e) => set(key, e.target.value)}
+        aria-invalid={!!err || undefined}
+        aria-describedby={err ? `co-${key}-err` : undefined}
+        className={field(err)}
+        {...props}
+      />
+      <Err id={`co-${key}-err`} msg={err} />
+    </div>
+  );
 
   return (
-    <div>
-      <div className="flex items-center gap-2 mb-6">
-        <CreditCard className="w-5 h-5" style={{ color: 'var(--gold)' }} />
-        <h2 className="text-lg font-bold text-white font-playfair">
-          {isHe ? 'פרטי הזמנה' : 'Checkout'}
-        </h2>
-      </div>
+    <div className="flex flex-col gap-8">
+      {/* ── Summary ── */}
+      <section aria-labelledby="sum-h" className="flex flex-col gap-2">
+        <h2 id="sum-h" className="t-h2 text-text">{isHe ? 'סיכום' : 'Summary'}</h2>
+        <dl className="t-body">
+          <div className="flex justify-between py-2 border-b border-border">
+            <dt className="text-text">{isHe ? <>חולצות (<bdi dir="ltr">{itemCount}</bdi>)</> : <>Shirts (<bdi dir="ltr">{itemCount}</bdi>)</>}</dt>
+            <dd><Price value={subtotal} size="t-label" className="text-text" /></dd>
+          </div>
+          {discountAmount > 0 && (
+            <div className="flex justify-between py-2 border-b border-border">
+              <dt className="text-text">
+                {useQty
+                  ? isHe ? <>הנחת כמות <bdi dir="ltr">{qtyPercent}%</bdi> (<bdi dir="ltr">{itemCount}</bdi> חולצות)</> : <>Quantity discount <bdi dir="ltr">{qtyPercent}%</bdi> (<bdi dir="ltr">{itemCount}</bdi> shirts)</>
+                  : <>{isHe ? 'קוד הנחה' : 'Discount code'} <bdi dir="ltr">{discountApplied?.code ?? ''}</bdi></>}
+              </dt>
+              <dd className="text-text tabular-nums"><bdi dir="ltr">−₪{discountAmount}</bdi></dd>
+            </div>
+          )}
+          <div className="flex justify-between py-2 border-b border-border">
+            <dt className="text-text">{isHe ? 'משלוח' : 'Shipping'}</dt>
+            <dd className="text-text tabular-nums">
+              {freeShipping ? (isHe ? 'חינם' : 'Free') : <bdi dir="ltr">₪{PRICES.shippingFlat}</bdi>}
+            </dd>
+          </div>
+          <div className="flex justify-between items-baseline pt-3">
+            <dt className="t-label text-text">{isHe ? 'סה״כ לתשלום' : 'Total to pay'}</dt>
+            <dd><Price value={finalTotal} size="t-price-lg" className="text-text" /></dd>
+          </div>
+        </dl>
+        {nudge && <p className="t-meta text-text">{nudge}</p>}
+        <ArrivalLine locale={isHe ? 'he' : 'en'} />
+        <p className="t-meta text-text-muted">
+          {isHe ? 'תשלום ב-Bit או בכרטיס. מוצר פגום מוחלף בחינם.' : 'Pay with Bit or card. A faulty item is replaced free of charge.'}
+        </p>
+      </section>
 
-      <div className="space-y-4">
-        {/* First Name + Last Name */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'שם פרטי *' : 'First Name *'}
-            </label>
-            <input
-              type="text"
-              value={form.firstName}
-              onChange={(e) => set('firstName', e.target.value)}
-              placeholder={isHe ? 'ישראל' : 'John'}
-              className={inputClass}
-              style={inputStyle(!!errors.firstName)}
-            />
-            {errors.firstName && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.firstName}</p>}
-          </div>
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'שם משפחה *' : 'Last Name *'}
-            </label>
-            <input
-              type="text"
-              value={form.lastName}
-              onChange={(e) => set('lastName', e.target.value)}
-              placeholder={isHe ? 'ישראלי' : 'Doe'}
-              className={inputClass}
-              style={inputStyle(!!errors.lastName)}
-            />
-            {errors.lastName && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.lastName}</p>}
-          </div>
-        </div>
-
-        {/* Phone + Email */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'טלפון *' : 'Phone *'}
-            </label>
-            <input
-              type="tel"
-              value={form.phone}
-              onChange={(e) => set('phone', e.target.value)}
-              placeholder="050-123-4567"
-              className={inputClass}
-              style={{ ...inputStyle(!!errors.phone), direction: 'ltr' }}
-            />
-            {errors.phone && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.phone}</p>}
-          </div>
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'אימייל *' : 'Email *'}
-            </label>
-            <input
-              ref={emailInputRef}
-              type="email"
-              value={form.email}
-              onChange={(e) => set('email', e.target.value)}
-              onBlur={() => {
-                if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-                  saveAbandonedCartData(getOrCreateSessionId(), form.email.trim(), items, locale);
-                }
-              }}
-              placeholder="email@example.com"
-              className={inputClass}
-              style={{ ...inputStyle(!!errors.email), direction: 'ltr' }}
-            />
-            {errors.email && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.email}</p>}
-          </div>
-        </div>
-
-        {/* Country */}
+      {/* ── Delivery details ── */}
+      <section aria-labelledby="del-h" className="flex flex-col gap-4">
+        <h2 id="del-h" className="t-h2 text-text">{isHe ? 'פרטי משלוח' : 'Delivery details'}</h2>
+        {input('firstName', isHe ? 'שם פרטי' : 'First name', { autoComplete: 'given-name', required: true }, errors.firstName)}
+        {input('lastName', isHe ? 'שם משפחה' : 'Last name', { autoComplete: 'family-name', required: true }, errors.lastName)}
+        {input('phone', isHe ? 'טלפון' : 'Phone', { type: 'tel', inputMode: 'tel', autoComplete: 'tel', dir: 'ltr', required: true }, errors.phone)}
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            {isHe ? 'מדינה *' : 'Country *'}
-          </label>
+          <label htmlFor="co-email" className={labelCls}>{isHe ? 'אימייל' : 'Email'}</label>
           <input
-            type="text"
-            value={form.country}
-            onChange={(e) => set('country', e.target.value)}
-            placeholder={isHe ? 'ישראל' : 'Israel'}
-            className={inputClass}
-            style={inputStyle(!!errors.country)}
+            id="co-email"
+            ref={emailInputRef}
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            dir="ltr"
+            required
+            value={rawForm.email}
+            onChange={(e) => set('email', e.target.value)}
+            onBlur={() => {
+              if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+                saveAbandonedCartData(getOrCreateSessionId(), form.email.trim(), items, locale);
+              }
+            }}
+            aria-invalid={!!errors.email || undefined}
+            aria-describedby={errors.email ? 'co-email-err co-email-help' : 'co-email-help'}
+            className={field(errors.email)}
           />
-          {errors.country && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.country}</p>}
+          <p id="co-email-help" className="t-meta text-text-muted mt-1">{isHe ? 'לקבלה ולמעקב' : 'For the receipt and tracking'}</p>
+          <Err id="co-email-err" msg={errors.email} />
         </div>
-
-        {/* City + Zip */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4">
-          <div>
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'עיר *' : 'City *'}
-            </label>
-            <input
-              type="text"
-              value={form.city}
-              onChange={(e) => set('city', e.target.value)}
-              placeholder={isHe ? 'תל אביב' : 'Tel Aviv'}
-              className={inputClass}
-              style={inputStyle(!!errors.city)}
-            />
-            {errors.city && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.city}</p>}
-          </div>
-          <div className="sm:w-32">
-            <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'מיקוד *' : 'Zip Code *'}
-            </label>
-            <input
-              type="text"
-              value={form.zip}
-              onChange={(e) => set('zip', e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 10))}
-              placeholder="6100000"
-              maxLength={10}
-              className={inputClass}
-              style={{ ...inputStyle(!!errors.zip), direction: 'ltr' }}
-            />
-            {errors.zip && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.zip}</p>}
-          </div>
-        </div>
-
-        {/* Street */}
+        {input('city', isHe ? 'עיר' : 'City', { autoComplete: 'address-level2', list: 'il-cities', required: true }, errors.city)}
+        <datalist id="il-cities">{IL_CITIES.map((c) => <option key={c} value={c} />)}</datalist>
+        {input('street', isHe ? 'רחוב ומספר' : 'Street and number', { autoComplete: 'address-line1', required: true }, errors.street)}
+        {input('apartment', `${isHe ? 'דירה / קומה' : 'Apartment / floor'} ${opt}`, { autoComplete: 'address-line2' })}
+        {input('zip', isHe ? 'מיקוד' : 'Postcode', { inputMode: 'numeric', autoComplete: 'postal-code', dir: 'ltr', maxLength: 7, required: true }, errors.zip)}
         <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            {isHe ? 'רחוב *' : 'Street *'}
-          </label>
-          <input
-            type="text"
-            value={form.street}
-            onChange={(e) => set('street', e.target.value)}
-            placeholder={isHe ? 'רחוב הרצל 1' : '1 Herzl St'}
-            className={inputClass}
-            style={inputStyle(!!errors.street)}
-          />
-          {errors.street && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.street}</p>}
-        </div>
-
-        {/* Notes */}
-        <div>
-          <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            {isHe ? 'הערות' : 'Notes'}
-          </label>
+          <label htmlFor="co-notes" className={labelCls}>{isHe ? 'הערות לשליח' : 'Notes for the courier'} {opt}</label>
           <textarea
-            value={form.notes}
-            onChange={(e) => set('notes', e.target.value)}
-            placeholder={isHe ? 'הערות נוספות להזמנה...' : 'Additional notes...'}
+            id="co-notes"
+            name="notes"
             rows={3}
-            className={`${inputClass} resize-none`}
-            style={inputStyle(false)}
+            value={rawForm.notes}
+            onChange={(e) => set('notes', e.target.value)}
+            className="t-body w-full p-3 bg-bg text-text border border-border-strong"
           />
         </div>
+        <p className="t-meta text-text-muted">{isHe ? 'משלוחים לישראל בלבד.' : 'We ship to Israel only.'}</p>
+      </section>
 
-        {/* Billing address */}
-        <div className="pt-2" style={{ borderTop: '1px solid var(--border)' }}>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={sameAsBilling}
-              onChange={(e) => setSameAsBilling(e.target.checked)}
-              className="w-4 h-4 rounded accent-[var(--gold)]"
-            />
-            <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'כתובת חיוב זהה לכתובת משלוח' : 'Billing address same as shipping'}
-            </span>
-          </label>
-        </div>
-
-        {!sameAsBilling && (
-          <div className="space-y-4 pt-2">
-            <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-              {isHe ? 'כתובת חיוב' : 'Billing Address'}
-            </p>
-            <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                {isHe ? 'מדינה *' : 'Country *'}
-              </label>
-              <input type="text" value={form.billingCountry} onChange={(e) => set('billingCountry', e.target.value)} placeholder={isHe ? 'ישראל' : 'Israel'} className={inputClass} style={inputStyle(false)} />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4">
-              <div>
-                <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                  {isHe ? 'עיר *' : 'City *'}
-                </label>
-                <input type="text" value={form.billingCity} onChange={(e) => set('billingCity', e.target.value)} placeholder={isHe ? 'תל אביב' : 'Tel Aviv'} className={inputClass} style={inputStyle(false)} />
-              </div>
-              <div className="sm:w-32">
-                <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                  {isHe ? 'מיקוד' : 'Zip'}
-                </label>
-                <input type="text" value={form.billingZip} onChange={(e) => set('billingZip', e.target.value.replace(/\D/g, '').slice(0, 7))} placeholder="6100000" maxLength={7} className={inputClass} style={{ ...inputStyle(false), direction: 'ltr' }} />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                {isHe ? 'רחוב *' : 'Street *'}
-              </label>
-              <input type="text" value={form.billingStreet} onChange={(e) => set('billingStreet', e.target.value)} placeholder={isHe ? 'רחוב הרצל 1' : '1 Herzl St'} className={inputClass} style={inputStyle(false)} />
-            </div>
-          </div>
-        )}
-
-        {/* Discount code */}
+      {/* ── Discount code ── */}
+      <section aria-labelledby="code-h" className="flex flex-col gap-2">
+        <label id="code-h" htmlFor="co-code" className="t-label text-text">{isHe ? 'קוד הנחה' : 'Discount code'} {opt}</label>
         <div className="flex gap-2">
           <input
+            id="co-code"
             type="text"
+            dir="ltr"
             value={discountCode}
             onChange={(e) => setDiscountCode(e.target.value.toUpperCase())}
-            placeholder={isHe ? 'קוד הנחה' : 'Discount code'}
-            className="flex-1 px-3 py-2 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-[rgba(255,201,51,0.3)]"
-            style={{ backgroundColor: 'rgba(255,255,255,0.04)', border: '1px solid var(--border)' }}
             disabled={!!discountApplied}
+            className="t-body flex-1 min-w-0 h-12 px-3 bg-bg text-text border border-border-strong disabled:bg-surface"
           />
           {discountApplied ? (
             <button
               type="button"
               onClick={() => { setDiscountApplied(null); setDiscountCode(''); }}
-              className="px-3 py-2 rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 transition-colors"
-              style={{ border: '1px solid var(--border)' }}
+              className="t-label h-12 px-4 bg-bg border border-border-strong text-text hover:bg-surface"
             >
-              {isHe ? 'הסר' : 'Remove'}
+              {isHe ? 'הסרה' : 'Remove'}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={applyDiscount}
-              disabled={discountLoading || !discountCode.trim()}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-black transition-colors disabled:opacity-50 flex items-center gap-1.5"
-              style={{ backgroundColor: 'var(--gold)' }}
-            >
-              {discountLoading
-                ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>{isHe ? 'בודק...' : '...'}</span></>
-                : (isHe ? 'החל' : 'Apply')}
-            </button>
+            <Button type="button" variant="secondary" onClick={applyDiscount} loading={discountLoading} disabled={!discountCode.trim()}>
+              {isHe ? 'החלה' : 'Apply'}
+            </Button>
           )}
         </div>
-        {discountError && (
-          <p className="text-xs" style={{ color: '#FF4D6D' }}>{discountError}</p>
-        )}
+        {discountError && <p className="t-meta text-error" role="alert">{discountError}</p>}
         {discountApplied && !useQty && (
-          <p className="text-xs" style={{ color: 'var(--gold)' }}>
-            {isHe ? `קוד ${discountApplied.code} הוחל!` : `Code ${discountApplied.code} applied!`}
-          </p>
+          <p className="t-meta text-text">{isHe ? <>הקוד <bdi dir="ltr">{discountApplied.code}</bdi> הוחל.</> : <>Code <bdi dir="ltr">{discountApplied.code}</bdi> applied.</>}</p>
         )}
         {discountApplied && useQty && (
-          <p className="text-xs" style={{ color: 'var(--gold)' }}>
+          <p className="t-meta text-text">
             {isHe
-              ? `הנחת הכמות (${qtyPercent}%) משתלמת יותר מהקוד — היא הוחלה.`
-              : `Your ${qtyPercent}% volume discount beats the code — it's been applied instead.`}
+              ? `הנחת הכמות (${qtyPercent}%) גדולה יותר מהקוד, אז היא זו שהוחלה. הנחה אחת להזמנה.`
+              : `Your ${qtyPercent}% quantity discount is bigger than the code, so it applies instead. One discount per order.`}
           </p>
         )}
+      </section>
 
-        {/* Order summary mini */}
-        <div
-          className="rounded-xl p-4 space-y-2"
-          style={{ backgroundColor: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}
-        >
-          <div className="flex justify-between text-sm">
-            <span style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? 'סה"כ מוצרים' : 'Subtotal'} ({itemCount} {isHe ? 'פריטים' : 'items'})
-            </span>
-            <span className="text-white font-semibold">{CURRENCY}{subtotal}</span>
-          </div>
-          {discountAmount > 0 && (
-            <div className="flex justify-between text-sm">
-              <span style={{ color: 'var(--gold)' }}>
-                {useQty
-                  ? (isHe ? `הנחת כמות (${qtyPercent}%)` : `Volume discount (${qtyPercent}%)`)
-                  : `${isHe ? 'הנחה' : 'Discount'} (${discountApplied?.code ?? ''})`}
-              </span>
-              <span style={{ color: 'var(--gold)' }}>-{CURRENCY}{discountAmount}</span>
-            </div>
-          )}
-          <div className="flex justify-between text-sm">
-            <span style={{ color: 'var(--text-secondary)' }}>{isHe ? 'משלוח' : 'Shipping'}</span>
-            <span style={{ color: freeShipping ? 'var(--gold)' : 'var(--text-secondary)' }}>
-              {freeShipping ? (isHe ? 'חינם!' : 'Free!') : `${CURRENCY}${PRICES.shippingFlat}`}
-            </span>
-          </div>
-          <div className="flex justify-between pt-2" style={{ borderTop: '1px solid var(--border)' }}>
-            <span className="font-bold text-white">{isHe ? 'סה"כ' : 'Total'}</span>
-            <span className="text-lg font-bold" style={{ color: 'var(--cta)' }}>
-              {CURRENCY}{finalTotal}
-            </span>
-          </div>
-        </div>
+      {/* ── Payment ── */}
+      <section aria-labelledby="pay-h" className="flex flex-col gap-4">
+        <h2 id="pay-h" className="t-h2 text-text">{isHe ? 'תשלום' : 'Payment'}</h2>
 
-        {/* Payment options */}
+        {paymentError && !showBitFlow && (
+          <p className="t-body text-error" role="alert">{paymentError}</p>
+        )}
+
         {!showBitFlow ? (
-          <div className="space-y-2 pt-1">
-            <p className="text-xs font-medium uppercase tracking-wider pb-1" style={{ color: 'var(--text-muted)' }}>
-              {isHe ? 'אמצעי תשלום' : 'Payment method'}
-            </p>
+          <>
+            <div
+              className="grid grid-cols-2 gap-2"
+              role="radiogroup"
+              aria-labelledby="pay-h"
+              onKeyDown={(e) => {
+                if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+                e.preventDefault();
+                const next = method === 'bit' ? 'card' : 'bit';
+                setMethod(next);
+                (e.currentTarget.querySelector(`[data-method="${next}"]`) as HTMLElement | null)?.focus();
+              }}
+            >
+              {([
+                { id: 'bit' as const, body: <Image src="/images/bit-logo.png" alt="" width={40} height={40} />, label: 'Bit' },
+                { id: 'card' as const, body: <span className="t-meta text-text-muted">Visa · Mastercard</span>, label: isHe ? 'כרטיס אשראי' : 'Credit card' },
+              ]).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  data-method={t.id}
+                  aria-checked={method === t.id}
+                  tabIndex={method === t.id || (method === null && t.id === 'bit') ? 0 : -1}
+                  onClick={() => setMethod(t.id)}
+                  disabled={submitting}
+                  className={`min-h-[72px] px-3 py-2 flex flex-col items-center justify-center gap-1 border ${method === t.id ? 'border-border-strong bg-surface' : 'border-border bg-bg hover:border-border-strong'}`}
+                >
+                  {t.body}
+                  <span className="t-label text-text">{t.label}</span>
+                  <span className={`w-4 h-4 rounded-full border ${method === t.id ? 'border-[5px] border-inverse' : 'border-border-strong'}`} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
 
-            {/* Error (covers both card + PayPal failures) */}
-            {paymentError && (
-              <div className="p-3 rounded-lg flex items-start gap-2" style={{ backgroundColor: 'rgba(255,77,109,0.1)' }}>
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#FF4D6D' }} />
-                <p className="text-sm" style={{ color: '#FF4D6D' }}>{paymentError}</p>
+            {method === 'bit' && (
+              <Button size="lg" className="w-full" onClick={handleBitClick} disabled={submitting}>
+                {isHe ? <>לתשלום ב-Bit · <bdi dir="ltr">₪{finalTotal}</bdi></> : <>Pay with Bit · <bdi dir="ltr">₪{finalTotal}</bdi></>}
+              </Button>
+            )}
+
+            {method === 'card' && (
+              <div className="border border-border-strong p-4 flex flex-col gap-3">
+                <p className="t-body text-text flex items-start gap-2">
+                  <Lock className="w-4 h-4 mt-1 shrink-0" aria-hidden="true" />
+                  {isHe ? 'תועברו לעמוד תשלום מאובטח ותחזרו לכאן לאישור.' : "You'll go to a secure payment page and come back here to confirm."}
+                </p>
+                <Button size="lg" className="w-full" onClick={handleCardClick} loading={submitting}>
+                  {isHe ? <>לתשלום <bdi dir="ltr">₪{finalTotal}</bdi></> : <>Pay <bdi dir="ltr">₪{finalTotal}</bdi></>}
+                </Button>
               </div>
             )}
 
-            {/* Bit */}
-            <button
-              onClick={handleBitClick}
-              disabled={submitting}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 disabled:opacity-50"
-              style={{ backgroundColor: 'rgba(255,255,255,0.06)', border: '1px solid var(--border)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.1)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.06)'; }}
-            >
-              <Image src="/images/bit-logo.png" alt="Bit" width={40} height={40} className="rounded-md shrink-0" />
-              <span className="text-sm font-semibold text-white">{isHe ? 'תשלום עם Bit' : 'Pay with Bit'}</span>
-            </button>
-
-            {/* Official PayPal button (branded, recognizable). Card funding is
-                disabled in the SDK so it never loads PayPal's ACDC card form. */}
+            {/* PayPal SDK button kept as a secondary option, no added copy. */}
             <div className={submitting ? 'opacity-50 pointer-events-none' : ''}>
               <PayPalButton
                 amount={finalTotal}
@@ -930,51 +712,26 @@ function CheckoutSection({ isHe, isRtl, split }: {
                 onError={(msg) => { setPaymentError(msg); setSubmitting(false); }}
               />
             </div>
-
-            {/* Divider */}
-            <div className="flex items-center gap-3 py-1">
-              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border)' }} />
-              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{isHe ? 'או' : 'or'}</span>
-              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border)' }} />
-            </div>
-
-            {/* Credit / Debit Card — routes straight to PayPal's hosted card form */}
-            <button
-              onClick={handleCardClick}
-              disabled={submitting}
-              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 disabled:opacity-50"
-              style={{ backgroundColor: '#FFFFFF', color: '#0A0C0B' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#ECECEC'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = '#FFFFFF'; }}
-            >
-              <CreditCard className="w-5 h-5 shrink-0" />
-              <span className="flex-1 text-left">{isHe ? 'כרטיס אשראי / דביט' : 'Credit / Debit Card'}</span>
-              {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <span className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded leading-none" style={{ backgroundColor: '#1A1F71', color: '#fff' }}>VISA</span>
-                  <span className="relative inline-block w-[26px] h-4">
-                    <span className="absolute top-0 left-0 w-4 h-4 rounded-full" style={{ backgroundColor: '#EB001B' }} />
-                    <span className="absolute top-0 right-0 w-4 h-4 rounded-full" style={{ backgroundColor: '#F79E1B', mixBlendMode: 'multiply' }} />
-                  </span>
-                </span>
-              )}
-            </button>
-          </div>
+          </>
         ) : (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+          <div className="flex flex-col gap-4">
             <button
+              type="button"
               onClick={() => { setShowBitFlow(false); setSubmitting(false); setPaymentError(''); }}
-              className="text-sm"
-              style={{ color: 'var(--text-muted)' }}
+              className="t-label self-start h-11 text-text underline underline-offset-4 hover:no-underline"
             >
-              &larr; {isHe ? 'חזור' : 'Back'}
+              {isHe ? 'חזרה לבחירת תשלום' : 'Back to payment options'}
             </button>
             {paymentError && (
-              <div className="p-3 rounded-lg flex items-start gap-2" style={{ backgroundColor: 'rgba(255,77,109,0.1)' }}>
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#FF4D6D' }} />
-                <p className="text-sm" style={{ color: '#FF4D6D' }}>{paymentError}</p>
+              <div className="flex flex-col gap-2" role="alert">
+                <p className="t-label text-error">{isHe ? 'התשלום ב-Bit לא הושלם.' : 'The Bit payment was not completed.'}</p>
+                <p className="t-meta text-text-muted">{paymentError}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="secondary" onClick={() => setPaymentError('')}>{isHe ? 'לנסות שוב' : 'Try again'}</Button>
+                  <Button variant="secondary" onClick={() => { setShowBitFlow(false); setPaymentError(''); setMethod('card'); }}>
+                    {isHe ? 'תשלום בכרטיס במקום' : 'Pay by card instead'}
+                  </Button>
+                </div>
               </div>
             )}
             <BitPayment
@@ -983,19 +740,11 @@ function CheckoutSection({ isHe, isRtl, split }: {
               isRtl={isRtl}
               onConfirm={handleBitConfirm}
               loading={submitting}
+              onPayByCard={() => { setShowBitFlow(false); setPaymentError(''); setMethod('card'); }}
             />
-          </motion.div>
+          </div>
         )}
-
-        {/* Secure note */}
-        <p
-          className="text-center text-xs flex items-center justify-center gap-1.5"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <CreditCard className="w-3.5 h-3.5" />
-          {isHe ? 'תשלום מאובטח' : 'Secure checkout'}
-        </p>
-      </div>
+      </section>
     </div>
   );
 }
@@ -1008,12 +757,9 @@ export function CartPageClient() {
   const isHe = locale === 'he';
 
   const items = useCartStore((s) => s.items);
-  const clearCart = useCartStore((s) => s.clearCart);
   const syncPrices = useCartStore((s) => s.syncPrices);
-  const { toast } = useToast();
 
-  // Reconcile any stale persisted cart prices against the live catalogue so the
-  // cart never shows an out-of-date price that won't match checkout.
+  // Reconcile stale persisted cart prices against the live catalogue.
   useEffect(() => {
     if (!hydrated) return;
     let cancelled = false;
@@ -1034,10 +780,7 @@ export function CartPageClient() {
 
   const hasItems = hydrated && items.length > 0;
   const split = useMemo(() => summarizeCart(hydrated ? items : []), [items, hydrated]);
-  const { itemCount, freeShipping } = split;
-  const remaining = SHIPPING_POLICY.freeShippingMinItems - itemCount;
 
-  // GA4: fire begin_checkout once when the cart page loads with items.
   const beginCheckoutFired = useRef(false);
   useEffect(() => {
     if (hasItems && !beginCheckoutFired.current) {
@@ -1046,198 +789,37 @@ export function CartPageClient() {
     }
   }, [hasItems, items, split.subtotal, split.shipping]);
 
-  const BackArrow = isRtl ? ArrowRight : ArrowLeft;
-
-  const breadcrumbs = [
-    { label: isHe ? 'בית' : 'Home', href: `/${locale}` },
-    { label: isHe ? 'עגלת קניות' : 'Cart' },
-  ];
-
-  const handleClearCart = () => {
-    clearCart();
-    toast({ title: isHe ? 'העגלה רוקנה' : 'Cart cleared', variant: 'info' });
-  };
-
-  if (!hydrated) {
-    return (
-      <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--ink)' }}>
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6">
-          <div className="h-8 w-48 rounded-lg animate-pulse" style={{ backgroundColor: 'var(--steel)' }} />
-          <div className="mt-8 h-64 rounded-xl animate-pulse" style={{ backgroundColor: 'var(--steel)' }} />
-        </div>
-      </div>
-    );
-  }
+  const lineKey = (item: CartItem) =>
+    `${item.jerseyId}-${item.size}-${item.customization?.customName ?? ''}-${item.customization?.customNumber ?? ''}-${item.customization?.hasPatch ? '1' : '0'}-${item.customization?.hasPants ? '1' : '0'}-${item.customization?.isPlayerVersion ? '1' : '0'}`;
 
   return (
-    <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--ink)' }}>
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
-        <Breadcrumbs items={breadcrumbs} className="mb-6" />
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8 pb-16">
+      <h1 className="t-h1 text-text">{isHe ? 'סל' : 'Cart'}</h1>
 
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-white font-playfair" style={{ letterSpacing: '-0.02em' }}>
-            {isHe ? 'עגלת קניות' : 'Shopping Cart'}
-            {hasItems && (
-              <span className="text-base font-normal ms-2" style={{ color: 'var(--text-muted)' }}>
-                ({itemCount} {isHe ? 'פריטים' : 'items'})
-              </span>
-            )}
-          </h1>
-          {hasItems && (
-            <button
-              onClick={handleClearCart}
-              className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-colors"
-              style={{ color: 'var(--text-muted)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = '#FF4D6D'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-            >
-              <Trash2 className="w-4 h-4" />
-              {isHe ? 'נקה עגלה' : 'Clear Cart'}
-            </button>
-          )}
-        </div>
-
-        {hasItems ? (
-          <>
-            {/* Free shipping bar */}
-            {!freeShipping && (
-              <Reveal>
-                <div
-                  className="rounded-xl p-4 mb-6 flex items-center gap-3"
-                  style={{ backgroundColor: 'rgba(255,201,51,0.04)', border: '1px solid rgba(255,201,51,0.15)' }}
-                >
-                  <Truck className="w-5 h-5 shrink-0" style={{ color: 'var(--text-muted)' }} />
-                  <div className="flex-1">
-                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-                      {isHe
-                        ? `הוסף עוד ${remaining} חולצ${remaining === 1 ? 'ה' : 'ות'} למשלוח חינם`
-                        : `Add ${remaining} more jersey${remaining === 1 ? '' : 's'} for free shipping`}
-                    </p>
-                    <div className="h-1.5 rounded-full mt-2 overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                      <div
-                        className="h-full rounded-full transition-all duration-500"
-                        style={{ width: `${(itemCount / SHIPPING_POLICY.freeShippingMinItems) * 100}%`, backgroundColor: 'var(--cta)' }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            )}
-            {freeShipping && (
-              <Reveal>
-                <div
-                  className="rounded-xl p-4 mb-6 flex items-center gap-3"
-                  style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.25)' }}
-                >
-                  <Truck className="w-5 h-5 shrink-0" style={{ color: 'var(--gold)' }} />
-                  <p className="text-sm font-medium" style={{ color: 'var(--gold)' }}>
-                    {isHe ? 'משלוח חינם על ההזמנה שלך!' : 'Free shipping on your order!'}
-                  </p>
-                </div>
-              </Reveal>
-            )}
-
-            {/* Quantity discount ladder nudge */}
-            {(() => {
-              const activePct = quantityDiscountPercent(itemCount);
-              const next = nextQuantityTier(itemCount);
-              if (activePct === 0 && !next) return null;
-              const need = next ? next.minItems - itemCount : 0;
-              const pct = next ? Math.min(100, Math.round((itemCount / next.minItems) * 100)) : 100;
-              return (
-                <Reveal>
-                  <div
-                    className="rounded-xl p-4 mb-6"
-                    style={{ backgroundColor: 'rgba(232,54,43,0.05)', border: '1px solid rgba(232,54,43,0.2)' }}
-                  >
-                    <p className="text-sm font-medium mb-2" style={{ color: activePct > 0 ? 'var(--cta)' : 'var(--text-secondary)' }}>
-                      {activePct > 0 && !next
-                        ? (isHe ? `🔥 ${activePct}% הנחת כמות הופעלה — ההנחה הגדולה ביותר!` : `🔥 ${activePct}% volume discount unlocked — top tier!`)
-                        : activePct > 0
-                        ? (isHe ? `🔥 ${activePct}% הנחה פעילה · הוסף עוד ${need} ל-${next!.percent}%` : `🔥 ${activePct}% off active · add ${need} more for ${next!.percent}%`)
-                        : (isHe ? `הוסף עוד ${need} חולצ${need === 1 ? 'ה' : 'ות'} וקבל ${next!.percent}% הנחה 🔥` : `Add ${need} more jersey${need === 1 ? '' : 's'} for ${next!.percent}% off 🔥`)}
-                    </p>
-                    <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                      <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, backgroundColor: 'var(--cta)' }} />
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })()}
-
-            {/* Two-column layout */}
-            <div className="lg:flex lg:gap-8">
-              {/* Left: Cart items */}
-              <div className="lg:w-[60%]">
-                <div className="space-y-3">
-                  <AnimatePresence mode="popLayout">
-                    {items.map((item) => (
-                      <CartItemCard key={`${item.jerseyId}-${item.size}-${item.customization?.customName ?? ''}-${item.customization?.customNumber ?? ''}-${item.customization?.hasPatch ? '1' : '0'}-${item.customization?.hasPants ? '1' : '0'}-${item.customization?.isPlayerVersion ? '1' : '0'}`} item={item} />
-                    ))}
-                  </AnimatePresence>
-                </div>
-
-                {/* Continue shopping link */}
-                <Link
-                  href={`/${locale}/discover`}
-                  className="inline-flex items-center gap-2 mt-6 text-sm transition-colors"
-                  style={{ color: 'var(--text-muted)' }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--gold)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
-                >
-                  <BackArrow className="w-4 h-4" />
-                  {isHe ? 'המשך לקנות' : 'Continue Shopping'}
-                </Link>
-              </div>
-
-              {/* Right: Checkout */}
-              <div className="lg:w-[40%] mt-8 lg:mt-0">
-                <div
-                  className="rounded-xl p-6 lg:sticky lg:top-24"
-                  style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-                >
-                  <CheckoutSection
-                    isHe={isHe}
-                    isRtl={isRtl}
-                    split={split}
-                  />
-                </div>
-              </div>
-            </div>
-          </>
-        ) : (
-          /* Empty state */
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center gap-5 py-20 text-center"
-          >
-            <div
-              className="w-20 h-20 rounded-full flex items-center justify-center"
-              style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
-            >
-              <ShoppingBag className="w-9 h-9" style={{ color: 'var(--text-muted)' }} />
-            </div>
-            <div>
-              <p className="text-xl font-bold text-white mb-1">
-                {isHe ? 'העגלה ריקה' : 'Your cart is empty'}
-              </p>
-              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                {isHe ? 'הוסף חולצות כדי להתחיל' : 'Add jerseys to get started'}
-              </p>
-            </div>
-            <Link
-              href={`/${locale}/discover`}
-              className="mt-2 px-8 py-3 rounded-xl font-bold text-sm text-white transition-all duration-200"
-              style={{ backgroundColor: 'var(--cta)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.9'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
-            >
-              {isHe ? 'גלה חולצות' : 'Discover Jerseys'}
+      {!hydrated ? (
+        <div className="mt-6 h-64 bg-surface animate-pulse" aria-hidden="true" />
+      ) : hasItems ? (
+        <div className="mt-6 lg:grid lg:grid-cols-[1fr_440px] lg:gap-12 lg:items-start">
+          <div>
+            <ul className="border-t border-border">
+              {items.map((item) => <CartLine key={lineKey(item)} item={item} />)}
+            </ul>
+            <Link href={`/${locale}/discover`} className="t-label mt-4 inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline">
+              {isHe ? 'להמשיך לקנות' : 'Keep shopping'}
             </Link>
-          </motion.div>
-        )}
-      </div>
+          </div>
+          <div className="mt-8 lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+24px)]">
+            <CheckoutSection isHe={isHe} isRtl={isRtl} split={split} />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 max-w-prose">
+          <p className="t-body text-text">{isHe ? 'הסל ריק.' : 'Your cart is empty.'}</p>
+          <Link href={`/${locale}/discover`} className="t-label mt-6 inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4">
+            {isHe ? 'לכל החולצות' : 'All shirts'}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

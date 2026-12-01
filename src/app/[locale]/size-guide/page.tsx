@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/constants';
+import { SizeTable } from '@/components/product/SizeGuideDialog';
+import { FIT_NOTES } from '@/data/size-guide';
+import { whatsappUrl } from '@/config/store';
 
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const isHe = params.locale === 'he';
   return {
-    title: isHe ? 'מדריך מידות — FootJersey' : 'Size Guide — FootJersey',
+    title: isHe ? 'מדריך מידות' : 'Size guide',
     description: isHe
-      ? 'מצא את המידה הנכונה לחולצת הכדורגל שלך. טבלאות מידות למבוגרים וילדים.'
-      : 'Find your perfect football jersey size. Adult and kids size charts for all jerseys.',
+      ? 'טבלאות מידות למבוגרים ולילדים, בס"מ, והבדלי גזרה בין גרסת אוהד לגרסת שחקן.'
+      : 'Adult and kids size tables in cm, and how fan and player versions fit.',
     alternates: {
       canonical: `${SITE_URL}/${params.locale}/size-guide`,
       languages: { en: `${SITE_URL}/en/size-guide`, he: `${SITE_URL}/he/size-guide` },
@@ -16,157 +19,31 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 export default function SizeGuidePage({ params }: { params: { locale: string } }) {
-  const isHe = params.locale === 'he';
+  const locale = params.locale === 'he' ? 'he' : 'en';
+  const isHe = locale === 'he';
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--ink)' }}>
-      {/* Header */}
-      <div className="py-20 md:py-24" style={{ borderBottom: '1px solid var(--border)' }}>
-        <div className={`max-w-[800px] mx-auto px-4 md:px-6 ${isHe ? 'text-right' : ''}`}>
-          <p className="section-kicker mb-4">{isHe ? 'עזרה במידות' : 'Sizing Help'}</p>
-          <h1
-            className="font-playfair font-bold text-white mb-4"
-            style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)', letterSpacing: '-0.04em', lineHeight: 1 }}
-          >
-            {isHe ? 'מדריך מידות' : 'Size Guide'}
-          </h1>
-          <p className="text-base" style={{ color: 'var(--muted)' }}>
-            {isHe
-              ? 'מצא את המידה המושלמת. אם אתה בין שתי מידות, מומלץ לבחור את הגדולה יותר.'
-              : 'Find your perfect fit. If between two sizes, we recommend sizing up.'}
-          </p>
-        </div>
+    <div className="max-w-[800px] mx-auto px-4 md:px-6 py-8 md:py-12 flex flex-col gap-8">
+      <div>
+        <h1 className="t-h1 text-text">{isHe ? 'מדריך מידות' : 'Size guide'}</h1>
+        <p className="t-body text-text-muted mt-2">{FIT_NOTES.fan[locale]}</p>
       </div>
 
-      <div className="max-w-[800px] mx-auto px-4 md:px-6 py-12 space-y-12">
+      <section aria-labelledby="adult">
+        <h2 id="adult" className="t-h2 text-text mb-4">{isHe ? 'מבוגרים' : 'Adults'}</h2>
+        <SizeTable kids={false} locale={locale} />
+        <p className="t-body text-text mt-4">{FIT_NOTES.player[locale]}</p>
+      </section>
 
-        {/* Adult sizes */}
-        <div>
-          <h2
-            className={`font-semibold text-white text-xl mb-6 ${isHe ? 'text-right' : ''}`}
-          >
-            {isHe ? '👕 מידות מבוגרים' : '👕 Adult Sizes'}
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--steel)' }}>
-                  {[
-                    isHe ? 'מידה' : 'Size',
-                    isHe ? 'סביבת חזה (ס"מ)' : 'Chest (cm)',
-                    isHe ? 'אורך (ס"מ)' : 'Length (cm)',
-                    isHe ? 'סביבת חזה (אינץ\')' : 'Chest (in)',
-                  ].map((h, i) => (
-                    <th
-                      key={i}
-                      className="font-mono text-[10px] uppercase tracking-wide px-4 py-3 text-left"
-                      style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { size: 'S',   chest: '86–91',  length: '67', chestIn: '34–36' },
-                  { size: 'M',   chest: '91–96',  length: '69', chestIn: '36–38' },
-                  { size: 'L',   chest: '96–101', length: '71', chestIn: '38–40' },
-                  { size: 'XL',  chest: '101–106',length: '73', chestIn: '40–42' },
-                  { size: 'XXL', chest: '106–111',length: '75', chestIn: '42–44' },
-                ].map((row, i) => (
-                  <tr
-                    key={i}
-                    style={{ backgroundColor: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)' }}
-                  >
-                    <td className="px-4 py-3 font-semibold text-white" style={{ borderBottom: '1px solid var(--border)' }}>{row.size}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.chest}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.length}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.chestIn}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <section aria-labelledby="kids">
+        <h2 id="kids" className="t-h2 text-text mb-4">{isHe ? 'ילדים' : 'Kids'}</h2>
+        <SizeTable kids locale={locale} />
+        <p className="t-body text-text mt-4">{FIT_NOTES.kids[locale]}</p>
+      </section>
 
-        {/* Kids sizes */}
-        <div>
-          <h2 className={`font-semibold text-white text-xl mb-6 ${isHe ? 'text-right' : ''}`}>
-            {isHe ? '👶 מידות ילדים' : '👶 Kids Sizes'}
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
-              <thead>
-                <tr style={{ backgroundColor: 'var(--steel)' }}>
-                  {[
-                    isHe ? 'מידה' : 'Size',
-                    isHe ? 'גיל מוערך' : 'Age (approx)',
-                    isHe ? 'גובה (ס"מ)' : 'Height (cm)',
-                    isHe ? '½ חזה (ס"מ)' : '½ Chest (cm)',
-                  ].map((h, i) => (
-                    <th
-                      key={i}
-                      className="font-mono text-[10px] uppercase tracking-wide px-4 py-3 text-left"
-                      style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { size: '16', age: '3–4',   height: '95–105',  chest: '35' },
-                  { size: '18', age: '4–5',   height: '105–115', chest: '37' },
-                  { size: '20', age: '5–6',   height: '115–125', chest: '39' },
-                  { size: '22', age: '7–8',   height: '125–135', chest: '41' },
-                  { size: '24', age: '8–9',   height: '135–145', chest: '43' },
-                  { size: '26', age: '10–11', height: '145–155', chest: '45' },
-                  { size: '28', age: '12–13', height: '155–165', chest: '47' },
-                ].map((row, i) => (
-                  <tr
-                    key={i}
-                    style={{ backgroundColor: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.02)' }}
-                  >
-                    <td className="px-4 py-3 font-semibold text-white" style={{ borderBottom: '1px solid var(--border)' }}>{row.size}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.age}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.height}</td>
-                    <td className="px-4 py-3" style={{ color: 'var(--muted)', borderBottom: '1px solid var(--border)' }}>{row.chest}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Tips */}
-        <div
-          className={`p-6 rounded-xl ${isHe ? 'text-right' : ''}`}
-          style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-        >
-          <h3 className="font-semibold text-white mb-4">
-            {isHe ? '💡 טיפים לבחירת מידה' : '💡 Sizing Tips'}
-          </h3>
-          <ul className={`space-y-2 text-sm ${isHe ? 'pr-4' : 'pl-4'} list-disc`} style={{ color: 'var(--muted)' }}>
-            {(isHe ? [
-              'מדוד את סביבת החזה הרחבה ביותר שלך לפני בחירת המידה',
-              'חולצות כדורגל בדרך כלל חתוכות ב-fit רגיל — לא רפוי ולא צמוד',
-              'אם אתה בין שתי מידות, בחר את הגדולה יותר',
-              'ילדים גדלים מהר — מידה גדולה יותר תחזיק יותר זמן',
-              'גרסת שחקן (Player Version) בדרך כלל חתוכה יותר צמוד',
-            ] : [
-              'Measure your chest at its widest point before selecting size',
-              'Football jerseys are typically regular fit — not baggy, not tight',
-              'If between two sizes, choose the larger one',
-              'Kids grow fast — sizing up means longer wear',
-              'Player Version jerseys are typically cut slimmer',
-            ]).map((tip, i) => (
-              <li key={i}>{tip}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="t-label self-start inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline">
+        {isHe ? 'לא בטוחים? שאלו בוואטסאפ' : 'Not sure? Ask on WhatsApp'}
+      </a>
     </div>
   );
 }

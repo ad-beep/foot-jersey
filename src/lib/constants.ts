@@ -71,16 +71,16 @@ export const SPECIAL_SECTIONS: {
   filterMode: 'type' | 'tag' | 'season';
   description?: { en: string; he: string };
 }[] = [
-  { slug: 'world-cup-2026', labelKey: 'categories.worldCup2026', labelHe: 'מונדיאל 2026', labelEn: 'World Cup 2026', icon: 'world-cup', typeMatch: 'world_cup', filterMode: 'type', description: { en: 'Official World Cup 2026 jerseys', he: 'חולצות מונדיאל 2026 רשמיות' } },
-  { slug: 'retro', labelKey: 'categories.retro', labelHe: 'רטרו', labelEn: 'Retro', icon: 'retro', typeMatch: 'retro', filterMode: 'type', description: { en: 'Classic jerseys from the golden eras', he: 'חולצות קלאסיות מתקופות הזהב' } },
-  { slug: 'season-2526', labelKey: 'categories.season2526', labelHe: 'עונת 25/26', labelEn: '2025/26 Season', icon: 'season-2526', typeMatch: '', tagMatch: '', filterMode: 'season', description: { en: 'Latest season jerseys', he: 'חולצות העונה האחרונה' } },
-  { slug: 'special', labelKey: 'categories.special', labelHe: 'מהדורה מיוחדת', labelEn: 'Special Edition', icon: 'special-edition', typeMatch: 'special', filterMode: 'type', description: { en: 'Limited edition and special releases', he: 'מהדורות מוגבלות ומיוחדות' } },
+  { slug: 'world-cup-2026', labelKey: 'categories.worldCup2026', labelHe: 'מונדיאל 2026', labelEn: 'World Cup 2026', icon: 'world-cup', typeMatch: 'world_cup', filterMode: 'type', description: { en: 'National-team shirts for the 2026 World Cup.', he: 'חולצות נבחרות למונדיאל 2026.' } },
+  { slug: 'retro', labelKey: 'categories.retro', labelHe: 'רטרו', labelEn: 'Retro', icon: 'retro', typeMatch: 'retro', filterMode: 'type', description: { en: 'Shirts from seasons before 24/25.', he: 'חולצות מעונות שלפני 24/25.' } },
+  { slug: 'season-2526', labelKey: 'categories.season2526', labelHe: 'עונת 25/26', labelEn: '2025/26 Season', icon: 'season-2526', typeMatch: '', tagMatch: '', filterMode: 'season', description: { en: 'Club shirts from the 25/26 season.', he: 'חולצות מועדונים מעונת 25/26.' } },
+  { slug: 'special', labelKey: 'categories.special', labelHe: 'מהדורה מיוחדת', labelEn: 'Special Edition', icon: 'special-edition', typeMatch: 'special', filterMode: 'type', description: { en: 'Designs that are not a regular home or away shirt.', he: 'עיצובים שאינם חולצת בית או חוץ רגילה.' } },
   // Drip section temporarily hidden (2026-07-02) until its hand-picked images are re-added.
   // { slug: 'drip', labelKey: 'categories.drip', labelHe: 'דריפ', labelEn: 'Drip', icon: 'drip', typeMatch: 'drip', filterMode: 'type', description: { en: 'Fashion-forward football style', he: 'סטייל כדורגל אופנתי' } },
-  { slug: 'kids', labelKey: 'categories.kids', labelHe: 'ילדים', labelEn: 'Kids', icon: 'kids', typeMatch: 'kids', filterMode: 'type', description: { en: 'Kids sizes for young fans', he: 'מידות ילדים לאוהדים צעירים' } },
-  { slug: 'long-sleeve', labelKey: 'categories.longSleeve', labelHe: 'שרוול ארוך', labelEn: 'Long Sleeve', icon: 'long-sleeve', typeMatch: '', tagMatch: 'ארוך', filterMode: 'tag', description: { en: 'Long sleeve jerseys', he: 'חולצות שרוול ארוך' } },
-  { slug: 'other-products', labelKey: 'categories.otherProducts', labelHe: 'מוצרים נוספים', labelEn: 'Other Products', icon: 'other-products', typeMatch: 'other_products', filterMode: 'type', description: { en: 'Scarves, jackets, training wear', he: 'צעיפים, ז׳קטים, ביגוד אימון' } },
-  { slug: 'mystery-box', labelKey: 'categories.mysteryBox', labelHe: 'קופסת הפתעה', labelEn: 'Mystery Box', icon: 'mystery-box', typeMatch: 'mystery-box', filterMode: 'type', description: { en: 'Surprise jersey boxes — pick your style, we pick the shirt', he: 'קופסאות הפתעה — בחר סגנון, אנחנו נבחר את החולצה' } },
+  { slug: 'kids', labelKey: 'categories.kids', labelHe: 'ילדים', labelEn: 'Kids', icon: 'kids', typeMatch: 'kids', filterMode: 'type', description: { en: 'Kids sets in sizes 16–28.', he: 'סטים לילדים במידות 16–28.' } },
+  { slug: 'long-sleeve', labelKey: 'categories.longSleeve', labelHe: 'שרוול ארוך', labelEn: 'Long Sleeve', icon: 'long-sleeve', typeMatch: '', tagMatch: 'ארוך', filterMode: 'tag', description: { en: 'Long-sleeve shirts.', he: 'חולצות עם שרוול ארוך.' } },
+  { slug: 'other-products', labelKey: 'categories.otherProducts', labelHe: 'מוצרים נוספים', labelEn: 'Other Products', icon: 'other-products', typeMatch: 'other_products', filterMode: 'type', description: { en: 'Tracksuits, jackets and training wear.', he: 'חליפות אימון, ז׳קטים וביגוד אימון.' } },
+  { slug: 'mystery-box', labelKey: 'categories.mysteryBox', labelHe: 'קופסת הפתעה', labelEn: 'Mystery Box', icon: 'mystery-box', typeMatch: 'mystery-box', filterMode: 'type', description: { en: 'You pick the type and the size. We pick the shirt.', he: 'אתם בוחרים סוג ומידה. אנחנו בוחרים את החולצה.' } },
   // Stussy section removed with its jerseys (2026-07-07) — rows preserved in backup tabs.
   // { slug: 'stussy-edition', labelKey: 'categories.stussyEdition', labelHe: 'מהדורת סטוסי', labelEn: 'Stussy Edition', icon: 'stussy-edition', typeMatch: '', tagMatch: 'stussy', filterMode: 'tag', description: { en: 'Stussy collaboration jerseys — limited streetwear drops', he: 'חולצות שיתוף פעולה עם Stussy — שחרורים מוגבלים' } },
 ];
@@ -90,9 +90,9 @@ export const MYSTERY_BOX_OPTIONS = [
   { slug: 'retro-mystery', labelEn: 'Retro Mystery Box', labelHe: 'קופסת הפתעה רטרו', price: 100, description: { en: 'A surprise retro jersey from the golden eras', he: 'חולצת רטרו הפתעה מתקופות הזהב' } },
   { slug: '2526-mystery', labelEn: '25/26 Mystery Box', labelHe: 'קופסת הפתעה 25/26', price: 90, description: { en: 'A surprise jersey from the current 25/26 season', he: 'חולצת הפתעה מעונת 25/26' } },
   { slug: 'world-cup-mystery', labelEn: 'World Cup Mystery Box', labelHe: 'קופסת הפתעה מונדיאל', price: 90, description: { en: 'A surprise World Cup national team jersey', he: 'חולצת נבחרת הפתעה ממונדיאל' } },
-  { slug: 'mixed-mystery', labelEn: 'Mixed Mystery Box', labelHe: 'קופסת הפתעה מיקס', price: 100, description: { en: 'Any jersey from our entire collection — total surprise', he: 'חולצה כלשהי מכל הקולקציה — הפתעה מוחלטת' } },
-  { slug: 'player-version-mystery', labelEn: 'Player Version Mystery Box', labelHe: 'קופסת הפתעה גרסת שחקן', price: 100, description: { en: 'A surprise player version jersey — premium quality', he: 'חולצת גרסת שחקן הפתעה — איכות פרימיום' } },
-  { slug: 'special-edition-mystery', labelEn: 'Special Edition Mystery Box', labelHe: 'קופסת הפתעה מהדורה מיוחדת', price: 90, description: { en: 'A surprise special edition jersey — limited and unique', he: 'חולצת מהדורה מיוחדת הפתעה — מוגבלת וייחודית' } },
+  { slug: 'mixed-mystery', labelEn: 'Mixed Mystery Box', labelHe: 'קופסת הפתעה מיקס', price: 100, description: { en: 'Any shirt in the catalogue', he: 'כל חולצה מהקטלוג' } },
+  { slug: 'player-version-mystery', labelEn: 'Player Version Mystery Box', labelHe: 'קופסת הפתעה גרסת שחקן', price: 100, description: { en: 'A surprise player-version shirt', he: 'חולצת הפתעה בגרסת שחקן' } },
+  { slug: 'special-edition-mystery', labelEn: 'Special Edition Mystery Box', labelHe: 'קופסת הפתעה מהדורה מיוחדת', price: 90, description: { en: 'A surprise special-edition shirt', he: 'חולצת הפתעה ממהדורה מיוחדת' } },
 ] as const;
 
 // ─── Locales ─────────────────────────────────────────────────
@@ -101,13 +101,11 @@ export const LOCALES: Record<string, LocaleConfig> = {
     locale: 'en',
     direction: 'ltr',
     label: 'English',
-    fontClass: 'font-sans',
   },
   he: {
     locale: 'he',
     direction: 'rtl',
     label: 'עברית',
-    fontClass: 'font-hebrew',
   },
 };
 

@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/i18n/config';
-import { CATEGORIES, SPECIAL_SECTIONS, DEFAULT_LOCALE, SITE_NAME, SITE_URL } from '@/lib/constants';
+import { CATEGORIES, SPECIAL_SECTIONS, DEFAULT_LOCALE, SITE_URL } from '@/lib/constants';
 import { fetchJerseys, fetchJerseysByLeague } from '@/lib/google-sheets';
 import type { Locale, Jersey } from '@/types';
 import { CategoryPageClient } from './client';
@@ -50,10 +50,10 @@ export async function generateMetadata({
 
   const name = locale === 'he' ? names.he : names.en;
   const description = locale === 'he'
-    ? `קנו חולצות ${names.he} כדורגל ב-${SITE_NAME}. כל המידות, משלוח לישראל.`
-    : `Shop ${names.en} football jerseys at ${SITE_NAME}. All sizes, fast shipping to Israel.`;
+    ? `חולצות ${names.he} בגרסת אוהד, מיוצרות בהזמנה. משלוח לכל הארץ תוך 2–3 שבועות.`
+    : `${names.en} shirts, fan version, made to order. Shipped across Israel in 2–3 weeks.`;
   return {
-    title: `${name} | ${SITE_NAME}`,
+    title: name,
     description,
     alternates: {
       canonical: `${SITE_URL}/${locale}/category/${slug}`,

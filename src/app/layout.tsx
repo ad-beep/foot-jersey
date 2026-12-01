@@ -7,11 +7,11 @@ export const metadata: Metadata = {
     icon: '/favicon.svg',
   },
   title: {
-    default: 'FootJersey — Premium Football Jerseys | חולצות כדורגל פרמיום',
+    default: 'FootJersey',
     template: '%s | FootJersey',
   },
   description:
-    "FootJersey — Israel's top online store for premium football jerseys. Shop all leagues: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Israeli League, Retro Classics, World Cup 2026, Drip, Stussy, and more. Secure BIT & card payments. Fast delivery across Israel. חולצות כדורגל פרמיום לכל אוהד.",
+    "Fan-version football shirts from every league, made to order and shipped across Israel. Name and number printing, Bit or card payment. חולצות כדורגל בגרסת אוהד מכל הליגות, מיוצרות בהזמנה.",
   keywords: [
     // English
     'football jerseys', 'soccer jerseys', 'buy football jersey Israel',
@@ -19,10 +19,10 @@ export const metadata: Metadata = {
     'bundesliga jersey', 'ligue 1 jersey', 'retro football jerseys',
     'world cup 2026 jersey', 'kids football jersey', 'drip jersey',
     'stussy jersey', 'football jersey online', 'football kit Israel',
-    'cheap football jerseys', 'authentic football jerseys',
+    'cheap football jerseys',
     'football jersey store Israel', 'where to buy football jersey Israel',
     // Hebrew
-    'חולצות כדורגל', 'חולצות כדורגל פרמיום', 'חולצת כדורגל',
+    'חולצות כדורגל', 'חולצת כדורגל',
     'קנה חולצת כדורגל', 'חולצות ליגת האלופות', 'חולצות פרמיירליג',
     'חולצות כדורגל ישראל', 'חולצות רטרו', 'חולצות מונדיאל 2026',
     'חולצות ילדים כדורגל', 'FootJersey',
@@ -37,9 +37,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'FootJersey — Premium Football Jerseys | Israel',
+    title: 'Football shirts from every league',
     description:
-      'Shop premium football jerseys from every league worldwide. Premier League, La Liga, Serie A, Bundesliga, Retro Classics, World Cup 2026. Fast delivery across Israel.',
+      'Fan-version football shirts from every league. Made to order, shipped across Israel in 2–3 weeks.',
     siteName: 'FootJersey',
     locale: 'en_US',
     alternateLocale: 'he_IL',
@@ -50,15 +50,15 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: 'FootJersey — Premium Football Jerseys',
+        alt: 'FootJersey · Football shirts from every league',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'FootJersey — Premium Football Jerseys | Israel',
+    title: 'Football shirts from every league',
     description:
-      'Shop premium football jerseys from every league worldwide. Fast delivery across Israel.',
+      'Fan-version football shirts from every league. Made to order, shipped across Israel.',
     images: [`${SITE_URL}/opengraph-image`],
   },
   robots: {
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0A0C0B',
+  themeColor: '#FBF9F5',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

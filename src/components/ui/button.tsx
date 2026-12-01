@@ -4,27 +4,23 @@ import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '@/lib/utils';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'icon';
+type Variant = 'primary' | 'secondary' | 'link' | 'quiet' | 'icon';
 type Size = 'sm' | 'md' | 'lg';
 
+// Hover underlines the label; disabled is a flat grey fill, not opacity.
 const variantStyles: Record<Variant, string> = {
-  primary:
-    'bg-[var(--cta)] text-white font-playfair font-extrabold uppercase tracking-wide hover:bg-[var(--cta-hover)] hover:shadow-[0_0_24px_rgba(232,54,43,0.4)] rounded-sm',
-  secondary:
-    'bg-transparent border-2 border-[var(--gold)] text-[var(--gold)] font-playfair font-extrabold uppercase tracking-wide hover:bg-[rgba(255,201,51,0.1)] rounded-sm',
-  ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.05)] hover:text-white rounded-sm',
-  icon:
-    'bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)] rounded-full',
+  primary: 'bg-inverse text-on-inverse hover:underline underline-offset-4',
+  secondary: 'bg-bg border border-border-strong text-text hover:bg-surface',
+  link: 'bg-transparent text-link underline underline-offset-4 hover:no-underline px-0',
+  quiet: 'bg-transparent text-text hover:bg-surface',
+  icon: 'bg-transparent text-text hover:bg-surface',
 };
 
 const sizeStyles: Record<Size, string> = {
-  sm: 'h-9 px-4 text-sm',
-  md: 'h-10 px-5 text-base',
-  lg: 'h-12 px-8 text-lg',
+  sm: 'h-11 px-4',
+  md: 'h-12 px-6',
+  lg: 'h-14 px-6',
 };
-
-const iconSize = 'w-11 h-11';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -42,15 +38,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center whitespace-nowrap transition-all duration-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ink)]',
-          'active:scale-[0.98]',
-          isDisabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+          't-label inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors duration-150',
           variantStyles[variant],
-          variant === 'icon' ? iconSize : sizeStyles[size],
+          variant === 'icon' ? 'w-11 h-11' : variant === 'link' ? 'h-11' : sizeStyles[size],
+          isDisabled && variant !== 'link' && 'bg-border text-text-muted border-transparent hover:no-underline cursor-not-allowed',
           className,
         )}
         disabled={isDisabled}
+        aria-busy={loading || undefined}
         {...props}
       >
         {loading ? (

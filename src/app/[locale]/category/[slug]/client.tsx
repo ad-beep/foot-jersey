@@ -1,137 +1,14 @@
 'use client';
 
-import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { SearchX } from 'lucide-react';
+import { useMemo } from 'react';
 import { useLocale } from '@/hooks/useLocale';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { ProductCard } from '@/components/product/ProductCard';
-import { ProductCardSkeleton } from '@/components/product/ProductCardSkeleton';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Reveal } from '@/components/ui/reveal';
+import { ListingView } from '@/components/listing/ListingView';
+import { ProductWall } from '@/components/listing/ProductWall';
+import { useListingFilters } from '@/components/listing/useListingFilters';
+import { CATEGORY_NAMES, filterByCategory } from '@/components/listing/filters';
 import { CATEGORIES, SPECIAL_SECTIONS } from '@/lib/constants';
 import { MAIN_MYSTERY_IDS } from '@/lib/mystery-jerseys';
-import type { Jersey, JerseyType } from '@/types';
-
-// ─── Constants ───────────────────────────────────────────────────────────────
-
-const PAGE_SIZE = 20;
-const EXCLUSIVE_TYPES: JerseyType[] = ['kids', 'drip', 'other_products'];
-
-// ─── Bilingual labels ────────────────────────────────────────────────────────
-
-const CATEGORY_NAMES: Record<string, { en: string; he: string }> = {
-  // Leagues
-  england:        { en: 'Premier League', he: 'פרמייר ליג' },
-  spain:          { en: 'LaLiga',         he: 'לה ליגה' },
-  italy:          { en: 'Serie A',        he: 'סרייה A' },
-  germany:        { en: 'Bundesliga',     he: 'בונדסליגה' },
-  france:         { en: 'Ligue 1',        he: 'ליג 1' },
-  rest_of_world:  { en: 'Rest of World',  he: 'שאר העולם' },
-  national_teams: { en: 'International',  he: 'נבחרות' },
-  israeli_league: { en: 'Israeli League', he: 'ליגת העל' },
-  // Collections
-  'season-2526':    { en: '25/26 Season',    he: 'עונת 25/26' },
-  'retro':          { en: 'Retro',           he: 'רטרו' },
-  'special':        { en: 'Special Edition', he: 'מהדורה מיוחדת' },
-  'world-cup-2026': { en: 'World Cup 2026',  he: 'מונדיאל 2026' },
-  'long-sleeve':    { en: 'Long Sleeve',     he: 'שרוול ארוך' },
-  'kids':           { en: 'Kids',            he: 'ילדים' },
-  'drip':           { en: 'Drip',            he: 'דריפ' },
-  'mystery-box':    { en: 'Mystery Box',     he: 'קופסת הפתעה' },
-  'other-products': { en: 'Other Products',  he: 'מוצרים נוספים' },
-  'stussy-edition': { en: 'Stussy Edition',  he: 'מהדורת סטוסי' },
-};
-
-const TYPE_LABELS: Record<string, { en: string; he: string }> = {
-  all:     { en: 'All',     he: 'הכל' },
-  regular: { en: 'Regular', he: 'רגיל' },
-  retro:   { en: 'Retro',   he: 'רטרו' },
-  special: { en: 'Special', he: 'מיוחד' },
-  kids:    { en: 'Kids',    he: 'ילדים' },
-  drip:    { en: 'Drip',    he: 'דריפ' },
-  world_cup:       { en: 'World Cup', he: 'מונדיאל' },
-  other_products:  { en: 'Other',    he: 'אחר' },
-  mystery:         { en: 'Mystery',  he: 'מיסטרי' },
-};
-
-const SORT_OPTIONS = [
-  { value: 'newest',    en: 'Newest First',        he: 'חדש ביותר' },
-  { value: 'price-asc', en: 'Price: Low to High',  he: 'מחיר: מהנמוך לגבוה' },
-  { value: 'price-desc',en: 'Price: High to Low',  he: 'מחיר: מהגבוה לנמוך' },
-  { value: 'name-az',   en: 'Name A-Z',            he: 'שם א-ת' },
-];
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function isLeagueSlug(slug: string): boolean {
-  return CATEGORIES.some((c) => c.slug === slug);
-}
-
-function filterByCategory(jerseys: Jersey[], slug: string): Jersey[] {
-  // Mystery box page — all mystery jerseys
-  if (slug === 'mystery-box') {
-    return jerseys.filter((j) => j.type === 'mystery');
-  }
-
-  // League categories — mystery jerseys with matching league are naturally included
-  const cat = CATEGORIES.find((c) => c.slug === slug);
-  if (cat) {
-    return jerseys.filter((j) => j.league === cat.slug && !EXCLUSIVE_TYPES.includes(j.type));
-  }
-
-  // Special sections
-  const section = SPECIAL_SECTIONS.find((s) => s.slug === slug);
-  if (!section) return [];
-
-  let nonMystery: Jersey[] = [];
-  switch (section.filterMode) {
-    case 'type':
-      if (slug === 'other-products') nonMystery = jerseys.filter((j) => j.type === 'other_products');
-      else nonMystery = jerseys.filter((j) => j.type === section.typeMatch);
-      break;
-    case 'tag':
-      if (slug === 'stussy-edition') {
-        nonMystery = jerseys.filter((j) => j.type === 'stussy' || j.tags.some((t) => t.toLowerCase().includes('stussy')));
-      } else if (slug === 'long-sleeve') {
-        nonMystery = jerseys.filter((j) => j.isLongSleeve || j.tags.some((t) => t.includes('ארוך') || t === 'long_sleeve'));
-      } else if (section.tagMatch) {
-        nonMystery = jerseys.filter((j) => j.tags.some((t) => t.includes(section.tagMatch!)));
-      }
-      break;
-    case 'season':
-      nonMystery = jerseys.filter((j) => j.type === 'regular' && j.season.includes('25/26'));
-      break;
-  }
-
-  // Prepend mystery jerseys tagged for this collection
-  const mysteryForSlug = jerseys.filter((j) => j.type === 'mystery' && j.tags.includes(`for:${slug}`));
-  return [...mysteryForSlug, ...nonMystery.filter((j) => j.type !== 'mystery')];
-}
-
-function sortJerseys(jerseys: Jersey[], sort: string): Jersey[] {
-  // Mystery jerseys always stay at the top
-  const mystery = jerseys.filter((j) => j.type === 'mystery');
-  const rest = [...jerseys.filter((j) => j.type !== 'mystery')];
-  switch (sort) {
-    case 'price-asc':
-      rest.sort((a, b) => a.price - b.price);
-      break;
-    case 'price-desc':
-      rest.sort((a, b) => b.price - a.price);
-      break;
-    case 'name-az':
-      rest.sort((a, b) => a.teamName.localeCompare(b.teamName));
-      break;
-    case 'newest':
-    default:
-      rest.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }
-  return [...mystery, ...rest];
-}
-
-
-// ─── Main Component ──────────────────────────────────────────────────────────
+import type { Jersey } from '@/types';
 
 interface CategoryPageClientProps {
   slug: string;
@@ -139,376 +16,50 @@ interface CategoryPageClientProps {
 }
 
 export function CategoryPageClient({ slug, initialJerseys }: CategoryPageClientProps) {
-  const { locale, isRtl } = useLocale();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { locale } = useLocale();
   const isHe = locale === 'he';
-  const isMysteryBox = slug === 'mystery-box';
-  const isLeague = isLeagueSlug(slug);
+  const isLeague = CATEGORIES.some((c) => c.slug === slug);
+  const base = useMemo(() => filterByCategory(initialJerseys, slug), [initialJerseys, slug]);
+  const state = useListingFilters(base, initialJerseys, { basePath: `/${locale}/category/${slug}`, pinMystery: true });
 
-  // ─── State ──────────────────────────────────────────────────────────────
-  const [allJerseys] = useState<Jersey[]>(initialJerseys);
-  const [loading] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  // ─── Read filters from URL ──────────────────────────────────────────────
-  const urlTypes = searchParams.get('type')?.split(',').filter(Boolean) ?? [];
-  const urlTeam = searchParams.get('team') ?? '';
-  const urlSort = searchParams.get('sort') ?? 'newest';
-
-  const [selectedTypes, setSelectedTypes] = useState<string[]>(urlTypes);
-  const [selectedTeam, setSelectedTeam] = useState(urlTeam);
-  const [sortBy, setSortBy] = useState(urlSort);
-
-  // Sync state from URL on mount / URL change
-  useEffect(() => {
-    const types = searchParams.get('type')?.split(',').filter(Boolean) ?? [];
-    const team = searchParams.get('team') ?? '';
-    const sort = searchParams.get('sort') ?? 'newest';
-    setSelectedTypes(types);
-    setSelectedTeam(team);
-    setSortBy(sort);
-  }, [searchParams]);
-
-  // ─── Filter pipeline ───────────────────────────────────────────────────
-  const categoryJerseys = useMemo(
-    () => filterByCategory(allJerseys, slug),
-    [allJerseys, slug],
-  );
-
-  // Available types in this category (for pills)
-  const availableTypes = useMemo(() => {
-    const types = new Set(categoryJerseys.map((j) => j.type));
-    return Array.from(types).sort();
-  }, [categoryJerseys]);
-
-  // Available teams (for league categories)
-  const availableTeams = useMemo(() => {
-    const teams = new Set(categoryJerseys.map((j) => j.teamName));
-    return Array.from(teams).sort();
-  }, [categoryJerseys]);
-
-  // Apply user filters
-  const filteredJerseys = useMemo(() => {
-    let result = categoryJerseys;
-
-    // Type filter
-    if (selectedTypes.length > 0) {
-      result = result.filter((j) => selectedTypes.includes(j.type));
-    }
-
-    // Team filter
-    if (selectedTeam) {
-      result = result.filter((j) => j.teamName === selectedTeam);
-    }
-
-    // Sort
-    return sortJerseys(result, sortBy);
-  }, [categoryJerseys, selectedTypes, selectedTeam, sortBy]);
-
-  // Visible slice for infinite scroll
-  const visibleJerseys = useMemo(
-    () => filteredJerseys.slice(0, visibleCount),
-    [filteredJerseys, visibleCount],
-  );
-
-  const hasMore = visibleCount < filteredJerseys.length;
-  const hasActiveFilters = selectedTypes.length > 0 || selectedTeam !== '' || sortBy !== 'newest';
-
-  // ─── URL syncing ────────────────────────────────────────────────────────
-  const updateURL = useCallback(
-    (types: string[], team: string, sort: string) => {
-      const params = new URLSearchParams();
-      if (types.length > 0) params.set('type', types.join(','));
-      if (team) params.set('team', team);
-      if (sort && sort !== 'newest') params.set('sort', sort);
-      const qs = params.toString();
-      router.replace(`/${locale}/category/${slug}${qs ? `?${qs}` : ''}`, { scroll: false });
-    },
-    [router, locale, slug],
-  );
-
-  // ─── Filter handlers ───────────────────────────────────────────────────
-  const toggleType = useCallback(
-    (type: string) => {
-      const next = selectedTypes.includes(type)
-        ? selectedTypes.filter((t) => t !== type)
-        : [...selectedTypes, type];
-      setSelectedTypes(next);
-      setVisibleCount(PAGE_SIZE);
-      updateURL(next, selectedTeam, sortBy);
-    },
-    [selectedTypes, selectedTeam, sortBy, updateURL],
-  );
-
-  const handleTeamChange = useCallback(
-    (team: string) => {
-      setSelectedTeam(team);
-      setVisibleCount(PAGE_SIZE);
-      updateURL(selectedTypes, team, sortBy);
-    },
-    [selectedTypes, sortBy, updateURL],
-  );
-
-  const handleSortChange = useCallback(
-    (sort: string) => {
-      setSortBy(sort);
-      setVisibleCount(PAGE_SIZE);
-      updateURL(selectedTypes, selectedTeam, sort);
-    },
-    [selectedTypes, selectedTeam, updateURL],
-  );
-
-  const clearAll = useCallback(() => {
-    setSelectedTypes([]);
-    setSelectedTeam('');
-    setSortBy('newest');
-    setVisibleCount(PAGE_SIZE);
-    updateURL([], '', 'newest');
-  }, [updateURL]);
-
-  // ─── Infinite scroll ───────────────────────────────────────────────────
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el) return;
-
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + PAGE_SIZE, filteredJerseys.length));
-        }
-      },
-      { rootMargin: '200px' },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [filteredJerseys.length]);
-
-  // ─── Category display name ─────────────────────────────────────────────
   const names = CATEGORY_NAMES[slug];
-  const categoryName = names ? (isHe ? names.he : names.en) : slug;
-
-  const breadcrumbs = [
+  const title = names ? (isHe ? names.he : names.en) : slug;
+  const section = SPECIAL_SECTIONS.find((s) => s.slug === slug);
+  const description = section?.description ? (isHe ? section.description.he : section.description.en) : undefined;
+  const crumbs = [
     { label: isHe ? 'בית' : 'Home', href: `/${locale}` },
-    { label: isHe ? 'גלה' : 'Discover', href: `/${locale}/discover` },
-    { label: categoryName },
+    { label: isHe ? 'כל החולצות' : 'All shirts', href: `/${locale}/discover` },
+    { label: title },
   ];
 
-  // ─── Render ─────────────────────────────────────────────────────────────
-  return (
-    <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--ink)' }}>
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
-        <Breadcrumbs items={breadcrumbs} className="mb-6" />
-
-        <div className="mb-6">
-          <h1 className="font-playfair text-3xl font-bold text-white mb-1" style={{ letterSpacing: '-0.02em' }}>
-            {categoryName}
-          </h1>
-          {!isMysteryBox && !loading && (
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              {isHe ? `מציג ${filteredJerseys.length} חולצות` : `Showing ${filteredJerseys.length} jerseys`}
-            </p>
-          )}
-        </div>
-
-        {/* Mystery Box — main 6 prominently, then divider, then more specific boxes */}
-        {isMysteryBox ? (
-          <div>
-            {/* Main 6 */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4 mb-8">
-              {categoryJerseys.filter((j) => MAIN_MYSTERY_IDS.has(j.id)).map((jersey, i) => (
-                <Reveal key={jersey.id} delay={Math.min(i * 60, 300)}>
-                  <ProductCard jersey={jersey} priority={i < 6} imageSizes="(max-width: 640px) 50vw, 33vw" />
-                </Reveal>
-              ))}
-            </div>
-            {/* Divider */}
-            <div className="my-8 flex items-center gap-4">
-              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border)' }} />
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] shrink-0" style={{ color: 'var(--muted)' }}>
-                {isHe ? 'ספציפי לליגה' : 'League-specific'}
-              </span>
-              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--border)' }} />
-            </div>
-            {/* League-specific mystery boxes */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-              {categoryJerseys.filter((j) => !MAIN_MYSTERY_IDS.has(j.id)).map((jersey, i) => (
-                <Reveal key={jersey.id} delay={Math.min(i * 60, 300)}>
-                  <ProductCard jersey={jersey} imageSizes="(max-width: 640px) 50vw, 33vw" />
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        ) : loading ? (
-          /* Loading skeleton */
-          <div>
-            {/* Skeleton pills */}
-            <div className="flex gap-2 mb-6">
-              {Array.from({ length: 4 }, (_, i) => (
-                <Skeleton key={i} className="h-10 w-20 rounded-full" />
-              ))}
-            </div>
-            {/* Skeleton grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-              {Array.from({ length: 8 }, (_, i) => (
-                <ProductCardSkeleton key={i} />
-              ))}
-            </div>
-          </div>
-        ) : (
+  if (slug === 'mystery-box') {
+    const main = base.filter((j) => MAIN_MYSTERY_IDS.has(j.id));
+    const rest = base.filter((j) => !MAIN_MYSTERY_IDS.has(j.id));
+    return (
+      <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8">
+        <h1 className="t-h1 text-text">{title}</h1>
+        {description && <p className="t-body text-text-muted mt-2 max-w-prose">{description}</p>}
+        <ProductWall jerseys={main} className="mt-6" />
+        {rest.length > 0 && (
           <>
-            {/* ─── Filters ────────────────────────────────────────── */}
-            <div className="mb-6 space-y-3">
-              {/* Type pills — horizontal scroll */}
-              {availableTypes.length > 1 && (
-                <div
-                  className="flex gap-2 overflow-x-auto scrollbar-hide pb-1"
-                  role="group"
-                  aria-label={isHe ? 'סינון לפי סוג' : 'Filter by type'}
-                  style={{ direction: isRtl ? 'rtl' : 'ltr' }}
-                >
-                  {availableTypes.map((type) => {
-                    const active = selectedTypes.includes(type);
-                    const label = TYPE_LABELS[type];
-                    return (
-                      <button
-                        key={type}
-                        onClick={() => toggleType(type)}
-                        aria-pressed={active}
-                        className="shrink-0 rounded-full px-4 text-sm font-medium transition-all duration-200"
-                        style={{
-                          height: 44,
-                          backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
-                          color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                          border: active
-                            ? '1px solid rgba(255,201,51,0.4)'
-                            : '1px solid var(--border)',
-                        }}
-                      >
-                        {label ? (isHe ? label.he : label.en) : type}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Sort + Team pills row */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Sort pills */}
-                <div className="flex gap-1.5">
-                  {SORT_OPTIONS.map((opt) => {
-                    const active = sortBy === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        onClick={() => handleSortChange(opt.value)}
-                        aria-pressed={active}
-                        className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
-                        style={{
-                          height: 36,
-                          backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
-                          color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                          border: active ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
-                        }}
-                      >
-                        {isHe ? opt.he : opt.en}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Team pills — league pages only */}
-                {isLeague && availableTeams.length > 1 && (
-                  <div className="flex gap-1.5 overflow-x-auto scrollbar-hide max-w-[60vw]">
-                    <button
-                      onClick={() => handleTeamChange('')}
-                      aria-pressed={selectedTeam === ''}
-                      className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
-                      style={{
-                        height: 36,
-                        backgroundColor: selectedTeam === '' ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
-                        color: selectedTeam === '' ? 'var(--gold)' : 'var(--text-secondary)',
-                        border: selectedTeam === '' ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
-                      }}
-                    >
-                      {isHe ? 'כל הקבוצות' : 'All Teams'}
-                    </button>
-                    {availableTeams.map((team) => {
-                      const active = selectedTeam === team;
-                      return (
-                        <button
-                          key={team}
-                          onClick={() => handleTeamChange(team)}
-                          aria-pressed={active}
-                          className="shrink-0 rounded-full px-3 text-xs font-medium transition-all duration-200"
-                          style={{
-                            height: 36,
-                            backgroundColor: active ? 'rgba(255,201,51,0.15)' : 'rgba(255,255,255,0.05)',
-                            color: active ? 'var(--gold)' : 'var(--text-secondary)',
-                            border: active ? '1px solid rgba(255,201,51,0.4)' : '1px solid var(--border)',
-                          }}
-                        >
-                          {team}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Clear all */}
-                {hasActiveFilters && (
-                  <button
-                    onClick={clearAll}
-                    className="text-xs font-medium transition-colors hover:underline"
-                    style={{ color: 'var(--gold)', height: 36, display: 'flex', alignItems: 'center' }}
-                  >
-                    {isHe ? 'נקה הכל' : 'Clear All'}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* ─── Product Grid ────────────────────────────────────── */}
-            {filteredJerseys.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-                <SearchX className="w-12 h-12" style={{ color: 'var(--text-muted)' }} />
-                <p className="text-lg font-semibold text-white">
-                  {isHe ? 'לא נמצאו חולצות התואמות לסינון' : 'No jerseys found matching your filters'}
-                </p>
-                <button
-                  onClick={clearAll}
-                  className="text-sm font-medium transition-colors hover:underline"
-                  style={{ color: 'var(--gold)' }}
-                >
-                  {isHe ? 'נקה סינון' : 'Clear filters'}
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-                  {visibleJerseys.map((jersey, i) => (
-                    <Reveal key={jersey.id} delay={Math.min(i * 50, 300)}>
-                      <ProductCard jersey={jersey} priority={i < 8} imageSizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
-                    </Reveal>
-                  ))}
-                </div>
-
-                {/* Infinite scroll sentinel — always rendered so observer doesn't detach */}
-                <div ref={sentinelRef} className="mt-4">
-                  {hasMore && (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-                      {Array.from({ length: 4 }, (_, i) => (
-                        <ProductCardSkeleton key={i} />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
+            <h2 className="t-h2 text-text mt-12 mb-4">{isHe ? 'לפי ליגה' : 'By league'}</h2>
+            <ProductWall jerseys={rest} priorityCount={0} />
           </>
         )}
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <ListingView
+      state={state}
+      locale={locale}
+      title={title}
+      description={description}
+      crumbs={crumbs}
+      countStyle="n"
+      quick={isLeague ? 'kit' : 'leagues'}
+      hide={isLeague ? ['leagues'] : []}
+    />
   );
 }

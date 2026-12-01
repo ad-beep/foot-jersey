@@ -30,15 +30,13 @@ export interface CollectionData {
     fact3Value: string;
   };
   accent: string;
-  bgFrom: string;
 }
 
 export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'retro',
     categorySlug: 'retro',
-    accent: '#FFC933',
-    bgFrom: 'rgba(255,201,51,0.06)',
+    accent: 'var(--text)',
     en: {
       name: 'Retro Classics',
       kicker: 'Archive · 1990–2010',
@@ -71,14 +69,13 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'world-cup-2026',
     categorySlug: 'world-cup',
-    accent: '#35C468',
-    bgFrom: 'rgba(30,157,75,0.08)',
+    accent: 'var(--text)',
     en: {
       name: 'World Cup 2026',
       kicker: 'National Teams · USA / Canada / Mexico',
       headline: 'Your nation.\nYour colours.',
       description: 'Every national team jersey from the 2026 World Cup.',
-      body: 'The 2026 FIFA World Cup will be the biggest in history — 48 nations, three host countries, and billions watching. We carry the official-quality jerseys for every participating nation. Whether you\'re backing your home country or picking a dark horse, we have every shirt. Brazil, Argentina, France, England, Israel, Morocco — all here.',
+      body: 'The 2026 FIFA World Cup will be the biggest in history — 48 nations, three host countries, and billions watching. We carry fan-version replicas for the participating nations. Whether you\'re backing your home country or picking a dark horse, we have every shirt. Brazil, Argentina, France, England, Israel, Morocco — all here.',
       ctaLabel: 'Shop World Cup 2026',
       fact1Label: 'Nations',
       fact1Value: '48',
@@ -92,7 +89,7 @@ export const COLLECTIONS: CollectionData[] = [
       kicker: 'נבחרות לאומיות · ארה"ב / קנדה / מקסיקו',
       headline: 'המדינה שלך.\nהצבעים שלך.',
       description: 'כל חולצות הנבחרות הלאומיות ממונדיאל 2026.',
-      body: 'מונדיאל FIFA 2026 יהיה הגדול ביותר בהיסטוריה — 48 נבחרות, שלוש מדינות מארחות, ומיליארדים צופים. יש לנו חולצות באיכות רשמית לכל נבחרת משתתפת. בין אם אתם תומכים במדינת מוצאכם או בוחרים סוס שחור — יש לנו את כל החולצות. ברזיל, ארגנטינה, צרפת, אנגליה, ישראל, מרוקו — הכל כאן.',
+      body: 'מונדיאל FIFA 2026 יהיה הגדול ביותר בהיסטוריה — 48 נבחרות, שלוש מדינות מארחות, ומיליארדים צופים. יש לנו רפליקות בגרסת אוהד של הנבחרות המשתתפות. בין אם אתם תומכים במדינת מוצאכם או בוחרים סוס שחור — יש לנו את כל החולצות. ברזיל, ארגנטינה, צרפת, אנגליה, ישראל, מרוקו — הכל כאן.',
       ctaLabel: 'קנה מונדיאל 2026',
       fact1Label: 'נבחרות',
       fact1Value: '48',
@@ -105,8 +102,7 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'drip',
     categorySlug: 'drip',
-    accent: '#E8362B',
-    bgFrom: 'rgba(232,54,43,0.05)',
+    accent: 'var(--text)',
     en: {
       name: 'Drip',
       kicker: 'Street Culture · Limited Drops',
@@ -139,11 +135,10 @@ export const COLLECTIONS: CollectionData[] = [
   {
     slug: 'stussy-edition',
     categorySlug: 'stussy-edition',
-    accent: '#FFC933',
-    bgFrom: 'rgba(30,20,60,0.15)',
+    accent: 'var(--text)',
     en: {
       name: 'Stussy Edition',
-      kicker: 'Collab · Premium Streetwear',
+      kicker: 'Collab · Streetwear',
       headline: 'The most sought\nafter kits.',
       description: 'Stussy x Football — the ultimate streetwear collab.',
       body: 'Stussy is the original streetwear brand. Football is the world\'s sport. When the two collide, the results are extraordinary. Our Stussy Edition jerseys blend the distinctive Stussy script with club crests and national colours — creating pieces that work on the pitch, on the court, and on the street. These sell out fast.',
@@ -157,7 +152,7 @@ export const COLLECTIONS: CollectionData[] = [
     },
     he: {
       name: 'מהדורת סטוסי',
-      kicker: 'שיתוף פעולה · סטריטוור פרמיום',
+      kicker: 'שיתוף פעולה · סטריטוור',
       headline: 'הערכות\nהכי מבוקשות.',
       description: 'סטוסי x כדורגל — שיתוף הפעולה האולטימטיבי.',
       body: 'סטוסי היא מותג הסטריטוור המקורי. כדורגל הוא הספורט של העולם. כשהשניים נפגשים, התוצאות הן יוצאות דופן. חולצות מהדורת הסטוסי שלנו משלבות את הסקריפט הייחודי של סטוסי עם סמלי הקבוצות וצבעי הנבחרות — יוצרות פריטים שעובדים על המגרש, על המדרכה ובכל מקום. הן אוזלות מהר.',

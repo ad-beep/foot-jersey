@@ -1,263 +1,106 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
-import { Star, Check, PenLine } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useLocale } from '@/hooks/useLocale';
 import { ReviewForm } from './ReviewForm';
-import type { Review as StaticReview } from '@/data/reviews';
 
-interface RealReview {
+export interface RealReview {
   id: string;
   jerseyId: string;
   rating: number;
   text: string;
   customerName: string;
   city: string;
-  orderNumber: number | null;
+  orderNumber: string | null;
   verified: boolean;
   createdAt: number | null;
 }
 
-interface ReviewListProps {
-  jerseyId: string;
-  jerseyName: string;
-  staticReviews: StaticReview[];
-}
-
-const AVATAR_COLORS = [
-  'bg-rose-500', 'bg-emerald-500', 'bg-indigo-500', 'bg-amber-500',
-  'bg-cyan-500', 'bg-violet-500', 'bg-pink-500', 'bg-teal-500',
-];
-
-function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function colorFromName(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
-}
-
-function formatDate(ms: number | null, isHe: boolean): string {
-  if (!ms) return '';
-  const d = new Date(ms);
-  return d.toLocaleDateString(isHe ? 'he-IL' : 'en-US', { month: 'short', year: 'numeric' });
-}
-
-export function ReviewList({ jerseyId, jerseyName, staticReviews }: ReviewListProps) {
-  const { locale } = useLocale();
-  const isHe = locale === 'he';
-  const [realReviews, setRealReviews] = useState<RealReview[]>([]);
+/** Verified reviews for one product from /api/reviews. Nothing invented, nothing padded. */
+export function useProductReviews(jerseyId: string) {
+  const [reviews, setReviews] = useState<RealReview[]>([]);
   const [loading, setLoading] = useState(true);
-  const [formOpen, setFormOpen] = useState(false);
-  const [refreshTick, setRefreshTick] = useState(0);
-
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     fetch(`/api/reviews?jerseyId=${encodeURIComponent(jerseyId)}`)
       .then((r) => r.json())
-      .then((data) => {
+      .then((d) => {
         if (cancelled) return;
-        setRealReviews(Array.isArray(data.reviews) ? data.reviews : []);
+        const list: RealReview[] = Array.isArray(d.reviews) ? d.reviews : [];
+        setReviews(list.filter((r) => r.verified === true));
       })
-      .catch(() => {
-        if (!cancelled) setRealReviews([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [jerseyId, refreshTick]);
+      .catch(() => { if (!cancelled) setReviews([]); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [jerseyId, tick]);
+  const count = reviews.length;
+  const avg = count ? reviews.reduce((s, r) => s + (r.rating || 0), 0) / count : null;
+  return { reviews, loading, count, avg, refresh: () => setTick((n) => n + 1) };
+}
 
-  const hasReal = realReviews.length > 0;
-  const hasStatic = staticReviews.length > 0;
+function formatDate(ms: number | null, isHe: boolean): string {
+  if (!ms) return '';
+  return new Date(ms).toLocaleDateString(isHe ? 'he-IL' : 'en-GB', { month: 'long', year: 'numeric' });
+}
 
-  const aggregate = useMemo(() => {
-    if (!hasReal) return null;
-    const sum = realReviews.reduce((s, r) => s + (r.rating || 0), 0);
-    return { avg: sum / realReviews.length, count: realReviews.length };
-  }, [realReviews, hasReal]);
+interface ReviewListProps {
+  jerseyId: string;
+  jerseyName: string;
+  data: ReturnType<typeof useProductReviews>;
+}
 
-  // Hide nothing: show real first, then static as fillers if < 3 real
-  const staticToShow = hasReal && realReviews.length >= 3 ? [] : staticReviews.slice(0, 3 - realReviews.length);
-
-  if (!hasReal && !hasStatic && !loading) {
-    // Still allow writing first review
-    return (
-      <section className="mt-12 mb-8">
-        <div className="mb-6 px-4 md:px-0">
-          <p className="section-kicker mb-2">{isHe ? 'ביקורות לקוחות' : 'Customer Reviews'}</p>
-          <div className={`flex items-center justify-between gap-4 flex-wrap ${isHe ? 'flex-row-reverse' : ''}`}>
-            <h2
-              className="font-playfair font-bold text-white"
-              style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)', letterSpacing: '-0.03em', lineHeight: 1.0 }}
-            >
-              {isHe ? 'היה הראשון לכתוב ביקורת' : 'Be the first to review'}
-            </h2>
-            <button
-              onClick={() => setFormOpen(true)}
-              className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold transition-colors ${isHe ? 'flex-row-reverse' : ''}`}
-              style={{
-                backgroundColor: 'rgba(255,201,51,0.12)',
-                color: 'var(--gold)',
-                border: '1px solid rgba(255,201,51,0.4)',
-              }}
-            >
-              <PenLine className="w-4 h-4" />
-              {isHe ? 'כתוב ביקורת' : 'Write a review'}
-            </button>
-          </div>
-        </div>
-        <ReviewForm
-          open={formOpen}
-          onClose={() => setFormOpen(false)}
-          jerseyId={jerseyId}
-          jerseyName={jerseyName}
-          onSubmitted={() => setRefreshTick((n) => n + 1)}
-        />
-      </section>
-    );
-  }
+export function ReviewList({ jerseyId, jerseyName, data }: ReviewListProps) {
+  const { locale } = useLocale();
+  const isHe = locale === 'he';
+  const [formOpen, setFormOpen] = useState(false);
+  const { reviews, loading, count, avg } = data;
 
   return (
-    <section className="mt-12 mb-8">
-      <div className="mb-6 px-4 md:px-0">
-        <p className="section-kicker mb-2">{isHe ? 'ביקורות לקוחות' : 'Customer Reviews'}</p>
-        <div className={`flex items-center justify-between gap-4 flex-wrap ${isHe ? 'flex-row-reverse' : ''}`}>
-          <div className={`flex items-center gap-4 flex-wrap ${isHe ? 'flex-row-reverse' : ''}`}>
-            <h2
-              className="font-playfair font-bold text-white"
-              style={{ fontSize: 'clamp(1.6rem, 3.5vw, 2.2rem)', letterSpacing: '-0.03em', lineHeight: 1.0 }}
-            >
-              {isHe ? 'מה אומרים הלקוחות' : 'What Customers Say'}
-            </h2>
-            {aggregate && (
-              <div className={`flex items-center gap-2 ${isHe ? 'flex-row-reverse' : ''}`}>
-                <div className="flex items-center gap-0.5">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4"
-                      fill={i <= Math.round(aggregate.avg) ? '#FFBE32' : 'transparent'}
-                      style={{ color: i <= Math.round(aggregate.avg) ? '#FFBE32' : 'rgba(255,190,50,0.35)' }}
-                    />
-                  ))}
-                </div>
-                <span className="font-mono text-sm font-bold text-white">{aggregate.avg.toFixed(1)}</span>
-                <span className="font-mono text-xs" style={{ color: 'var(--muted)' }}>
-                  {isHe ? `(${aggregate.count} ביקורות)` : `(${aggregate.count} reviews)`}
-                </span>
-              </div>
-            )}
-          </div>
-          <button
-            onClick={() => setFormOpen(true)}
-            className={`inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold transition-colors ${isHe ? 'flex-row-reverse' : ''}`}
-            style={{
-              backgroundColor: 'rgba(255,201,51,0.12)',
-              color: 'var(--gold)',
-              border: '1px solid rgba(255,201,51,0.4)',
-            }}
-          >
-            <PenLine className="w-4 h-4" />
-            {isHe ? 'כתוב ביקורת' : 'Write a review'}
-          </button>
-        </div>
-      </div>
+    <section id="reviews" className="py-8 md:py-12 border-t border-border scroll-mt-24" aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading" className="t-h2 text-text">{isHe ? 'ביקורות' : 'Reviews'}</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 md:px-0">
-        {realReviews.slice(0, 6).map((r) => {
-          const initials = initialsOf(r.customerName);
-          const color = colorFromName(r.customerName);
-          return (
-            <div
-              key={r.id}
-              className="rounded-xl p-5"
-              style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-            >
-              <div className={`flex items-center justify-between gap-2 mb-3 ${isHe ? 'flex-row-reverse' : ''}`}>
-                <div className={`flex items-center gap-1 ${isHe ? 'flex-row-reverse' : ''}`}>
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4"
-                      fill={i <= r.rating ? '#FFBE32' : 'transparent'}
-                      style={{ color: i <= r.rating ? '#FFBE32' : 'rgba(255,190,50,0.25)' }}
-                    />
-                  ))}
-                </div>
-                {r.createdAt && (
-                  <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>
-                    {formatDate(r.createdAt, isHe)}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm leading-relaxed mb-4" style={{ color: 'rgba(255,255,255,0.75)' }}>
-                &ldquo;{r.text}&rdquo;
+      {!loading && count === 0 && (
+        <p className="t-body text-text mt-2">{isHe ? 'עדיין אין ביקורות על החולצה הזו.' : 'No reviews of this shirt yet.'}</p>
+      )}
+      {count > 0 && avg !== null && (
+        <p className="t-meta text-text-muted mt-2">
+          <bdi dir="ltr">{avg.toFixed(1)}</bdi> {isHe ? 'מתוך 5' : 'out of 5'} · <bdi dir="ltr">{count}</bdi> {isHe ? (count === 1 ? 'ביקורת' : 'ביקורות') : count === 1 ? 'review' : 'reviews'}
+        </p>
+      )}
+
+      {count > 0 && (
+        <ul className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {reviews.slice(0, 6).map((r) => (
+            <li key={r.id} className="border-t border-border-strong pt-3">
+              <p className="t-meta text-text">
+                <bdi dir="ltr">{r.rating}/5</bdi>
+                {r.createdAt ? <> · {formatDate(r.createdAt, isHe)}</> : null}
               </p>
-              <div className={`flex items-center gap-2.5 ${isHe ? 'flex-row-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${color}`}>
-                  {initials}
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-white">
-                    {r.customerName}
-                    {r.city ? ` · ${r.city}` : ''}
-                  </p>
-                  {r.verified && (
-                    <p className={`text-[10px] font-medium flex items-center gap-1 ${isHe ? 'flex-row-reverse' : ''}`} style={{ color: '#4ade80' }}>
-                      <Check className="w-3 h-3" />
-                      {isHe ? 'רכישה מאומתת' : 'Verified Purchase'}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+              <p className="t-body text-text mt-2">{r.text}</p>
+              <p className="t-meta text-text-muted mt-2">
+                {r.customerName}{r.city ? ` · ${r.city}` : ''} · {isHe ? 'רכישה מאומתת' : 'Verified purchase'}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        {staticToShow.map((r) => (
-          <div
-            key={r.id}
-            className="rounded-xl p-5"
-            style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)' }}
-          >
-            <div className={`flex items-center gap-1 mb-3 ${isHe ? 'flex-row-reverse' : ''}`}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <span key={i} className="text-sm" style={{ color: i <= r.rating ? '#FFBE32' : 'rgba(255,190,50,0.25)' }}>★</span>
-              ))}
-            </div>
-            <p className="text-sm leading-relaxed mb-4" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              &ldquo;{isHe && r.text.he ? r.text.he : r.text.en}&rdquo;
-            </p>
-            <div className={`flex items-center gap-2.5 ${isHe ? 'flex-row-reverse' : ''}`}>
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ${r.avatarColor}`}
-              >
-                {r.avatarInitials}
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-white">{r.name} · {r.city}</p>
-                <p className="text-[10px] font-medium" style={{ color: '#4ade80' }}>✓ {isHe ? 'רכישה מאומתת' : 'Verified Purchase'}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <button
+        type="button"
+        onClick={() => setFormOpen(true)}
+        className="t-label mt-4 inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline"
+      >
+        {isHe ? 'קניתם? כתבו ביקורת' : 'Bought it? Write a review'}
+      </button>
 
       <ReviewForm
         open={formOpen}
         onClose={() => setFormOpen(false)}
         jerseyId={jerseyId}
         jerseyName={jerseyName}
-        onSubmitted={() => setRefreshTick((n) => n + 1)}
+        onSubmitted={data.refresh}
       />
     </section>
   );

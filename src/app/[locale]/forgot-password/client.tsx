@@ -66,10 +66,10 @@ export default function ForgotPasswordClient() {
     }
   };
 
-  const inputClass = 'w-full bg-white/5 border rounded-lg px-4 py-3 text-white text-sm outline-none transition-colors duration-200 placeholder:text-[var(--text-muted)]';
+  const inputClass = 'w-full bg-surface border px-4 py-3 text-text text-sm transition-colors duration-200 placeholder:text-[var(--text-muted)]';
 
   return (
-    <div className="min-h-screen px-4" style={{ backgroundColor: 'var(--ink)' }}>
+    <div className="min-h-screen px-4" style={{ backgroundColor: 'var(--bg)' }}>
       <div className="max-w-[1200px] mx-auto pt-6">
         <Breadcrumbs
           items={[
@@ -84,11 +84,7 @@ export default function ForgotPasswordClient() {
         <div className="w-full max-w-md">
           {/* Logo */}
           <div className="flex items-center justify-center gap-2 mb-8">
-            <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(255,201,51,0.6)' }}
-            />
-            <span className="font-playfair font-bold text-white text-xl tracking-tight">
+            <span className="[font-stretch:75%] font-bold text-text text-xl">
               FootJersey
             </span>
           </div>
@@ -97,26 +93,26 @@ export default function ForgotPasswordClient() {
             /* Success state */
             <div className="text-center space-y-4">
               <div
-                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto"
-                style={{ backgroundColor: 'rgba(255,201,51,0.12)' }}
+                className="flex items-center justify-center mx-auto"
+                style={{ backgroundColor: 'var(--surface)' }}
               >
-                <CheckCircle2 className="w-8 h-8" style={{ color: 'var(--gold)' }} />
+                <CheckCircle2 className="w-8 h-8" style={{ color: 'var(--text)' }} />
               </div>
-              <h1 className="text-2xl font-bold text-white">{t('successTitle')}</h1>
+              <h1 className="text-2xl font-bold text-text">{t('successTitle')}</h1>
               <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                {t('successDesc')} <strong className="text-white">{email}</strong>
+                {t('successDesc')} <strong className="text-text">{email}</strong>
               </p>
               <div
-                className="p-3 rounded-lg text-xs"
-                style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.2)', color: 'var(--text-secondary)' }}
+                className="p-3 text-xs"
+                style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text)' }}
               >
-                <Mail className="w-4 h-4 inline mr-1.5" style={{ color: 'var(--gold)' }} />
+                <Mail className="w-4 h-4 inline me-1.5" style={{ color: 'var(--text)' }} />
                 {t('spamNote')}
               </div>
               <Link
                 href={`/${locale}/auth`}
                 className="inline-flex items-center gap-2 text-sm mt-4 transition-colors"
-                style={{ color: 'var(--gold)' }}
+                style={{ color: 'var(--text)' }}
               >
                 <ArrowLeft className="w-4 h-4" />
                 {t('back')}
@@ -126,13 +122,13 @@ export default function ForgotPasswordClient() {
             /* Form state */
             <>
               <div className="text-center mb-8">
-                <h1 className="text-2xl font-bold text-white mb-1">{t('title')}</h1>
+                <h1 className="text-2xl font-bold text-text mb-1">{t('title')}</h1>
                 <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{t('subtitle')}</p>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+                  <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text)' }}>
                     {t('email')}
                   </label>
                   <input
@@ -142,7 +138,7 @@ export default function ForgotPasswordClient() {
                     placeholder="email@example.com"
                     className={cn(
                       inputClass,
-                      error ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--gold)]'
+                      error ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--text)]'
                     )}
                     dir="ltr"
                     required
@@ -160,7 +156,7 @@ export default function ForgotPasswordClient() {
                 <Link
                   href={`/${locale}/auth`}
                   className="inline-flex items-center gap-1.5 transition-colors hover:underline"
-                  style={{ color: 'var(--gold)' }}
+                  style={{ color: 'var(--text)' }}
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   {t('back')}

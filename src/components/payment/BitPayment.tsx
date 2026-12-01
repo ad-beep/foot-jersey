@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Copy, Smartphone, CheckCircle2, User, Phone, Banknote, Clock, AlertTriangle } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
 const BIT_EXPIRY_SECONDS = 15 * 60; // 15 minutes
@@ -12,6 +12,8 @@ interface BitPaymentProps {
   isRtl: boolean;
   onConfirm: (senderDetails: BitSenderDetails) => void;
   loading: boolean;
+  /** shown on the expired screen as the card fallback */
+  onPayByCard?: () => void;
 }
 
 export interface BitSenderDetails {
@@ -26,6 +28,7 @@ export function BitPayment({
   isRtl,
   onConfirm,
   loading,
+  onPayByCard,
 }: BitPaymentProps) {
   const [copied, setCopied] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -120,22 +123,17 @@ export function BitPayment({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
 
+  const field = 't-body w-full h-12 px-3 bg-bg text-text border';
+  const label = 't-label block text-text mb-1';
+
   if (confirmed) {
     return (
-      <div className="text-center space-y-3">
-        <div
-          className="w-12 h-12 rounded-full flex items-center justify-center mx-auto"
-          style={{ backgroundColor: 'rgba(255,201,51,0.12)' }}
-        >
-          <CheckCircle2 className="w-6 h-6" style={{ color: 'var(--gold)' }} />
-        </div>
-        <p className="text-sm text-white font-medium">
-          {isHe ? 'ההזמנה התקבלה!' : 'Order Received!'}
-        </p>
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+      <div className="flex flex-col gap-2" role="status">
+        <p className="t-label text-text">{isHe ? 'ההזמנה התקבלה.' : 'Order received.'}</p>
+        <p className="t-body text-text-muted">
           {isHe
-            ? 'אנחנו ממתינים לאישור התשלום. תקבל אימייל ברגע שנאשר את ההעברה.'
-            : 'We are waiting for payment confirmation. You will receive an email once we approve the transfer.'}
+            ? 'נבדוק את ההעברה ב-Bit ונשלח אימייל כשהיא מאושרת.'
+            : "We'll check the Bit transfer and email you once it's confirmed."}
         </p>
       </div>
     );
@@ -143,250 +141,136 @@ export function BitPayment({
 
   if (expired) {
     return (
-      <div className="text-center space-y-4">
-        <div
-          className="w-12 h-12 rounded-full flex items-center justify-center mx-auto"
-          style={{ backgroundColor: 'rgba(232,54,43,0.12)' }}
-        >
-          <AlertTriangle className="w-6 h-6" style={{ color: '#E8362B' }} />
+      <div className="flex flex-col gap-4" role="alert">
+        <div>
+          <p className="t-label text-error">{isHe ? 'התשלום ב-Bit לא הושלם.' : 'The Bit payment was not completed.'}</p>
+          <p className="t-body text-text-muted mt-1">
+            {isHe ? '15 הדקות להעברה עברו.' : 'The 15-minute window for the transfer has passed.'}
+          </p>
         </div>
-        <p className="text-sm text-white font-medium">
-          {isHe ? 'פג תוקף הזמן' : 'Session Expired'}
-        </p>
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          {isHe
-            ? '15 הדקות להעברה עברו. אנא התחל מחדש.'
-            : 'The 15-minute window has passed. Please start again.'}
-        </p>
-        <button
-          onClick={() => {
-            setExpired(false);
-            setSecondsLeft(BIT_EXPIRY_SECONDS);
-            setSenderName('');
-            setSenderPhone('');
-            setErrors({});
-          }}
-          className="w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200"
-          style={{ backgroundColor: 'rgba(255,255,255,0.08)', color: 'white', border: '1px solid var(--border)' }}
-        >
-          {isHe ? 'התחל מחדש' : 'Start Again'}
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setExpired(false);
+              setSecondsLeft(BIT_EXPIRY_SECONDS);
+              setSenderName('');
+              setSenderPhone('');
+              setErrors({});
+            }}
+            className="t-label h-12 bg-inverse text-on-inverse hover:underline underline-offset-4"
+          >
+            {isHe ? 'לנסות שוב' : 'Try again'}
+          </button>
+          {onPayByCard && (
+            <button type="button" onClick={onPayByCard} className="t-label h-12 bg-bg border border-border-strong text-text hover:bg-surface">
+              {isHe ? 'תשלום בכרטיס במקום' : 'Pay by card instead'}
+            </button>
+          )}
+        </div>
       </div>
     );
   }
 
-  const inputClass = 'w-full rounded-lg px-3 py-2.5 text-sm text-white placeholder:text-[var(--text-muted)] outline-none transition-all duration-200';
+  const warn = secondsLeft < 120;
 
   return (
-    <div className="space-y-4">
-      {/* Countdown Timer */}
-      <div
-        className="flex items-center justify-between px-3 py-2 rounded-lg"
-        style={{
-          backgroundColor: secondsLeft < 120 ? 'rgba(232,54,43,0.08)' : 'rgba(255,255,255,0.04)',
-          border: `1px solid ${secondsLeft < 120 ? 'rgba(232,54,43,0.3)' : 'var(--border)'}`,
-        }}
-      >
-        <div className="flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5" style={{ color: secondsLeft < 120 ? '#E8362B' : 'var(--text-muted)' }} />
-          <span className="text-xs" style={{ color: secondsLeft < 120 ? '#E8362B' : 'var(--text-muted)' }}>
-            {isHe ? 'זמן שנותר להעברה' : 'Time remaining to transfer'}
-          </span>
-        </div>
-        <span
-          className="font-mono text-sm font-bold"
-          style={{ color: secondsLeft < 120 ? '#E8362B' : 'white' }}
-        >
-          {formatTime(secondsLeft)}
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between border-b border-border pb-2">
+        <span className={`t-meta ${warn ? 'text-error' : 'text-text-muted'}`}>{isHe ? 'זמן להעברה' : 'Time to transfer'}</span>
+        <span className={`t-label tabular-nums ${warn ? 'text-error' : 'text-text'}`} aria-live={warn ? 'polite' : 'off'}>
+          <bdi dir="ltr">{formatTime(secondsLeft)}</bdi>
         </span>
       </div>
 
-      {/* Owner Details - Send payment to */}
-      <div
-        className="rounded-xl p-4 space-y-2"
-        style={{ backgroundColor: 'rgba(255,201,51,0.06)', border: '1px solid rgba(255,201,51,0.2)' }}
-      >
-        <p className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--gold)' }}>
-          {isHe ? 'שלח תשלום אל' : 'Send Payment To'}
-        </p>
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-white font-semibold">{ownerName}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={ownerPhone}
-              readOnly
-              aria-label={isHe ? 'מספר טלפון לתשלום Bit' : 'Bit payment phone number'}
-              className="flex-1 px-3 py-2 rounded-lg text-sm"
-              style={{
-                backgroundColor: 'rgba(255,255,255,0.04)',
-                border: '1px solid var(--border)',
-                color: 'white',
-                direction: 'ltr',
-              }}
-            />
-            <button
-              onClick={handleCopyPhone}
-              className="p-2 rounded-lg transition-colors"
-              style={{
-                backgroundColor: copied
-                  ? 'rgba(255,201,51,0.2)'
-                  : 'rgba(255,255,255,0.06)',
-                color: copied ? 'var(--gold)' : 'var(--text-muted)',
-              }}
-              aria-label={copied
-                ? (isHe ? 'הועתק!' : 'Copied!')
-                : (isHe ? 'העתק מספר טלפון' : 'Copy phone number')}
-            >
-              <Copy className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-          <p className="text-base font-bold text-white">
-            {isHe ? 'סכום להעברה' : 'Amount'}: ₪{amount}
-          </p>
-        </div>
-      </div>
-
-      {/* QR Code */}
-      <div className="flex flex-col items-center gap-3">
-        <div
-          className="p-3 rounded-xl"
-          style={{ backgroundColor: '#ffffff' }}
-        >
-          <QRCodeSVG
-            value={qrValue}
-            size={130}
-            level="H"
-            includeMargin={false}
-            fgColor="#000000"
-            bgColor="#ffffff"
+      <div className="border border-border-strong p-4 flex flex-col gap-3">
+        <p className="t-label text-text">{isHe ? 'מעבירים ב-Bit אל' : 'Send with Bit to'}</p>
+        <p className="t-body text-text">{ownerName}</p>
+        <div className="flex items-stretch gap-2">
+          <input
+            type="text"
+            value={ownerPhone}
+            readOnly
+            dir="ltr"
+            aria-label={isHe ? 'מספר טלפון לתשלום Bit' : 'Bit payment phone number'}
+            className={`${field} border-border tabular-nums`}
           />
+          <button
+            type="button"
+            onClick={handleCopyPhone}
+            className="t-label shrink-0 h-12 px-3 bg-bg border border-border-strong text-text hover:bg-surface inline-flex items-center gap-2"
+          >
+            <Copy className="w-4 h-4" aria-hidden="true" />
+            {copied ? (isHe ? 'הועתק' : 'Copied') : (isHe ? 'העתקה' : 'Copy')}
+          </button>
         </div>
-        <p className="text-xs text-center" style={{ color: 'var(--text-muted)' }}>
-          {isHe ? 'סרוק בעזרת אפליקציית Bit' : 'Scan with Bit app'}
+        <p className="t-body text-text">
+          {isHe ? 'סכום להעברה' : 'Amount'}: <bdi dir="ltr" className="t-price">₪{amount}</bdi>
         </p>
       </div>
 
-      {/* Deep Link Button */}
-      <button
-        onClick={handleDeepLink}
-        className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2"
-        style={{
-          backgroundColor: 'rgba(255,201,51,0.12)',
-          color: 'var(--gold)',
-          border: '1px solid rgba(255,201,51,0.35)',
-        }}
-        onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,201,51,0.22)';
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,201,51,0.12)';
-        }}
-      >
-        <Smartphone className="w-4 h-4" />
-        {isHe ? 'פתח את Bit' : 'Open Bit App'}
+      <div className="flex flex-col items-center gap-2">
+        <div className="p-3 bg-bg border border-border">
+          <QRCodeSVG value={qrValue} size={130} level="H" includeMargin={false} fgColor="#000000" bgColor="transparent" />
+        </div>
+        <p className="t-meta text-text-muted">{isHe ? 'סורקים באפליקציית Bit' : 'Scan with the Bit app'}</p>
+      </div>
+
+      <button type="button" onClick={handleDeepLink} className="t-label h-12 w-full bg-bg border border-border-strong text-text hover:bg-surface">
+        {isHe ? 'פתיחת Bit' : 'Open Bit'}
       </button>
 
-      {/* Divider */}
-      <div className="flex items-center gap-3" style={{ color: 'var(--text-muted)' }}>
-        <div className="flex-1" style={{ borderTop: '1px solid var(--border)' }} />
-        <span className="text-xs font-bold uppercase">
-          {isHe ? 'אישור שליחת התשלום' : 'Confirm Payment Sent'}
-        </span>
-        <div className="flex-1" style={{ borderTop: '1px solid var(--border)' }} />
-      </div>
-
-      {/* Sender Details Form */}
-      <div className="space-y-3">
-        {/* Sender Name */}
+      <fieldset className="flex flex-col gap-3 border-t border-border pt-4">
+        <legend className="t-label text-text">{isHe ? 'אחרי ההעברה' : 'After the transfer'}</legend>
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            <User className="w-3 h-3" />
-            {isHe ? 'שם השולח *' : 'Sender Name *'}
-          </label>
+          <label htmlFor="bit-name" className={label}>{isHe ? 'שם השולח' : "Sender's name"}</label>
           <input
+            id="bit-name"
             type="text"
             value={senderName}
             onChange={(e) => { setSenderName(e.target.value); setErrors((p) => ({ ...p, name: undefined })); }}
-            placeholder={isHe ? 'השם כפי שמופיע באפליקציית Bit' : 'Name as it appears in Bit app'}
-            className={inputClass}
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.04)',
-              border: `1px solid ${errors.name ? '#FF4D6D' : 'var(--border)'}`,
-              direction: isRtl ? 'rtl' : 'ltr',
-            }}
+            placeholder={isHe ? 'כפי שמופיע ב-Bit' : 'As it appears in Bit'}
+            dir={isRtl ? 'rtl' : 'ltr'}
+            aria-invalid={!!errors.name || undefined}
+            className={`${field} placeholder:text-text-muted ${errors.name ? 'border-error' : 'border-border-strong'}`}
           />
-          {errors.name && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.name}</p>}
+          {errors.name && <p className="t-meta text-error mt-1">{errors.name}</p>}
         </div>
-
-        {/* Sender Phone */}
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            <Phone className="w-3 h-3" />
-            {isHe ? 'טלפון השולח *' : 'Sender Phone *'}
-          </label>
+          <label htmlFor="bit-phone" className={label}>{isHe ? 'טלפון השולח' : "Sender's phone"}</label>
           <input
+            id="bit-phone"
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
             value={senderPhone}
             onChange={(e) => { setSenderPhone(e.target.value); setErrors((p) => ({ ...p, phone: undefined })); }}
-            placeholder="050-123-4567"
-            className={inputClass}
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.04)',
-              border: `1px solid ${errors.phone ? '#FF4D6D' : 'var(--border)'}`,
-              direction: 'ltr',
-            }}
+            aria-invalid={!!errors.phone || undefined}
+            className={`${field} ${errors.phone ? 'border-error' : 'border-border-strong'}`}
           />
-          {errors.phone && <p className="text-xs mt-1" style={{ color: '#FF4D6D' }}>{errors.phone}</p>}
+          {errors.phone && <p className="t-meta text-error mt-1">{errors.phone}</p>}
         </div>
+      </fieldset>
 
-        {/* Amount Paid — fixed, matches order total */}
-        <div>
-          <label className="flex items-center gap-1.5 text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-            <Banknote className="w-3 h-3" />
-            {isHe ? 'סכום להעברה (₪)' : 'Amount to Transfer (₪)'}
-          </label>
-          <div
-            className="w-full rounded-lg px-3 py-2.5 text-sm font-bold text-white"
-            style={{
-              backgroundColor: 'rgba(255,201,51,0.08)',
-              border: '1px solid rgba(255,201,51,0.3)',
-              direction: 'ltr',
-            }}
-          >
-            ₪{amount}
-          </div>
-        </div>
-      </div>
-
-      {/* Confirmation Button */}
       <button
+        type="button"
         onClick={handleConfirm}
         disabled={loading}
-        className="w-full py-3 rounded-xl font-bold text-base transition-all duration-200 disabled:opacity-60"
-        style={{ backgroundColor: 'var(--gold)', color: '#0A0C0B' }}
-        onMouseEnter={(e) => {
-          if (!loading) (e.currentTarget as HTMLElement).style.opacity = '0.88';
-        }}
-        onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.opacity = '1';
-        }}
+        aria-busy={loading || undefined}
+        className="t-label h-14 w-full bg-inverse text-on-inverse hover:underline underline-offset-4 disabled:bg-border disabled:text-text-muted inline-flex items-center justify-center"
       >
         {loading ? (
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />
+          <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" role="status" aria-label={isHe ? 'שולח' : 'Sending'} />
         ) : isHe ? (
-          'שלחתי את התשלום ב-Bit'
+          <>העברתי <bdi dir="ltr" className="ms-1">₪{amount}</bdi> ב-Bit</>
         ) : (
-          "I've Sent the Payment via Bit"
+          <>I sent <bdi dir="ltr" className="mx-1">₪{amount}</bdi> with Bit</>
         )}
       </button>
 
-      <p className="text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-        {isHe
-          ? 'ההזמנה תטופל לאחר אישור התשלום על ידי הצוות שלנו'
-          : 'Your order will be processed after our team confirms the payment'}
+      <p className="t-meta text-text-muted">
+        {isHe ? 'ההזמנה יוצאת לייצור אחרי שנאשר את ההעברה.' : 'Your order goes into production once we confirm the transfer.'}
       </p>
     </div>
   );

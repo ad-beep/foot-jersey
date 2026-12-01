@@ -21,8 +21,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם FootJersey חנות אמיתית? האם אפשר לסמוך עליה?',
     },
     answer: {
-      en: 'Yes, FootJersey is a real, operational online store serving customers across Israel. We use secure BIT and card payment processing and replace damaged goods for free. Hundreds of football fans across Israel have ordered from us. You can reach us anytime on WhatsApp at +972-58-414-0508 and follow us on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4) to see our products and customer posts.',
-      he: 'כן, FootJersey היא חנות אינטרנטית אמיתית ופעילה שמשרתת לקוחות בכל רחבי ישראל. אנחנו משתמשים ב-BIT ובכרטיס אשראי לתשלום מאובטח ומחליפים מוצרים פגומים בחינם. מאות אוהדי כדורגל בכל ישראל כבר הזמינו אצלנו. תוכל ליצור איתנו קשר בכל עת ב-WhatsApp: 058-414-0508, ולעקוב אחרינו באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
+      en: 'Yes. FootJersey is an online store that ships across Israel. You pay with Bit or by card, and a faulty item is replaced free. You can message us on WhatsApp and see our products on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4).',
+      he: 'כן. FootJersey היא חנות אינטרנטית שמשלוחיה מגיעים לכל הארץ. משלמים ב-Bit או בכרטיס, ומוצר פגום מוחלף בחינם. אפשר לכתוב לנו בוואטסאפ ולראות את המוצרים באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
     },
   },
   {
@@ -33,8 +33,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם בטוח לשלם ב-FootJersey?',
     },
     answer: {
-      en: 'Absolutely. We use BIT — Israel\'s official instant payment service — and secure card checkout. We never store your card details on our servers. All transactions are processed through these secure, trusted payment systems.',
-      he: 'בהחלט. אנחנו משתמשים ב-BIT — שירות התשלום המיידי הרשמי של ישראל — ובתשלום מאובטח בכרטיס אשראי. אנחנו לעולם לא שומרים את פרטי הכרטיס שלך על השרתים שלנו. כל העסקאות מעובדות דרך מערכות תשלום אלה המאובטחות והמהימנות.',
+      en: 'Yes. You pay with Bit or by card on a secure payment page. We never see or store your card details.',
+      he: 'כן. משלמים ב-Bit או בכרטיס בעמוד תשלום מאובטח. אנחנו לא רואים ולא שומרים את פרטי הכרטיס.',
     },
   },
 
@@ -47,8 +47,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איך מבצעים הזמנה?',
     },
     answer: {
-      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose BIT or card as your payment method, and complete the payment. You\'ll receive a confirmation email immediately.',
-      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר BIT או כרטיס אשראי כאמצעי תשלום, והשלם את התשלום. תקבל מייל אישור מיידית.',
+      en: 'Simply browse our collection, choose your jersey and size, add it to your cart, and proceed to checkout. Enter your shipping details, choose BIT or card as your payment method, and complete the payment. A confirmation email follows.',
+      he: 'פשוט עיין בקולקציה שלנו, בחר את החולצה והמידה, הוסף לעגלת הקניות, ועבור לתשלום. הכנס את פרטי המשלוח שלך, בחר BIT או כרטיס אשראי כאמצעי תשלום, והשלם את התשלום. אחרי זה מגיע מייל אישור.',
     },
   },
   {
@@ -135,8 +135,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איך עובד תשלום ב-BIT?',
     },
     answer: {
-      en: 'After placing your order, you\'ll see a QR code and our phone number. Send the payment via your BIT app to our number, then enter your name and phone number to confirm. Our team manually verifies each BIT payment and confirms your order within a few hours.',
-      he: 'לאחר ביצוע ההזמנה, תראה קוד QR ומספר הטלפון שלנו. שלח את התשלום דרך אפליקציית BIT שלך למספר שלנו, ולאחר מכן הכנס את שמך ומספר הטלפון לאישור. הצוות שלנו מאמת ידנית כל תשלום BIT ומאשר את ההזמנה שלך תוך מספר שעות.',
+      en: 'After placing your order, you\'ll see a QR code and our Bit number. Send the payment in your Bit app, then enter your name and phone number to confirm. We check each Bit payment by hand and then confirm your order by email.',
+      he: 'אחרי ההזמנה מופיעים קוד QR ומספר ה-Bit שלנו. מעבירים את התשלום באפליקציית Bit, ואז כותבים שם ומספר טלפון לאישור. אנחנו בודקים כל תשלום Bit ידנית ומאשרים את ההזמנה במייל.',
     },
   },
 
@@ -149,8 +149,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה איכות החולצות?',
     },
     answer: {
-      en: 'Our jerseys are premium fan-version replicas with high-quality polyester material, accurate team badges, and vivid color printing. They look and feel exactly like what you\'d buy from a club store. We also offer "Player Version" upgrades for even higher quality stitching and material.',
-      he: 'החולצות שלנו הן רפליקות פרמיום בגרסת אוהד עם חומר פוליאסטר איכותי, סמלי קבוצה מדויקים, והדפסת צבע עזה. הן נראות ומרגישות בדיוק כמו מה שהיית קונה מחנות מועדון. אנחנו גם מציעים שדרוגי "גרסת שחקן" לתפירה וחומר באיכות גבוהה אף יותר.',
+      en: 'They are fan-version replicas in polyester, with the team badge and colours printed or stitched on. They are not official club merchandise. The player-version option (+₪10) has a tighter fit.',
+      he: 'אלה רפליקות בגרסת אוהד מפוליאסטר, עם סמל הקבוצה והצבעים. הן לא מוצר רשמי של המועדון. בתוספת גרסת שחקן (+₪10) הגזרה צמודה יותר.',
     },
   },
   {
@@ -161,8 +161,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה הן חולצות רטרו קלאסיק?',
     },
     answer: {
-      en: 'Retro Classic jerseys are reproductions of iconic football kits from the past — legendary designs from the 1990s and 2000s that every true fan remembers. Think Barcelona\'s 1999 treble kit, Brazil\'s 1970 World Cup jersey, or Arsenal\'s iconic Bergkamp-era shirt.',
-      he: 'חולצות רטרו קלאסיק הן שחזורים של ערכות כדורגל אייקוניות מהעבר — עיצובים אגדיים מהשנות ה-90 וה-2000 שכל אוהד אמיתי זוכר. חשוב על ערכת החמישייה של ברצלונה ב-1999, חולצת מונדיאל 1970 של ברזיל, או החולצה האייקונית של ארסנל מעידן ברגקמפ.',
+      en: 'Replicas of shirts from earlier seasons, before 24/25. For example a Barcelona shirt from 2005/06 or a Liverpool shirt from 2004/05.',
+      he: 'רפליקות של חולצות מעונות קודמות, לפני 24/25. למשל חולצת ברצלונה מ-2005/06 או חולצת ליברפול מ-2004/05.',
     },
   },
   {
@@ -187,8 +187,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה מדיניות ההחלפה שלכם?',
     },
     answer: {
-      en: 'We do not offer general returns. However, if your item arrives damaged, defective, or incorrect, we will send you a free replacement immediately — no questions asked. Simply send us a photo on WhatsApp with your order number.',
-      he: 'אנחנו לא מציעים החזרות כלליות. אם הפריט הגיע פגום, לקוי, או שגוי — נשלח לך החלפה חינמית מיידית, ללא שאלות. פשוט שלח לנו תמונה ב-WhatsApp עם מספר ההזמנה שלך.',
+      en: 'We do not offer general returns. If your item arrives damaged, defective or incorrect, we replace it free. Send us a photo on WhatsApp with your order number.',
+      he: 'אין החזרות כלליות. אם הפריט הגיע פגום, לקוי או שגוי, נחליף אותו בחינם. שלחו לנו תמונה בוואטסאפ עם מספר ההזמנה.',
     },
   },
   {
@@ -199,8 +199,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה אם החולצה שלי מגיעה פגומה?',
     },
     answer: {
-      en: 'If your jersey arrives damaged, defective, or incorrect, we will send you a free replacement immediately. Just send us a photo on WhatsApp and we\'ll sort it out quickly. This is our quality guarantee — zero risk for you.',
-      he: 'אם החולצה שלך מגיעה פגומה, פגומה, או שגויה, נשלח לך החלפה חינמית מיידית. פשוט שלח לנו תמונה ב-WhatsApp ונטפל בזה במהירות. זוהי ערובת האיכות שלנו — אפס סיכון עבורך.',
+      en: 'If your shirt arrives damaged, defective or incorrect, we replace it free. Send us a photo on WhatsApp.',
+      he: 'אם החולצה מגיעה פגומה, לקויה או שגויה, נחליף אותה בחינם. שלחו לנו תמונה בוואטסאפ.',
     },
   },
 
@@ -213,8 +213,8 @@ export const FAQS: FaqEntry[] = [
       he: 'איך אפשר ליצור קשר עם FootJersey?',
     },
     answer: {
-      en: 'The fastest way to reach us is via WhatsApp at +972-58-414-0508. You can also message us on Instagram (@foot_jersey4). We respond in Hebrew and English, usually within 1–2 hours during the day.',
-      he: 'הדרך המהירה ביותר לפנות אלינו היא דרך WhatsApp בטלפון 058-414-0508. ניתן גם לשלוח לנו הודעה באינסטגרם (@foot_jersey4). אנחנו מגיבים בעברית ובאנגלית, בדרך כלל תוך 1-2 שעות במהלך היום.',
+      en: 'Message us on WhatsApp, or on Instagram (@foot_jersey4). We answer in Hebrew and English.',
+      he: 'כתבו לנו בוואטסאפ או באינסטגרם (@foot_jersey4). אנחנו עונים בעברית ובאנגלית.',
     },
   },
   {
@@ -275,8 +275,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם אפשר לעקוב אחרי ההזמנה שלי?',
     },
     answer: {
-      en: 'Yes. Once your jersey ships, you\'ll receive a tracking number via email. You can use it to follow your package on the carrier\'s website. If you don\'t receive tracking information within 5 business days of ordering, message us on WhatsApp at +972-58-414-0508.',
-      he: 'כן. ברגע שהחולצה שלך נשלחת, תקבל מספר מעקב באימייל. תוכל להשתמש בו כדי לעקוב אחרי החבילה שלך באתר חברת השילוח. אם לא קיבלת מידע מעקב תוך 5 ימי עסקים מההזמנה, שלח לנו הודעה ב-WhatsApp: 058-414-0508.',
+      en: 'Yes. Once your jersey ships, you\'ll receive a tracking number via email. You can use it to follow your package on the carrier\'s website. If you don\'t receive tracking information within 5 business days of ordering, message us on WhatsApp.',
+      he: 'כן. ברגע שהחולצה שלך נשלחת, תקבל מספר מעקב באימייל. תוכל להשתמש בו כדי לעקוב אחרי החבילה שלך באתר חברת השילוח. אם לא קיבלת מידע מעקב תוך 5 ימי עסקים מההזמנה, שלח לנו הודעה ב-WhatsApp.',
     },
   },
   {
@@ -287,8 +287,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם אפשר לבטל או לשנות את ההזמנה שלי?',
     },
     answer: {
-      en: 'You can cancel or modify your order within 24 hours of placing it. Contact us immediately via WhatsApp at +972-58-414-0508 with your order reference number. After 24 hours, the order may have already been processed for shipping and cannot be changed.',
-      he: 'ניתן לבטל או לשנות את ההזמנה תוך 24 שעות מביצועה. צור איתנו קשר מיידית ב-WhatsApp: 058-414-0508 עם מספר ההזמנה שלך. לאחר 24 שעות, ייתכן שההזמנה כבר עובדה למשלוח ולא ניתן לשנותה.',
+      en: 'You can cancel or modify your order within 24 hours of placing it. Contact us immediately via WhatsApp with your order reference number. After 24 hours, the order may have already been processed for shipping and cannot be changed.',
+      he: 'ניתן לבטל או לשנות את ההזמנה תוך 24 שעות מביצועה. צור איתנו קשר מיידית ב-WhatsApp עם מספר ההזמנה שלך. לאחר 24 שעות, ייתכן שההזמנה כבר עובדה למשלוח ולא ניתן לשנותה.',
     },
   },
   {
@@ -323,8 +323,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם אפשר לבצע הזמנה קבוצתית?',
     },
     answer: {
-      en: 'Absolutely! Many of our customers order for their entire team, family, or friend group. Order 3 or more jerseys and shipping is free. For large group orders (10+ jerseys), message us on WhatsApp at +972-58-414-0508 and we\'ll make sure everything goes smoothly.',
-      he: 'בהחלט! רבים מהלקוחות שלנו מזמינים עבור הקבוצה כולה, המשפחה, או חברים. הזמן 3 חולצות או יותר והמשלוח חינם. להזמנות קבוצתיות גדולות (10+ חולצות), שלח לנו הודעה ב-WhatsApp: 058-414-0508 ונוודא שהכל מסתדר בצורה חלקה.',
+      en: 'Absolutely! Order 3 or more jerseys and shipping is free. For large group orders (10+ jerseys), message us on WhatsApp and we\'ll make sure everything goes smoothly.',
+      he: 'בהחלט! הזמן 3 חולצות או יותר והמשלוח חינם. להזמנות קבוצתיות גדולות (10+ חולצות), שלח לנו הודעה ב-WhatsApp ונוודא שהכל מסתדר בצורה חלקה.',
     },
   },
   {

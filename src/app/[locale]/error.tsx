@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { whatsappUrl } from '@/config/store';
 
 export default function Error({
   reset,
@@ -10,58 +11,27 @@ export default function Error({
 }) {
   const pathname = usePathname();
   const isHe = pathname?.startsWith('/he');
-  const homeHref = isHe ? '/he' : '/en';
 
   return (
-    <div
-      className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center"
-      style={{ backgroundColor: 'var(--ink)' }}
-    >
-      {/* Giant faint number */}
-      <div
-        className="font-playfair font-bold select-none pointer-events-none absolute"
-        style={{
-          fontSize: 'clamp(14rem, 38vw, 28rem)',
-          color: 'rgba(232,54,43,0.04)',
-          letterSpacing: '-0.06em',
-          lineHeight: 0.85,
-        }}
-        aria-hidden="true"
-      >
-        500
-      </div>
-
-      <div className="relative z-10 flex flex-col items-center gap-5">
-        <p className="section-kicker">{isHe ? 'שגיאה' : 'Error'}</p>
-
-        <h1
-          className="font-playfair font-bold text-white"
-          style={{ fontSize: 'clamp(2.5rem, 8vw, 5rem)', letterSpacing: '-0.04em', lineHeight: 0.9 }}
-        >
-          {isHe ? 'משהו\nהשתבש.' : 'Something\nwent wrong.'}
-        </h1>
-
-        <p
-          className="font-mono text-[12px] uppercase tracking-[0.2em] max-w-[28ch]"
-          style={{ color: 'var(--muted)' }}
-        >
-          {isHe ? 'אירעה שגיאה בלתי צפויה. נסה שוב.' : 'An unexpected error occurred. Please try again.'}
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16">
+      <div className="max-w-prose">
+        <h1 className="t-h1 text-text">{isHe ? 'משהו נשבר אצלנו.' : 'Something broke on our side.'}</h1>
+        <p className="t-body text-text mt-3">
+          {isHe
+            ? 'זה לא אתם. נסו שוב, ואם זה חוזר, כתבו לנו בוואטסאפ.'
+            : "It's not you. Try again, and if it keeps happening, message us on WhatsApp."}
         </p>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={reset}
-            className="flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-sm text-white transition-all duration-200 hover:opacity-90 active:scale-[0.97]"
-            style={{ backgroundColor: 'var(--flare)', boxShadow: '0 0 28px rgba(232,54,43,0.35)' }}
-          >
-            {isHe ? 'נסה שוב' : 'Try Again'}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={reset} className="t-label h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4">
+            {isHe ? 'לנסות שוב' : 'Try again'}
           </button>
           <a
-            href={homeHref}
-            className="px-6 py-3.5 rounded-xl font-medium text-sm transition-all duration-200 hover:bg-white/[0.06]"
-            style={{ color: 'rgba(255,255,255,0.55)', border: '1px solid rgba(255,255,255,0.1)' }}
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="t-label inline-flex items-center h-12 px-6 bg-bg border border-border-strong text-text hover:bg-surface"
           >
-            {isHe ? 'דף הבית' : 'Go Home'}
+            {isHe ? 'וואטסאפ' : 'WhatsApp'}
           </a>
         </div>
       </div>

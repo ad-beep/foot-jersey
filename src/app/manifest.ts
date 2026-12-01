@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'FootJersey — Premium Football Jerseys',
+    name: 'FootJersey',
     short_name: 'FootJersey',
-    description: 'Shop premium football jerseys from every league. Fast shipping to Israel.',
+    description: 'Fan-version football shirts from every league, made to order and shipped across Israel.',
     start_url: '/en',
     display: 'standalone',
-    background_color: '#0A0C0B',
-    theme_color: '#FFC933',
+    background_color: '#FBF9F5',
+    theme_color: '#FBF9F5',
     orientation: 'portrait-primary',
     categories: ['shopping', 'sports'],
     icons: [

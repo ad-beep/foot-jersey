@@ -6,7 +6,7 @@ import FavoritesClient from './client';
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const isHe = params.locale === 'he';
   return {
-    title: isHe ? 'חולצות שאהבתי — FootJersey' : 'Liked Jerseys — FootJersey',
+    title: isHe ? 'מועדפים' : 'Favourites',
     robots: { index: false, follow: false },
   };
 }

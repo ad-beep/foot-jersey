@@ -1,76 +1,49 @@
-'use client';
-
-import { useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { HomeIntro } from '@/components/home/HomeIntro';
+import { HomeChips, type TeamChip } from '@/components/home/HomeChips';
+import { EditorialTile } from '@/components/home/EditorialTile';
+import { ProductWall } from '@/components/listing/ProductWall';
 import type { Jersey, Locale } from '@/types';
 
-// Hero — static import enables SSR → better LCP
-import LandingHero from '@/components/home/LandingHero';
-
-// Below-fold sections — lazy-loaded to reduce initial bundle
-const QuickRoute       = dynamic(() => import('@/components/home/QuickRoute').then(m => ({ default: m.QuickRoute })));
-const TrustBar         = dynamic(() => import('@/components/home/TrustBar').then(m => ({ default: m.TrustBar })));
-const WhatsHot         = dynamic(() => import('@/components/home/WhatsHot').then(m => ({ default: m.WhatsHot })));
-const MysteryBoxTeaser = dynamic(() => import('@/components/home/MysteryBoxTeaser').then(m => ({ default: m.MysteryBoxTeaser })));
-const CategoryGrid     = dynamic(() => import('@/components/home/CategoryGrid').then(m => ({ default: m.CategoryGrid })));
-const RetroSpotlight = dynamic(() => import('@/components/home/RetroSpotlight').then(m => ({ default: m.RetroSpotlight })));
-const LockerRoom     = dynamic(() => import('@/components/home/LockerRoom').then(m => ({ default: m.LockerRoom })));
-const FAQPreview     = dynamic(() => import('@/components/home/FAQPreview').then(m => ({ default: m.FAQPreview })));
-const FounderMoment  = dynamic(() => import('@/components/home/FounderMoment').then(m => ({ default: m.FounderMoment })));
-const Newsletter     = dynamic(() => import('@/components/home/Newsletter').then(m => ({ default: m.Newsletter })));
-
-interface HomeClientProps {
-  locale:     Locale;
-  hotJerseys: Jersey[];
+interface HomeProps {
+  locale: Locale;
+  teams: TeamChip[];
+  bestSellers: Jersey[];
+  newest: Jersey[];
+  total: number;
 }
 
-export default function HomeClient({ locale, hotJerseys }: HomeClientProps) {
-  useEffect(() => {
-    if (window.location.hash === '#collections-section') {
-      const timer = setTimeout(() => {
-        const el = document.getElementById('collections-section');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 300);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
+// The homepage is the shop: one line, the chips, then the wall. Four sections at most.
+export default function Home({ locale, teams, bestSellers, newest, total }: HomeProps) {
+  const isHe = locale === 'he';
   return (
-    <div className="overflow-x-hidden">
-      {/* 1. Hero — big centred brand moment */}
-      <LandingHero />
+    <>
+      <HomeIntro locale={locale} />
+      <HomeChips locale={locale} teams={teams} />
 
-      {/* 2. Quick-route band — one-tap routing for cold visitors */}
-      <QuickRoute />
+      {bestSellers.length >= 8 && (
+        <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-12" aria-labelledby="best-heading">
+          <h2 id="best-heading" className="t-h2 text-text mb-4">{isHe ? 'הכי נמכרות' : 'Best sellers'}</h2>
+          <ProductWall jerseys={bestSellers.slice(0, 8)} priorityCount={4} />
+        </section>
+      )}
 
-      {/* 3. Trust bar — quick trust signals */}
-      <TrustBar />
-
-      {/* 3. What's Hot — featured products */}
-      <WhatsHot locale={locale} hotJerseys={hotJerseys} />
-
-      {/* 4. Mystery Box teaser — full-width, before collections */}
-      <MysteryBoxTeaser />
-
-      {/* 5. Collections grid — category bento */}
-      <div id="collections-section">
-        <CategoryGrid />
-      </div>
-
-      {/* 6. Retro Classics spotlight — light editorial band */}
-      <RetroSpotlight />
-
-      {/* 7. The Locker Room — reviews wall */}
-      <LockerRoom />
-
-      {/* 8. FAQ Preview — trust + AI visibility */}
-      <FAQPreview />
-
-      {/* 9. Founder Moment — human story, trust */}
-      <FounderMoment />
-
-      {/* 10. Newsletter */}
-      <Newsletter />
-    </div>
+      <section className="max-w-[1280px] mx-auto px-4 md:px-6 pt-8 md:pt-12 pb-8 md:pb-12" aria-labelledby="new-heading">
+        <h2 id="new-heading" className="t-h2 text-text mb-4">{isHe ? 'נוספו לאחרונה' : 'Just added'}</h2>
+        <ProductWall
+          jerseys={newest}
+          priorityCount={bestSellers.length >= 8 ? 0 : 4}
+          insert={{ at: 7, node: <EditorialTile locale={locale} /> }}
+        />
+        <div className="mt-10 flex justify-center">
+          <Link
+            href={`/${locale}/discover`}
+            className="t-label inline-flex items-center h-14 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4"
+          >
+            {isHe ? <>לכל <bdi dir="ltr">{total}</bdi> החולצות</> : <>All <bdi dir="ltr">{total}</bdi> shirts</>}
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

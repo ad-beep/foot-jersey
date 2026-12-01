@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, useId } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Search, X } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { getJerseyName } from '@/lib/utils';
-import { CURRENCY } from '@/lib/constants';
+import { getDisplayName } from '@/lib/names';
+import { Price } from '@/components/ui/price';
 import { searchJerseys, jerseyMatchesQuery } from '@/lib/search';
 import type { Jersey } from '@/types';
 
@@ -112,19 +113,40 @@ function findSuggestion(query: string, teamNames: string[]): string | null {
   return bestDist > 0 && bestName ? bestName : null;
 }
 
+// One fetch per page load, shared by the mobile and desktop instances.
+let productsPromise: Promise<Jersey[]> | null = null;
+function loadProducts(): Promise<Jersey[]> {
+  if (!productsPromise) {
+    productsPromise = fetch('/api/products')
+      .then((r) => r.json())
+      .then((json) => (json.data ?? []) as Jersey[])
+      .catch(() => {
+        productsPromise = null;
+        return [];
+      });
+  }
+  return productsPromise;
+}
+
 // ─── Component ──────────────────────────────────────────────────────────────
 
 interface SearchBarProps {
   className?: string;
-  /** Mobile overlay mode */
+  /** Kept for callers; no behaviour change (mobile search is always visible). */
   mobile?: boolean;
+  /** Focus the input on mount. Default false. */
+  autoFocus?: boolean;
   onClose?: () => void;
+  inputId?: string;
 }
 
-export function SearchBar({ className, mobile, onClose }: SearchBarProps) {
-  const { locale, isRtl } = useLocale();
+export function SearchBar({ className, autoFocus = false, onClose, inputId }: SearchBarProps) {
+  const { locale } = useLocale();
   const router = useRouter();
   const isHe = locale === 'he';
+  const uid = useId().replace(/:/g, '');
+  const listId = `search-dropdown-${uid}`;
+  const optId = (i: number) => `search-result-${uid}-${i}`;
 
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
@@ -141,9 +163,8 @@ export function SearchBar({ className, mobile, onClose }: SearchBarProps) {
   useEffect(() => {
     if (fetchedRef.current) return;
     fetchedRef.current = true;
-    fetch('/api/products')
-      .then((r) => r.json())
-      .then((json) => setJerseys(json.data ?? []))
+    loadProducts()
+      .then((data) => setJerseys(data))
       .catch(() => {});
   }, []);
 
@@ -172,10 +193,10 @@ export function SearchBar({ className, mobile, onClose }: SearchBarProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Auto-focus on mobile
+  // Opt-in autofocus only (never on mobile page load)
   useEffect(() => {
-    if (mobile && inputRef.current) inputRef.current.focus();
-  }, [mobile]);
+    if (autoFocus && inputRef.current) inputRef.current.focus();
+  }, [autoFocus]);
 
   // Filter + rank results (exact team matches first)
   const results = useMemo(() => {
@@ -250,171 +271,149 @@ export function SearchBar({ className, mobile, onClose }: SearchBarProps) {
     setDebouncedQuery(s);
   };
 
-  const placeholder = isHe ? '...חפש חולצות, קבוצות, ליגות' : 'Search jerseys, teams, leagues...';
+  const placeholder = isHe ? 'קבוצה, נבחרת או עונה' : 'Team, nation or season';
 
   return (
     <div ref={containerRef} className={`relative ${className ?? ''}`}>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} action={`/${locale}/discover`} method="get" role="search">
         <div className="relative">
           <Search
-            className="absolute top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none"
-            style={{ [isRtl ? 'right' : 'left']: '14px', color: 'var(--text-muted)' } as React.CSSProperties}
+            className="absolute top-1/2 -translate-y-1/2 start-3 w-5 h-5 pointer-events-none text-text-muted"
+            aria-hidden="true"
           />
           <input
             ref={inputRef}
+            id={inputId}
+            name="q"
             type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => setFocused(true)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="w-full rounded-full py-2 text-sm focus:outline-none transition-all duration-200"
-            style={{
-              background: 'rgba(255,255,255,0.05)',
-              border: `1px solid ${focused ? 'var(--gold)' : 'var(--border)'}`,
-              color: 'var(--text-secondary)',
-              paddingLeft: isRtl ? (query ? '36px' : '14px') : '40px',
-              paddingRight: isRtl ? '40px' : (query ? '36px' : '14px'),
-            }}
+            className="t-body w-full h-11 ps-10 pe-10 bg-surface text-text placeholder:text-text-muted border border-transparent focus-visible:border-border-strong"
             role="combobox"
             aria-expanded={showDropdown}
             aria-haspopup="listbox"
-            aria-controls="search-dropdown"
-            aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
-            aria-label={isHe ? 'חיפוש' : 'Search'}
+            aria-controls={listId}
+            aria-activedescendant={activeIndex >= 0 ? optId(activeIndex) : undefined}
+            aria-label={isHe ? 'חיפוש חולצות' : 'Search shirts'}
           />
           {query && (
             <button
               type="button"
               onClick={() => { setQuery(''); setDebouncedQuery(''); inputRef.current?.focus(); }}
-              className="absolute top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center rounded-full transition-colors"
-              style={{ [isRtl ? 'left' : 'right']: '10px', color: 'var(--text-muted)' } as React.CSSProperties}
-              aria-label={isHe ? 'נקה' : 'Clear'}
+              className="absolute top-1/2 -translate-y-1/2 end-0 w-11 h-11 flex items-center justify-center text-text-muted hover:text-text"
+              aria-label={isHe ? 'ניקוי' : 'Clear'}
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
       </form>
 
-      {/* Dropdown */}
       {showDropdown && (
         <div
-          id="search-dropdown"
-          className="absolute top-full mt-2 w-full min-w-[320px] rounded-xl overflow-hidden z-50"
-          style={{
-            backgroundColor: 'var(--steel)',
-            border: '1px solid var(--border)',
-            boxShadow: '0 8px 30px rgba(0,0,0,0.4)',
-            animation: 'searchDropIn 150ms ease-out',
-          }}
+          id={listId}
+          className="absolute top-full mt-1 inset-x-0 z-50 bg-bg border border-border-strong"
           role="listbox"
+          aria-label={isHe ? 'תוצאות חיפוש' : 'Search results'}
         >
-          {/* Recent searches (no query typed) */}
           {query.length === 0 && recentSearches.length > 0 && (
             <div className="p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                  {isHe ? 'חיפושים אחרונים' : 'Recent'}
-                </span>
+                <span className="t-meta text-text-muted">{isHe ? 'חיפושים אחרונים' : 'Recent searches'}</span>
                 <button
+                  type="button"
                   onClick={handleClearRecent}
-                  className="text-xs transition-colors"
-                  style={{ color: 'var(--text-muted)' }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--gold)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-muted)'; }}
+                  className="t-meta h-11 px-2 -me-2 text-text underline underline-offset-4 hover:no-underline"
                 >
-                  {isHe ? 'נקה' : 'Clear'}
+                  {isHe ? 'ניקוי' : 'Clear'}
                 </button>
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {recentSearches.map((q) => (
                   <button
+                    type="button"
                     key={q}
                     onClick={() => handleRecentClick(q)}
-                    className="px-3 py-1 rounded-full text-sm transition-colors"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.05)', color: 'var(--text-secondary)' }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.1)'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.05)'; }}
+                    className="t-label h-11 px-3 border border-border bg-bg text-text hover:bg-surface"
                   >
-                    {q}
+                    <bdi>{q}</bdi>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Search results */}
           {debouncedQuery.length >= 2 && (
             <>
               {topResults.length > 0 ? (
                 <div className="max-h-[360px] overflow-y-auto">
                   {topResults.map((jersey, i) => {
-                    const displayName = getJerseyName(jersey, locale);
+                    const displayName = getDisplayName(jersey, locale);
                     return (
                       <button
+                        type="button"
                         key={jersey.id}
-                        id={`search-result-${i}`}
+                        id={optId(i)}
                         role="option"
                         aria-selected={i === activeIndex}
                         onClick={() => navigateToProduct(jersey.id)}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 transition-colors"
-                        style={{ backgroundColor: i === activeIndex ? 'rgba(255,255,255,0.05)' : 'transparent' }}
-                        onMouseEnter={() => setActiveIndex(i)}
+                        className="w-full flex items-center gap-3 px-3 py-2 text-start hover:bg-surface aria-selected:bg-surface"
                       >
-                        <div
-                          className="shrink-0 w-12 h-16 rounded-lg overflow-hidden"
-                          style={{ backgroundColor: 'var(--ink)' }}
-                        >
-                          <Image
-                            src={jersey.imageUrl}
-                            alt={displayName}
-                            width={48}
-                            height={64}
-                            sizes="48px"
-                            className="w-full h-full object-cover"
-                          />
+                        <div className="relative shrink-0 w-12 h-[60px] bg-surface overflow-hidden">
+                          {jersey.imageUrl && (
+                            <Image
+                              src={jersey.imageUrl}
+                              alt=""
+                              fill
+                              sizes="48px"
+                              className="object-contain p-[4%] mix-blend-multiply"
+                            />
+                          )}
                         </div>
-                        <div className="flex-1 min-w-0 text-start">
-                          <p className="text-sm text-white truncate">{displayName}</p>
-                          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{jersey.season}</p>
+                        <div className="flex-1 min-w-0">
+                          <p className="t-title text-text truncate">{displayName}</p>
+                          {jersey.season && (
+                            <p className="t-meta text-text-muted"><bdi dir="ltr">{jersey.season}</bdi></p>
+                          )}
                         </div>
-                        <span className="text-sm font-semibold shrink-0" style={{ color: 'var(--gold)' }}>
-                          {CURRENCY}{jersey.price}
-                        </span>
+                        <Price value={jersey.price} size="t-price" className="shrink-0 text-text" />
                       </button>
                     );
                   })}
 
-                  {/* See all results link */}
                   {results.length > 5 && (
                     <button
+                      type="button"
                       onClick={() => navigateToSearch()}
-                      className="w-full px-3 py-3 text-sm font-medium text-start transition-colors"
-                      style={{ color: 'var(--gold)', borderTop: '1px solid var(--border)' }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.03)'; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
+                      className="t-label w-full h-12 px-3 text-start text-text underline underline-offset-4 border-t border-border hover:bg-surface"
                     >
-                      {isHe ? `צפה בכל ${results.length} התוצאות →` : `See all ${results.length} results →`}
+                      {isHe ? `כל ${results.length} התוצאות` : `All ${results.length} results`}
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="px-4 py-6 text-center">
-                  <p className="text-sm text-white">
-                    {isHe ? `אין תוצאות עבור '${debouncedQuery}'` : `No results for '${debouncedQuery}'`}
+                <div className="px-4 py-6">
+                  <p className="t-body text-text">
+                    {isHe
+                      ? <>אין תוצאות ל״<bdi>{debouncedQuery}</bdi>״.</>
+                      : <>No results for &ldquo;<bdi>{debouncedQuery}</bdi>&rdquo;.</>}
                   </p>
                   {suggestion ? (
                     <button
+                      type="button"
                       onClick={() => handleSuggestionClick(suggestion)}
-                      className="text-sm mt-2 transition-colors"
-                      style={{ color: 'var(--gold)' }}
+                      className="t-body mt-2 h-11 text-text underline underline-offset-4 hover:no-underline"
                     >
-                      {isHe ? `התכוונת ל"${suggestion}"?` : `Did you mean "${suggestion}"?`}
+                      {isHe ? <>התכוונתם ל<bdi>{suggestion}</bdi>?</> : <>Did you mean <bdi>{suggestion}</bdi>?</>}
                     </button>
                   ) : (
-                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
-                      {isHe ? 'נסה מילת חיפוש אחרת' : 'Try a different search term'}
+                    <p className="t-meta mt-1 text-text-muted">
+                      {isHe ? 'נסו שם של קבוצה או נבחרת.' : 'Try a club or nation name.'}
                     </p>
                   )}
                 </div>

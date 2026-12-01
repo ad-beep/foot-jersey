@@ -30,7 +30,7 @@ export interface PayPalButtonProps {
 const VALIDATION_ABORT = 'validation_abort';
 
 /**
- * The official PayPal button (branded, recognizable). Renders ONLY the PayPal
+ * The PayPal SDK button (branded, recognizable). Renders ONLY the PayPal
  * funding source — card + paylater are disabled so the SDK never loads PayPal's
  * Advanced Card form (ACDC), which isn't available for this IL account. Cards
  * are handled separately by the dedicated card button (hosted guest checkout).
@@ -100,7 +100,7 @@ export function PayPalButton({
     >
       <PayPalButtons
         fundingSource="paypal"
-        style={{ layout: 'vertical', color: 'blue', shape: 'rect', height: 48, tagline: false, label: 'paypal' }}
+        style={{ layout: 'vertical', color: 'black', shape: 'rect', height: 48, tagline: false, label: 'paypal' }}
         createOrder={handleCreateOrder}
         onApprove={handleApprove}
         onError={handleErr}

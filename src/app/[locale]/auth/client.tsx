@@ -145,10 +145,10 @@ export default function AuthClient() {
   if (!hydrated) return null;
   if (user) return null;
 
-  const inputClass = 'w-full bg-white/5 border rounded-lg px-4 py-3 text-white text-sm outline-none transition-colors duration-200 placeholder:text-[var(--text-muted)]';
+  const inputClass = 'w-full bg-surface border px-4 py-3 text-text text-sm transition-colors duration-200 placeholder:text-[var(--text-muted)]';
 
   return (
-    <div className="min-h-screen px-4" style={{ backgroundColor: 'var(--ink)' }}>
+    <div className="min-h-screen px-4" style={{ backgroundColor: 'var(--bg)' }}>
       <div className="max-w-[1200px] mx-auto pt-6">
         <Breadcrumbs
           items={[
@@ -162,18 +162,14 @@ export default function AuthClient() {
 
         {/* Logo */}
         <div className="flex items-center justify-center gap-2 mb-8">
-          <span
-            className="w-2.5 h-2.5 rounded-full"
-            style={{ backgroundColor: 'var(--gold)', boxShadow: '0 0 10px rgba(255,201,51,0.6)' }}
-          />
-          <span className="font-playfair font-bold text-white text-xl tracking-tight">
+          <span className="[font-stretch:75%] font-bold text-text text-xl">
             FootJersey
           </span>
         </div>
 
         {/* Title */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-white mb-1">
+          <h1 className="text-2xl font-bold text-text mb-1">
             {mode === 'signIn' ? (isHe ? L.welcomeBack.he : L.welcomeBack.en) : (isHe ? L.createAccount.he : L.createAccount.en)}
           </h1>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -186,8 +182,8 @@ export default function AuthClient() {
           onClick={handleGoogle}
           disabled={googleLoading}
           className={cn(
-            'w-full h-12 rounded-lg flex items-center justify-center gap-3 font-semibold text-sm transition-all duration-200',
-            'bg-white text-gray-800 hover:bg-gray-100 active:scale-[0.98]',
+            'w-full h-12 flex items-center justify-center gap-3 font-semibold text-sm transition-all duration-200',
+            'bg-bg text-gray-800 hover:bg-gray-100',
             googleLoading && 'opacity-50 cursor-not-allowed',
           )}
         >
@@ -215,14 +211,14 @@ export default function AuthClient() {
           {/* Name (sign-up only) */}
           {mode === 'signUp' && (
             <div>
-              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text)' }}>
                 {isHe ? L.fullName.he : L.fullName.en}
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => { setName(e.target.value); setErrors((p) => ({ ...p, name: undefined })); }}
-                className={cn(inputClass, errors.name ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--gold)]')}
+                className={cn(inputClass, errors.name ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--text)]')}
                 dir={isHe ? 'rtl' : 'ltr'}
               />
               {errors.name && <p className="text-xs mt-1" style={{ color: 'var(--error)' }}>{errors.name}</p>}
@@ -231,14 +227,14 @@ export default function AuthClient() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+            <label className="block text-sm font-medium mb-1" style={{ color: 'var(--text)' }}>
               {isHe ? L.email.he : L.email.en}
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: undefined })); }}
-              className={cn(inputClass, errors.email ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--gold)]')}
+              className={cn(inputClass, errors.email ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--text)]')}
               dir="ltr"
               required
             />
@@ -248,14 +244,14 @@ export default function AuthClient() {
           {/* Password */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+              <label className="text-sm font-medium" style={{ color: 'var(--text)' }}>
                 {isHe ? L.password.he : L.password.en}
               </label>
               {mode === 'signIn' && (
                 <Link
                   href={`/${locale}/forgot-password`}
                   className="text-xs transition-colors hover:underline"
-                  style={{ color: 'var(--gold)' }}
+                  style={{ color: 'var(--text)' }}
                 >
                   {isHe ? L.forgotPass.he : L.forgotPass.en}
                 </Link>
@@ -266,7 +262,7 @@ export default function AuthClient() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({ ...p, password: undefined })); }}
-                className={cn(inputClass, 'pr-11', errors.password ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--gold)]')}
+                className={cn(inputClass, 'pe-11', errors.password ? 'border-[var(--error)]' : 'border-[var(--border)] focus:border-[var(--text)]')}
                 dir="ltr"
                 required
                 minLength={6}
@@ -305,7 +301,7 @@ export default function AuthClient() {
               setShowPassword(false);
             }}
             className="font-semibold transition-colors hover:underline"
-            style={{ color: 'var(--gold)' }}
+            style={{ color: 'var(--text)' }}
           >
             {mode === 'signIn' ? (isHe ? L.signUp.he : L.signUp.en) : (isHe ? L.signIn.he : L.signIn.en)}
           </button>

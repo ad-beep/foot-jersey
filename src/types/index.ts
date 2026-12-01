@@ -70,7 +70,6 @@ export interface LocaleConfig {
   locale: Locale;
   direction: Direction;
   label: string;
-  fontClass: string;
 }
 
 // ─── API Types ───────────────────────────────────────────────

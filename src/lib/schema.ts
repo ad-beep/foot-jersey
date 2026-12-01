@@ -3,6 +3,7 @@
  * Import these and pass the result to <JsonLd schema={...} /> or inject directly.
  */
 
+import { STORE } from '@/config/store';
 import { SITE_URL, SITE_NAME } from './constants';
 
 // ── Organization + LocalBusiness ─────────────────────────────────────────────
@@ -24,7 +25,7 @@ export function organizationSchema() {
         },
         image: `${SITE_URL}/favicon.svg`,
         description:
-          'FootJersey is Israel\'s leading online store for premium football jerseys. We carry over 18 collections including Premier League, La Liga, Serie A, Bundesliga, Retro Classics, World Cup 2026, and special editions. Fast shipping across Israel, secure BIT and card payments. Free replacement for damaged goods.',
+          'FootJersey sells fan-version football shirts from every league, made to order and shipped across Israel in 2–3 weeks. Bit and card payment. Faulty items are replaced free of charge.',
         foundingDate: '2023',
         address: {
           '@type': 'PostalAddress',
@@ -39,7 +40,7 @@ export function organizationSchema() {
           {
             '@type': 'ContactPoint',
             contactType: 'customer service',
-            telephone: '+972-58-414-0508',
+            ...(STORE.phoneDisplay ? { telephone: `+${STORE.whatsappE164}` } : {}),
             contactOption: ['TollFree'],
             availableLanguage: ['Hebrew', 'English'],
             areaServed: 'IL',
@@ -60,7 +61,7 @@ export function organizationSchema() {
         '@id': `${SITE_URL}/#website`,
         url: SITE_URL,
         name: SITE_NAME,
-        description: 'Premium football jerseys shipped across Israel. All leagues, retro, World Cup 2026 and special editions.',
+        description: 'Fan-version football shirts shipped across Israel. Clubs, nations, retro and kids.',
         publisher: { '@id': `${SITE_URL}/#organization` },
         inLanguage: ['en', 'he'],
         potentialAction: [
@@ -126,7 +127,7 @@ export function productSchema(p: ProductSchemaInput) {
     '@type': 'Product',
     '@id': `${p.url}#product`,
     name: p.name,
-    description: p.description || `Premium ${p.name} football jersey. ${p.league ? `League: ${p.league}.` : ''} ${p.season ? `Season: ${p.season}.` : ''} Ships to Israel.`,
+    description: p.description || `${p.name}, fan-version football shirt. ${p.league ? `League: ${p.league}.` : ''} ${p.season ? `Season: ${p.season}.` : ''} Ships to Israel.`,
     image: [p.imageUrl, ...(p.additionalImages || [])].filter(Boolean),
     sku: p.sku || p.id,
     brand: {
@@ -290,7 +291,7 @@ export function localBusinessSchema() {
     name: SITE_NAME,
     description: 'Israel\'s top online football jersey store. All leagues, fast delivery, secure payments.',
     url: SITE_URL,
-    telephone: '+972-58-414-0508',
+    ...(STORE.phoneDisplay ? { telephone: `+${STORE.whatsappE164}` } : {}),
     email: 'support@shopfootjersey.com',
     address: {
       '@type': 'PostalAddress',

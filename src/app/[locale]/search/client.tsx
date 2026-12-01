@@ -1,29 +1,23 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { SearchX, ChevronDown } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
-import { Breadcrumbs } from '@/components/ui/breadcrumbs';
-import { Reveal } from '@/components/ui/reveal';
-import { ProductCard } from '@/components/product/ProductCard';
-import { ProductCardSkeleton } from '@/components/product/ProductCardSkeleton';
+import { ProductWall } from '@/components/listing/ProductWall';
+import { Chip } from '@/components/listing/Chip';
 import { saveRecentSearch, findSuggestion, buildTeamIndex } from '@/components/search/SearchBar';
 import { getJerseyName } from '@/lib/utils';
 import { searchJerseys } from '@/lib/search';
 import type { Jersey } from '@/types';
-import { useRouter } from 'next/navigation';
-
-// ─── Sort ───────────────────────────────────────────────────────────────────
 
 type SortKey = 'relevance' | 'newest' | 'price-asc' | 'price-desc';
 
 const SORT_OPTIONS: { key: SortKey; en: string; he: string }[] = [
-  { key: 'relevance',  en: 'Relevance',          he: 'רלוונטיות' },
-  { key: 'newest',     en: 'Newest',              he: 'חדש ביותר' },
-  { key: 'price-asc',  en: 'Price: Low to High',  he: 'מחיר: נמוך לגבוה' },
-  { key: 'price-desc', en: 'Price: High to Low',  he: 'מחיר: גבוה לנמוך' },
+  { key: 'relevance', en: 'Best match', he: 'הכי מתאים' },
+  { key: 'newest', en: 'New', he: 'חדש' },
+  { key: 'price-asc', en: 'Price ↑', he: 'מחיר ↑' },
+  { key: 'price-desc', en: 'Price ↓', he: 'מחיר ↓' },
 ];
 
 function relevanceScore(jersey: Jersey, q: string, locale: 'en' | 'he'): number {
@@ -62,66 +56,7 @@ function sortJerseys(jerseys: Jersey[], sortKey: SortKey, query: string, locale:
   return sorted;
 }
 
-// ─── Sort Dropdown ──────────────────────────────────────────────────────────
-
-function SortDropdown({ value, onChange, isHe }: {
-  value: SortKey;
-  onChange: (v: SortKey) => void;
-  isHe: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const current = SORT_OPTIONS.find((o) => o.key === value)!;
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm transition-colors"
-        style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
-      >
-        {isHe ? current.he : current.en}
-        <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)', transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 200ms' }} />
-      </button>
-      {open && (
-        <div
-          className="absolute top-full mt-1 min-w-[180px] rounded-xl overflow-hidden z-20"
-          style={{ backgroundColor: 'var(--steel)', border: '1px solid var(--border)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', [isHe ? 'left' : 'right']: 0 } as React.CSSProperties}
-        >
-          {SORT_OPTIONS.map((opt) => (
-            <button
-              key={opt.key}
-              onClick={() => { onChange(opt.key); setOpen(false); }}
-              className="w-full text-start px-4 py-2.5 text-sm transition-colors"
-              style={{
-                color: opt.key === value ? 'var(--gold)' : 'var(--text-secondary)',
-                backgroundColor: opt.key === value ? 'rgba(255,201,51,0.08)' : 'transparent',
-              }}
-              onMouseEnter={(e) => { if (opt.key !== value) (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(255,255,255,0.03)'; }}
-              onMouseLeave={(e) => { if (opt.key !== value) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
-            >
-              {isHe ? opt.he : opt.en}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ─── Page Size ──────────────────────────────────────────────────────────────
-
-const PAGE_SIZE = 20;
-
-// ─── Component ──────────────────────────────────────────────────────────────
+const PAGE_SIZE = 24;
 
 export function SearchPageClient({ initialJerseys }: { initialJerseys: Jersey[] }) {
   const { locale } = useLocale();
@@ -134,7 +69,6 @@ export function SearchPageClient({ initialJerseys }: { initialJerseys: Jersey[] 
   const [loading] = useState(false);
   const [sort, setSort] = useState<SortKey>('relevance');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const sentinelRef = useRef<HTMLDivElement>(null);
 
   // Save query to recent searches
   useEffect(() => {
@@ -161,117 +95,75 @@ export function SearchPageClient({ initialJerseys }: { initialJerseys: Jersey[] 
   const visibleResults = results.slice(0, visibleCount);
   const hasMore = visibleCount < results.length;
 
-  // Infinite scroll
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !hasMore) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setVisibleCount((prev) => prev + PAGE_SIZE); },
-      { rootMargin: '200px' },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [hasMore, visibleCount]);
-
-  const breadcrumbs = [
-    { label: isHe ? 'בית' : 'Home', href: `/${locale}` },
-    { label: isHe ? 'חיפוש' : 'Search' },
-  ];
 
   return (
-    <div className="min-h-screen py-8 md:py-12" style={{ backgroundColor: 'var(--ink)' }}>
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6">
-        <Breadcrumbs items={breadcrumbs} className="mb-6" />
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-6 md:py-8">
+      <h1 className="t-h1 text-text">
+        {query
+          ? isHe ? <>חיפוש: <bdi>{query}</bdi></> : <>Search: <bdi>{query}</bdi></>
+          : isHe ? 'חיפוש' : 'Search'}
+      </h1>
+      {query && (
+        <p className="t-meta text-text-muted mt-2" role="status" aria-live="polite">
+          {isHe
+            ? <>מציג <bdi dir="ltr">{visibleResults.length}</bdi> מתוך <bdi dir="ltr">{results.length}</bdi></>
+            : <>Showing <bdi dir="ltr">{visibleResults.length}</bdi> of <bdi dir="ltr">{results.length}</bdi></>}
+        </p>
+      )}
 
-        {/* Title */}
-        <div className="mb-8">
-          <h1 className="font-playfair text-2xl md:text-3xl font-bold text-white mb-1" style={{ letterSpacing: '-0.02em' }}>
-            {query
-              ? (isHe ? `תוצאות חיפוש עבור "${query}"` : `Search results for "${query}"`)
-              : (isHe ? 'חיפוש' : 'Search')}
-          </h1>
-          {!loading && query && (
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              {results.length} {isHe ? 'חולצות נמצאו' : 'jerseys found'}
-            </p>
-          )}
-        </div>
-
-        {/* Sort */}
-        {!loading && results.length > 0 && (
-          <div className="flex items-center justify-end mb-6">
-            <SortDropdown value={sort} onChange={setSort} isHe={isHe} />
-          </div>
-        )}
-
-        {/* Loading */}
-        {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-            {Array.from({ length: 8 }, (_, i) => (
-              <ProductCardSkeleton key={i} />
+      {!loading && results.length > 0 && (
+        <>
+          <div className="mt-6 flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 md:mx-0 md:px-0" role="group" aria-label={isHe ? 'מיון' : 'Sort'}>
+            {SORT_OPTIONS.map((o) => (
+              <Chip key={o.key} selected={sort === o.key} onClick={() => setSort(o.key)}>
+                {isHe ? o.he : o.en}
+              </Chip>
             ))}
           </div>
-        )}
-
-        {/* Results grid */}
-        {!loading && results.length > 0 && (
-          <>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-              {visibleResults.map((jersey, i) => (
-                <Reveal key={jersey.id} delay={Math.min(i * 50, 300)}>
-                  <ProductCard jersey={jersey} priority={i < 8} />
-                </Reveal>
-              ))}
-            </div>
-            {hasMore && <div ref={sentinelRef} className="h-10" />}
-          </>
-        )}
-
-        {/* Empty state */}
-        {!loading && query && results.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-            <SearchX className="w-12 h-12" style={{ color: 'var(--text-muted)' }} />
-            <p className="text-lg font-semibold text-white">
-              {isHe ? `אין תוצאות עבור '${query}'` : `No results for '${query}'`}
-            </p>
-            {suggestion ? (
+          <ProductWall jerseys={visibleResults} className="mt-6" />
+          {hasMore && (
+            <div className="mt-10 flex justify-center">
               <button
-                onClick={() => router.push(`/${locale}/search?q=${encodeURIComponent(suggestion)}`)}
-                className="text-base transition-colors"
-                style={{ color: 'var(--gold)' }}
+                type="button"
+                onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
+                className="t-label h-12 px-6 bg-bg border border-border-strong text-text hover:bg-surface"
               >
-                {isHe ? `התכוונת ל"${suggestion}"?` : `Did you mean "${suggestion}"?`}
+                {isHe ? 'הצגת עוד 24' : 'Show 24 more'}
               </button>
-            ) : (
-              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                {isHe ? 'נסה חיפוש אחר או עיין בקטגוריות שלנו' : 'Try a different search or browse our categories'}
-              </p>
+            </div>
+          )}
+        </>
+      )}
+
+      {loading && <ProductWall jerseys={[]} loading className="mt-6" />}
+
+      {!loading && query && results.length === 0 && (
+        <div className="py-12 max-w-prose">
+          <p className="t-h2 text-text">
+            {isHe ? <>אין תוצאות ל״<bdi>{query}</bdi>״.</> : <>No results for &ldquo;<bdi>{query}</bdi>&rdquo;.</>}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            {suggestion && (
+              <button
+                type="button"
+                onClick={() => router.push(`/${locale}/search?q=${encodeURIComponent(suggestion)}`)}
+                className="t-body h-11 text-text underline underline-offset-4 hover:no-underline"
+              >
+                {isHe ? <>התכוונתם ל<bdi>{suggestion}</bdi>?</> : <>Did you mean <bdi>{suggestion}</bdi>?</>}
+              </button>
             )}
-            <Link
-              href={`/${locale}/discover`}
-              className="mt-2 px-8 py-3 rounded-xl font-bold text-sm text-white transition-all duration-200"
-              style={{ backgroundColor: 'var(--cta)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.9'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
-            >
-              {isHe ? 'גלה חולצות' : 'Explore Jerseys'}
+            <Link href={`/${locale}/discover`} className="t-label inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4">
+              {isHe ? 'לכל החולצות' : 'All shirts'}
             </Link>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* No query state */}
-        {!loading && !query && (
-          <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-            <SearchX className="w-12 h-12" style={{ color: 'var(--text-muted)' }} />
-            <p className="text-lg font-semibold text-white">
-              {isHe ? 'הקלד מילת חיפוש' : 'Enter a search term'}
-            </p>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              {isHe ? 'חפש חולצות, קבוצות, ליגות...' : 'Search jerseys, teams, leagues...'}
-            </p>
-          </div>
-        )}
-      </div>
+      {!loading && !query && (
+        <p className="t-body text-text-muted mt-4">
+          {isHe ? 'כתבו שם של קבוצה, נבחרת או עונה בשורת החיפוש למעלה.' : 'Type a club, nation or season in the search bar above.'}
+        </p>
+      )}
     </div>
   );
 }

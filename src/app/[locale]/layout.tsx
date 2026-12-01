@@ -1,4 +1,4 @@
-import { Big_Shoulders_Display, Archivo, IBM_Plex_Mono, Heebo } from 'next/font/google';
+import { Noto_Sans_Hebrew } from 'next/font/google';
 import dynamic from 'next/dynamic';
 import { notFound } from 'next/navigation';
 import { isValidLocale, getDirection } from '@/i18n/config';
@@ -8,11 +8,6 @@ import { DEFAULT_LOCALE, SITE_URL } from '@/lib/constants';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { organizationSchema } from '@/lib/schema';
-// WhatsApp float is purely interactive — fine to skip SSR
-const WhatsAppFloat = dynamic(
-  () => import('@/components/layout/WhatsAppFloat').then(m => ({ default: m.WhatsAppFloat })),
-  { ssr: false },
-);
 import { Dock } from '@/components/layout/Dock';
 import { ToastProvider } from '@/components/ui/toast';
 import { Analytics } from '@vercel/analytics/next';
@@ -26,38 +21,15 @@ const CartDrawer = dynamic(
   { ssr: false },
 );
 
-// ── "Matchday Press" font stack ─────────────────────────────────────────────
-// Bold condensed display (scoreboard/terrace energy) in place of the old
-// Playfair serif — variable name kept as `playfair` / `--font-playfair` so
-// every component already using the `font-playfair` Tailwind class picks up
-// the new look with zero changes.
-const playfair = Big_Shoulders_Display({
-  subsets:  ['latin'],
-  variable: '--font-playfair',
+// One family: Noto Sans Hebrew (Hebrew + Latin), variable weight 100–900 and width 62.5–100.
+// Weight is omitted so the full variable range ships (required when `axes` is set).
+const noto = Noto_Sans_Hebrew({
+  subsets:  ['hebrew', 'latin'],
+  axes:     ['wdth'],
+  variable: '--font-sans',
   display:  'swap',
-  weight:   ['600', '700', '800', '900'],
-});
-
-const interTight = Archivo({
-  subsets:  ['latin'],
-  variable: '--font-inter-tight',
-  display:  'swap',
-  weight:   ['400', '500', '600', '700', '800'],
-  style:    ['normal', 'italic'],
-});
-
-const jetbrains = IBM_Plex_Mono({
-  subsets:  ['latin'],
-  variable: '--font-jetbrains',
-  display:  'swap',
-  weight:   ['400', '500', '600'],
-});
-
-const heebo = Heebo({
-  subsets:  ['hebrew'],
-  variable: '--font-heebo',
-  display:  'swap',
-  weight:   ['400', '500', '600', '700'],
+  preload:  true,
+  fallback: ['Arial', 'sans-serif'],
 });
 
 export function generateStaticParams() {
@@ -80,7 +52,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={direction}
-      className={`${playfair.variable} ${interTight.variable} ${jetbrains.variable} ${heebo.variable}`}
+      className={noto.variable}
       suppressHydrationWarning
     >
       <head>
@@ -97,19 +69,15 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }}
         />
       </head>
-      <body
-        className={locale === 'he' ? 'font-heebo' : 'font-sans'}
-        style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)', minHeight: '100vh' }}
-      >
+      <body className="font-sans bg-bg text-text min-h-screen">
         <ToastProvider>
           <Header dict={dict} />
-          <main className="min-h-screen pt-16 pb-20">
+          <main className="min-h-screen pb-20" style={{ paddingTop: 'var(--header-h)' }}>
             {children}
           </main>
           <Footer />
           <Dock />
           <CartDrawer dict={dict} />
-          <WhatsAppFloat />
           <ExitIntentPopup />
         </ToastProvider>
         <Analytics />

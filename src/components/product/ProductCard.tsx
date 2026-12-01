@@ -3,38 +3,21 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, Shirt, Package, X } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useLocale } from '@/hooks/useLocale';
 import { useHydration } from '@/hooks/useHydration';
 import { useFavoritesStore } from '@/stores/favorites-store';
 import { useCartStore } from '@/stores/cart-store';
 import { useAnalyticsStore } from '@/stores/analytics-store';
 import { useToast } from '@/components/ui/toast';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { cn, getJerseyName } from '@/lib/utils';
-import { CURRENCY, KIDS_SIZES } from '@/lib/constants';
+import { Price } from '@/components/ui/price';
+import { cn } from '@/lib/utils';
+import { KIDS_SIZES } from '@/lib/constants';
 import { trackAddToCart } from '@/lib/analytics-events';
-import { AGGREGATE_RATING } from '@/data/reviews';
 import { MYSTERY_ACCENT } from '@/lib/mystery-jerseys';
-import type { Jersey, JerseyType, Size, KidsSize } from '@/types';
+import { getKitInfo, kitLineParts } from '@/lib/kit-line';
+import type { Jersey, Size } from '@/types';
 
-// ─── Constants ────────────────────────────────────────────────
-const BADGE_TYPES = new Set<JerseyType>(['retro', 'special', 'kids', 'drip', 'world_cup', 'other_products']);
-
-const TYPE_LABELS: Record<JerseyType, { en: string; he: string }> = {
-  regular:        { en: 'Regular',   he: 'רגיל'  },
-  retro:          { en: 'Retro',     he: 'רטרו'  },
-  kids:           { en: 'Kids',      he: 'ילדים' },
-  special:        { en: 'Special',   he: 'מיוחד' },
-  drip:           { en: 'Drip',      he: 'דריפ'  },
-  world_cup:      { en: 'World Cup', he: 'מונדיאל' },
-  other_products: { en: 'Other',     he: 'אחר'   },
-  stussy:         { en: 'Stussy',    he: 'סטוסי'  },
-  mystery:        { en: 'Mystery',   he: 'מיסטרי' },
-};
-
-// ─── Props ────────────────────────────────────────────────────
 interface ProductCardProps {
   jersey: Jersey;
   priority?: boolean;
@@ -43,7 +26,22 @@ interface ProductCardProps {
   imageQuality?: number;
 }
 
-// ─── Component ────────────────────────────────────────────────
+/** One data line: each part isolated so seasons and sizes never garble in RTL. */
+export function KitLine({ parts, className }: { parts: string[]; className?: string }) {
+  return (
+    <p className={cn('t-meta text-text-muted truncate', className)}>
+      {parts.map((p, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && ' · '}
+          <bdi>{p}</bdi>
+        </React.Fragment>
+      ))}
+    </p>
+  );
+}
+
+const IMG_CLS = 'object-contain p-[4%] mix-blend-multiply';
+
 export const ProductCard = React.memo(function ProductCard({
   jersey,
   priority = false,
@@ -51,338 +49,192 @@ export const ProductCard = React.memo(function ProductCard({
   imageSizes,
   imageQuality,
 }: ProductCardProps) {
-  const { locale }     = useLocale();
-  const hydrated       = useHydration();
-  const isFav          = useFavoritesStore((s) => s.isFavorite(jersey.id));
+  const { locale } = useLocale();
+  const hydrated = useHydration();
+  const isFav = useFavoritesStore((s) => s.isFavorite(jersey.id));
   const toggleFavorite = useFavoritesStore((s) => s.toggleFavorite);
-  const addItem        = useCartStore((s) => s.addItem);
+  const addItem = useCartStore((s) => s.addItem);
   const recordInteraction = useAnalyticsStore((s) => s.recordInteraction);
-  const recordCartAdd  = useAnalyticsStore((s) => s.recordCartAdd);
-  const { toast }      = useToast();
+  const recordCartAdd = useAnalyticsStore((s) => s.recordCartAdd);
+  const { toast } = useToast();
 
-  const [imgLoaded, setImgLoaded] = useState(false);
   const [imgError, setImgError] = useState(false);
   const [imgRetry, setImgRetry] = useState(0);
-  const [heartPulse, setHeartPulse] = useState(false);
-  const [sizePickerOpen, setSizePickerOpen] = useState(false);
-  const sizePickerRef = useRef<HTMLDivElement>(null);
-  const heartPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [slide, setSlide] = useState(0);
   const imgRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryCountRef = useRef(0);
 
-  // Cleanup timers on unmount
-  useEffect(() => {
-    return () => {
-      if (heartPulseTimerRef.current) clearTimeout(heartPulseTimerRef.current);
-      if (imgRetryTimerRef.current) clearTimeout(imgRetryTimerRef.current);
-    };
+  useEffect(() => () => {
+    if (imgRetryTimerRef.current) clearTimeout(imgRetryTimerRef.current);
   }, []);
 
-  const isHe          = locale === 'he';
-  const isMysteryBox  = jersey.type === 'mystery';
-  const isKids        = jersey.type === 'kids';
-  const displayName   = getJerseyName(jersey, locale);
-  const typeLabel     = TYPE_LABELS[jersey.type];
-  const href          = `/${locale}/product/${jersey.id}`;
-  const showBadge     = BADGE_TYPES.has(jersey.type);
-  const mysteryAccent = isMysteryBox ? MYSTERY_ACCENT[jersey.id] : null;
+  const isHe = locale === 'he';
+  const isMystery = jersey.type === 'mystery';
+  const mystery = isMystery ? MYSTERY_ACCENT[jersey.id] : null;
+  const info = getKitInfo(jersey, locale);
+  const title = isMystery ? (isHe ? mystery?.labelHe ?? jersey.teamName : mystery?.labelEn ?? info.title) : info.title;
+  const href = `/${locale}/product/${jersey.id}`;
+  const backImage = !isMystery ? jersey.additionalImages?.[0] : undefined;
 
-  const sizes = isKids
-    ? (KIDS_SIZES as readonly string[])
-    : (jersey.availableSizes.length > 0 ? jersey.availableSizes : ['S', 'M', 'L', 'XL', 'XXL']);
+  const sizes: string[] = jersey.type === 'kids'
+    ? [...KIDS_SIZES]
+    : jersey.availableSizes.length > 0 ? jersey.availableSizes : ['S', 'M', 'L', 'XL', 'XXL'];
 
-  // Timeout fallback: if image hasn't loaded or errored after 8s, force placeholder.
-  // Includes imgRetry so each retry attempt restarts the 8s window rather than
-  // flipping to the placeholder while a retry is still in flight.
+  const parts = isMystery
+    ? [isHe ? 'חולצה אחת' : 'One shirt', isHe ? 'מידה לבחירתך' : 'Your choice of size']
+    : kitLineParts(info, sizes, locale);
+
+  // Re-try when connectivity returns.
   useEffect(() => {
-    if (isMysteryBox) return;
-    const timer = setTimeout(() => {
-      if (!imgLoaded) setImgError(true);
-    }, 8000);
-    return () => clearTimeout(timer);
-  }, [isMysteryBox, jersey.imageUrl, imgLoaded, imgRetry]);
+    if (isMystery) return;
+    const onOnline = () => { retryCountRef.current = 0; setImgRetry(0); setImgError(false); };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, [isMystery]);
 
-  // Retry images when the browser regains connectivity so users don't have to
-  // reload the page after a brief offline blip.
-  useEffect(() => {
-    if (isMysteryBox) return;
-    const handleOnline = () => {
-      retryCountRef.current = 0;
-      setImgRetry(0);
-      setImgError(false);
-      setImgLoaded(false);
-    };
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
-  }, [isMysteryBox]);
-
-  // Bounded retry on image load failure. A failed <img> never retries on its
-  // own, so without this a transient hiccup leaves a broken image until the
-  // card remounts. We re-request through the same loader (which proxies via
-  // /api/img, bypassing Shopify hotlink protection) with a cache-busting param.
-  // Capped at 2 attempts with backoff — an unbounded retry under ad traffic
-  // would hammer /api/img and risk recreating the 5xx outage.
+  // Bounded retry (2 attempts with backoff) through the same /api/img loader.
   const handleImgError = useCallback(() => {
-    if (retryCountRef.current >= 2) {
-      setImgError(true);
-      return;
-    }
+    if (retryCountRef.current >= 2) { setImgError(true); return; }
     const next = retryCountRef.current + 1;
     retryCountRef.current = next;
     if (imgRetryTimerRef.current) clearTimeout(imgRetryTimerRef.current);
-    imgRetryTimerRef.current = setTimeout(() => {
-      setImgLoaded(false);
-      setImgRetry(next); // changes src → Next/Image refetches
-    }, 400 * next);
+    imgRetryTimerRef.current = setTimeout(() => setImgRetry(next), 400 * next);
   }, []);
 
-  // Close size picker on click outside
-  useEffect(() => {
-    if (!sizePickerOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (sizePickerRef.current && !sizePickerRef.current.contains(e.target as Node)) {
-        setSizePickerOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [sizePickerOpen]);
-
-  const handleFavorite = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    // Read state BEFORE toggling so toast shows the correct direction
-    const wasAlreadyFav = useFavoritesStore.getState().isFavorite(jersey.id);
+  const handleFavorite = useCallback(() => {
+    const was = useFavoritesStore.getState().isFavorite(jersey.id);
     toggleFavorite(jersey.id);
-    setHeartPulse(true);
-    if (heartPulseTimerRef.current) clearTimeout(heartPulseTimerRef.current);
-    heartPulseTimerRef.current = setTimeout(() => setHeartPulse(false), 300);
-
     toast({
-      title: wasAlreadyFav
-        ? (isHe ? 'הוסר מהמועדפים' : 'Removed from favorites')
-        : (isHe ? 'נוסף למועדפים' : 'Added to favorites'),
+      title: was ? (isHe ? 'הוסר מהמועדפים' : 'Removed from favourites') : (isHe ? 'נשמר במועדפים' : 'Saved to favourites'),
       variant: 'info',
     });
-
     try { recordInteraction(jersey.id, 'like'); } catch {}
   }, [jersey.id, toggleFavorite, recordInteraction, toast, isHe]);
 
-  const openSizePicker = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setSizePickerOpen(true);
-  }, []);
-
   const handleSizeSelect = useCallback((size: string) => {
     addItem(jersey, size as Size);
-    setSizePickerOpen(false);
-    toast({
-      title: isHe ? 'נוסף לסל' : 'Added to cart',
-      description: `${displayName} — ${size}`,
-      variant: 'success',
-    });
-
+    setQuickOpen(false);
+    toast({ title: isHe ? 'נוסף לסל' : 'Added to cart', description: `${title} · ${size}`, variant: 'success' });
     try {
       recordCartAdd(jersey.id);
       recordInteraction(jersey.id, 'cart');
       trackAddToCart(jersey, 1, jersey.price);
     } catch {}
-  }, [jersey, addItem, recordCartAdd, recordInteraction, toast, isHe, displayName]);
+  }, [jersey, addItem, recordCartAdd, recordInteraction, toast, isHe, title]);
+
+  const frontSrc = imgRetry > 0
+    ? `${jersey.imageUrl}${jersey.imageUrl.includes('?') ? '&' : '?'}r=${imgRetry}`
+    : jersey.imageUrl;
+  const sizesAttr = imageSizes ?? '(max-width: 768px) 50vw, 25vw';
+
+  const onWellScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    setSlide(Math.round(Math.abs(el.scrollLeft) / Math.max(1, el.clientWidth)));
+  };
+
+  const fav = hydrated && isFav;
 
   return (
-    <Link
-      href={href}
-      className={cn(
-        'group relative flex flex-col rounded-xl overflow-hidden',
-        'bg-[var(--steel)] border border-[var(--border)]',
-        'transition-all duration-300 hover:border-[rgba(255,201,51,0.35)] hover:shadow-md',
-        className,
-      )}
-      aria-label={displayName}
-    >
-      {/* Image area */}
-      <div className="relative aspect-[3/4] overflow-hidden">
-        {isMysteryBox ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden"
-            style={{ backgroundColor: mysteryAccent?.bg ?? '#0a0a0f' }}>
-            {/* Radial glow */}
-            <div className="absolute inset-0 pointer-events-none"
-              style={{ background: `radial-gradient(ellipse 80% 80% at 50% 50%, ${mysteryAccent?.glow ?? 'rgba(255,201,51,0.25)'}, transparent 70%)` }} />
-            {/* Symbol */}
-            <span className="relative font-playfair font-black select-none"
-              style={{
-                fontSize: '4.5rem', lineHeight: 1,
-                background: `linear-gradient(135deg, ${mysteryAccent?.accent ?? 'var(--gold)'} 0%, rgba(255,255,255,0.9) 100%)`,
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                filter: `drop-shadow(0 0 20px ${mysteryAccent?.glow ?? 'rgba(255,201,51,0.4)'})`,
-              }}>
-              {mysteryAccent?.symbol ?? '?'}
-            </span>
-            {/* Sealed badge */}
-            <span className="relative mt-2 font-mono text-[8px] uppercase tracking-[0.25em] px-2 py-0.5 rounded-full"
-              style={{
-                border: `1px solid ${(mysteryAccent?.accent ?? 'rgba(255,201,51,1)').replace(/[\d.]+\)$/, '0.45)')}`,
-                color: mysteryAccent?.accent ?? 'var(--gold)',
-                background: (mysteryAccent?.glow ?? 'rgba(255,201,51,0.3)').replace(/[\d.]+\)$/, '0.1)'),
-              }}>
-              {isHe ? 'חתום' : 'Sealed'}
-            </span>
-          </div>
-        ) : imgError ? (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--steel)' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/placeholder-jersey.svg"
-              alt={displayName}
-              className="w-full h-full object-contain p-4 opacity-60"
-            />
-          </div>
-        ) : (
-          <>
-            {!imgLoaded && (
-              <div className="absolute inset-0 animate-pulse" style={{ backgroundColor: 'var(--steel)' }} />
-            )}
-            <Image
-              src={imgRetry > 0
-                ? `${jersey.imageUrl}${jersey.imageUrl.includes('?') ? '&' : '?'}r=${imgRetry}`
-                : jersey.imageUrl}
-              alt={displayName}
-              fill
-              sizes={imageSizes ?? '(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 300px'}
-              quality={imageQuality ?? 70}
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              priority={priority}
-              onLoad={() => setImgLoaded(true)}
-              onError={handleImgError}
-            />
-          </>
-        )}
-
-        {/* Like button — top left */}
-        <button
-          onClick={handleFavorite}
+    <article className={cn('group relative', className)}>
+      {/* Photo well: one ratio, one neutral ground, contained so every supplier shot sits the same. */}
+      {isMystery ? (
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="relative flex aspect-[4/5] items-center justify-center bg-surface p-6">
+          <span className="t-h2 text-center text-text [font-stretch:75%]">{title}</span>
+        </Link>
+      ) : (
+        <div
           className={cn(
-            'absolute top-2 start-2 z-10 w-11 h-11 rounded-full flex items-center justify-center',
-            'transition-all duration-200',
-            heartPulse && 'scale-125',
+            'relative aspect-[4/5] bg-surface overflow-hidden',
+            backImage && 'flex overflow-x-auto snap-x snap-mandatory scrollbar-hide [@media(hover:hover)]:block [@media(hover:hover)]:overflow-hidden',
           )}
-          style={{
-            backdropFilter: 'blur(8px)',
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            color: hydrated && isFav ? '#FF4D6D' : 'rgba(255,255,255,0.7)',
-          }}
-          aria-label={isHe ? 'הוסף למועדפים' : 'Toggle favorite'}
+          onScroll={backImage ? onWellScroll : undefined}
         >
-          <Heart
-            className="w-5 h-5"
-            fill={hydrated && isFav ? 'currentColor' : 'none'}
-            strokeWidth={2}
-          />
-        </button>
-
-        {/* Type badge — top right */}
-        {showBadge && (
-          <Badge
-            variant="accent"
-            className="absolute top-2.5 end-2.5 z-10 text-[10px] px-2 py-0.5"
-          >
-            {isHe ? typeLabel.he : typeLabel.en}
-          </Badge>
-        )}
-
-        {/* Hover overlay — desktop only */}
-        {!isMysteryBox && (
-          <div
-            className="absolute inset-0 flex items-end justify-center p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none group-hover:pointer-events-auto"
-            style={{
-              background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)',
-            }}
-            data-hover-overlay=""
-          >
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={openSizePicker}
-              className="w-full"
+          <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block w-full h-full shrink-0 snap-center">
+            {imgError || !jersey.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/placeholder-jersey.svg" alt="" className="absolute inset-0 w-full h-full object-contain p-[12%]" />
+            ) : (
+              <Image
+                src={frontSrc}
+                alt={title}
+                fill
+                sizes={sizesAttr}
+                quality={imageQuality ?? 70}
+                className={IMG_CLS}
+                priority={priority}
+                fetchPriority={priority ? 'high' : undefined}
+                onError={handleImgError}
+              />
+            )}
+          </Link>
+          {backImage && (
+            <Link
+              href={href}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="relative block w-full h-full shrink-0 snap-center bg-surface [@media(hover:hover)]:absolute [@media(hover:hover)]:inset-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 transition-opacity duration-150"
             >
-              {isHe ? 'הוסף לסל' : 'Add to Cart'}
-            </Button>
-          </div>
-        )}
-
-        {/* Size selector modal */}
-        {sizePickerOpen && (
-          <div
-            ref={sizePickerRef}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center p-4"
-            style={{ backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(6px)' }}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          >
-            <button
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSizePickerOpen(false); }}
-              className="absolute top-2 end-2 w-10 h-10 rounded-full flex items-center justify-center transition-colors"
-              style={{ color: 'var(--text-muted)', backgroundColor: 'rgba(255,255,255,0.1)' }}
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <p className="text-xs font-semibold mb-3" style={{ color: 'var(--text-muted)' }}>
-              {isHe ? 'בחר מידה' : 'Select Size'}
-            </p>
-            <div className="flex flex-wrap gap-2 justify-center max-w-[200px]">
-              {sizes.map((s) => (
-                <button
-                  key={s}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleSizeSelect(s); }}
-                  className="min-w-[44px] h-11 px-2 rounded-lg text-xs font-bold transition-all duration-150 border"
-                  style={{ color: '#fff', borderColor: 'var(--border)', backgroundColor: 'rgba(255,255,255,0.08)' }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget;
-                    el.style.borderColor = 'var(--gold)';
-                    el.style.color = 'var(--gold)';
-                    el.style.backgroundColor = 'rgba(255,201,51,0.12)';
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget;
-                    el.style.borderColor = 'var(--border)';
-                    el.style.color = '#fff';
-                    el.style.backgroundColor = 'rgba(255,255,255,0.08)';
-                  }}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Card body */}
-      <div className="p-3 flex flex-col gap-0.5">
-        <p className="text-sm font-semibold leading-tight truncate text-white">
-          {displayName}
-        </p>
-        <p className="text-xs" style={{ color: 'var(--muted)' }}>
-          {isMysteryBox
-            ? (isHe ? (mysteryAccent?.hintHe ?? 'קופסת הפתעה') : (mysteryAccent?.hintEn ?? 'Mystery Box'))
-            : `${jersey.season} · ${isHe ? typeLabel.he : typeLabel.en}`}
-        </p>
-        {!isMysteryBox && (
-          <p className="text-[9px] font-mono uppercase tracking-[0.15em]" style={{ color: 'rgba(255,201,51,0.55)' }}>
-            {isHe ? 'מלאי מוגבל' : 'While supplies last'}
-          </p>
-        )}
-        <div className="flex items-center justify-between mt-1">
-          <p className="font-mono text-base font-bold" style={{ color: 'var(--gold)' }}>
-            {CURRENCY}{jersey.price}
-          </p>
-          <div className="flex items-center gap-0.5">
-            <span className="text-[10px]" style={{ color: '#FFBE32' }}>★</span>
-            <span className="font-mono text-[10px]" style={{ color: 'var(--muted)' }}>{AGGREGATE_RATING.ratingValue}</span>
-          </div>
+              <Image src={backImage} alt="" fill sizes={sizesAttr} quality={imageQuality ?? 70} className={IMG_CLS} loading="lazy" />
+            </Link>
+          )}
         </div>
+      )}
+
+      {backImage && (
+        <div className="flex gap-1 justify-center pt-2 [@media(hover:hover)]:hidden" aria-hidden="true">
+          <span className={cn('w-1.5 h-0.5', slide === 0 ? 'bg-inverse' : 'bg-border')} />
+          <span className={cn('w-1.5 h-0.5', slide === 1 ? 'bg-inverse' : 'bg-border')} />
+        </div>
+      )}
+
+      <div className="pt-2 flex flex-col gap-1">
+        <div className="flex items-start gap-1">
+          <h3 className="t-title text-text line-clamp-2 flex-1 min-w-0">
+            <Link href={href} className="hover:underline underline-offset-4">{title}</Link>
+          </h3>
+          <button
+            type="button"
+            onClick={handleFavorite}
+            aria-pressed={fav}
+            aria-label={isHe ? `שמירה במועדפים: ${title}` : `Save to favourites: ${title}`}
+            className="shrink-0 w-11 h-11 -mt-2.5 -me-2 flex items-center justify-center text-text hover:bg-surface"
+          >
+            <Heart className="w-5 h-5" fill={fav ? 'currentColor' : 'none'} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+
+        <KitLine parts={parts} />
+
+        <div className="flex items-center justify-between gap-2 min-h-[24px]">
+          <Price value={jersey.price} className="text-text" />
+          {!isMystery && (
+            <button
+              type="button"
+              onClick={() => setQuickOpen((v) => !v)}
+              aria-expanded={quickOpen}
+              className="hidden lg:inline-flex t-meta h-8 items-center text-text underline underline-offset-4 hover:no-underline"
+            >
+              {isHe ? 'הוספה' : 'Add'}
+            </button>
+          )}
+        </div>
+
+        {quickOpen && !isMystery && (
+          <div className="hidden lg:flex flex-wrap gap-1" role="group" aria-label={isHe ? 'בחרו מידה' : 'Choose a size'}>
+            {sizes.map((s) => (
+              <button
+                type="button"
+                key={s}
+                onClick={() => handleSizeSelect(s)}
+                className="t-meta min-w-9 h-9 px-2 border border-border bg-bg text-text tabular-nums hover:border-border-strong"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-    </Link>
+    </article>
   );
 });
