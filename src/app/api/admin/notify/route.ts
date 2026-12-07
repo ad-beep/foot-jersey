@@ -15,17 +15,22 @@ export const dynamic = 'force-dynamic';
 // browser session. Unset token = endpoint off.
 const WAITING = ['pending', 'pending_bit_approval'];
 
+// Forgiving about how the key was pasted into Vercel: surrounding spaces,
+// line breaks, quotes, or the whole "Authorization: Bearer …" line.
+const clean = (v: string) =>
+  v.trim().replace(/^["']|["']$/g, '').replace(/^authorization:\s*/i, '').replace(/^bearer\s+/i, '').trim();
+
 function authorized(req: NextRequest): boolean {
-  const expected = process.env.ADMIN_NOTIFY_TOKEN;
-  if (!expected || expected.length < 32) return false;
-  const got = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const expected = clean(process.env.ADMIN_NOTIFY_TOKEN || '');
+  if (expected.length < 32) return false;
+  const got = clean(req.headers.get('authorization') || '');
   const a = Buffer.from(got);
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function GET(req: NextRequest) {
-  if (!process.env.ADMIN_NOTIFY_TOKEN) {
+  if (!process.env.ADMIN_NOTIFY_TOKEN?.trim()) {
     return NextResponse.json({ error: 'not_configured' }, { status: 503 });
   }
   if (!authorized(req)) {
