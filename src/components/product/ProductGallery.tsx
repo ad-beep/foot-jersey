@@ -96,6 +96,11 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
           ))}
         </div>
         {many && (
+          <span className="lg:hidden absolute bottom-2 end-2 px-2 h-6 inline-flex items-center bg-bg/90 border border-border t-micro text-text pointer-events-none" aria-hidden="true">
+            <bdi dir="ltr">{active + 1} / {imgs.length}</bdi>
+          </span>
+        )}
+        {many && (
           <div className="hidden lg:flex absolute inset-x-3 bottom-3 justify-between pointer-events-none">
             <button type="button" onClick={() => goTo(active - 1)} className={`${chevron} pointer-events-auto`} aria-label={isHe ? 'התמונה הקודמת' : 'Previous image'}>
               <ChevronLeft className="w-5 h-5 rtl:-scale-x-100" aria-hidden="true" />
