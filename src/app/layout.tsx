@@ -5,7 +5,10 @@ import { SITE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   icons: {
     icon: '/favicon.svg',
+    apple: '/icon-192.png',
   },
+  // A static file (not app/manifest.ts) so the admin can point to its own.
+  manifest: '/site.webmanifest',
   title: {
     default: 'FootJersey',
     template: '%s | FootJersey',

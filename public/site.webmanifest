@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "FootJersey",
+  "short_name": "FootJersey",
+  "description": "High-quality football shirts from every league, made to order and shipped across Israel.",
+  "start_url": "/he",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3ECDF",
+  "theme_color": "#F3ECDF",
+  "categories": ["shopping", "sports"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
