@@ -8,7 +8,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { useCartStore } from '@/stores/cart-store';
 import { Price } from '@/components/ui/price';
 import { KitLine } from '@/components/product/ProductCard';
-import { SHIPPING_POLICY, PRICES } from '@/lib/constants';
+import { SHIPPING_POLICY, PRICES, CATEGORIES } from '@/lib/constants';
 import { nextQuantityTier } from '@/lib/quantity-discount';
 import { getKitInfo, kitLineParts } from '@/lib/kit-line';
 import { getArrivalWindow, formatArrival } from '@/lib/arrival';
@@ -119,5 +119,40 @@ export function ArrivalLine({ locale }: { locale: 'he' | 'en' }) {
     <p className="t-meta text-text min-h-[1.5em]">
       {txt && (locale === 'he' ? <>צפי הגעה: <bdi>{txt}</bdi></> : <>Estimated arrival: <bdi>{txt}</bdi></>)}
     </p>
+  );
+}
+
+/** Empty cart: say what happens next and give one-tap routes into the catalogue. */
+export function EmptyCart({ locale, onNavigate }: { locale: 'he' | 'en'; onNavigate?: () => void }) {
+  const isHe = locale === 'he';
+  const chip = 't-label inline-flex items-center h-11 px-4 border border-border-strong text-text hover:bg-surface';
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <p className="t-body text-text">{isHe ? 'הסל ריק.' : 'Your cart is empty.'}</p>
+        <p className="t-meta text-text-muted mt-1">
+          {isHe
+            ? `משלוח חינם מ-${SHIPPING_POLICY.freeShippingMinItems} חולצות. אפשר לבחור לפי ליגה:`
+            : `Shipping is free from ${SHIPPING_POLICY.freeShippingMinItems} shirts. Pick a league to start:`}
+        </p>
+      </div>
+      <ul className="flex flex-wrap gap-2">
+        {CATEGORIES.slice(0, 6).map((c) => (
+          <li key={c.slug}>
+            <Link href={`/${locale}/category/${c.slug}`} onClick={onNavigate} className={chip}>{isHe ? c.labelHe : c.labelEn}</Link>
+          </li>
+        ))}
+        <li>
+          <Link href={`/${locale}/mystery-box`} onClick={onNavigate} className={chip}>{isHe ? 'קופסת הפתעה' : 'Mystery box'}</Link>
+        </li>
+      </ul>
+      <Link
+        href={`/${locale}/discover`}
+        onClick={onNavigate}
+        className="t-label self-start inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4"
+      >
+        {isHe ? 'לכל החולצות' : 'All shirts'}
+      </Link>
+    </div>
   );
 }

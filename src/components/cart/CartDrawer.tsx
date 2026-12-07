@@ -11,7 +11,7 @@ import { Price } from '@/components/ui/price';
 import { summarizeCart } from '@/lib/shipping-split';
 import { PRICES } from '@/lib/constants';
 import { quantityDiscountPercent, quantityDiscountAmount } from '@/lib/quantity-discount';
-import { CartLine } from './CartParts';
+import { CartLine, EmptyCart } from './CartParts';
 import { CartProgress } from './CartProgress';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { CartItem } from '@/types';
@@ -100,15 +100,8 @@ export function CartDrawer({ dict: _dict }: CartDrawerProps) {
               </div>
             </>
           ) : (
-            <div className="flex-1 px-4 py-6 flex flex-col gap-6">
-              <p className="t-body text-text">{isHe ? 'הסל ריק.' : 'Your cart is empty.'}</p>
-              <Link
-                href={`/${locale}/discover`}
-                onClick={() => setCartOpen(false)}
-                className="t-label self-start inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4"
-              >
-                {isHe ? 'לכל החולצות' : 'All shirts'}
-              </Link>
+            <div className="flex-1 px-4 py-6 overflow-y-auto">
+              <EmptyCart locale={locale} onNavigate={() => setCartOpen(false)} />
             </div>
           )}
         </Dialog.Content>

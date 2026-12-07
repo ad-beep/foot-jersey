@@ -18,7 +18,7 @@ import { trackBeginCheckout, trackAddPaymentInfo } from '@/lib/analytics-events'
 import { IL_CITIES } from '@/data/il-cities';
 import { BitPayment, type BitSenderDetails } from '@/components/payment/BitPayment';
 import { PayPalButton } from '@/components/payment/PayPalButton';
-import { CartLine, ArrivalLine } from '@/components/cart/CartParts';
+import { CartLine, EmptyCart, ArrivalLine } from '@/components/cart/CartParts';
 import { CartProgress } from '@/components/cart/CartProgress';
 import { CartUpsell } from '@/components/cart/CartUpsell';
 import { CheckoutError, checkoutMessage, kindFromReason, needsHuman, type CheckoutErrorKind } from '@/lib/checkout-errors';
@@ -864,10 +864,7 @@ export function CartPageClient() {
         </div>
       ) : (
         <div className="mt-4 max-w-prose">
-          <p className="t-body text-text">{isHe ? 'הסל ריק.' : 'Your cart is empty.'}</p>
-          <Link href={`/${locale}/discover`} className="t-label mt-6 inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4">
-            {isHe ? 'לכל החולצות' : 'All shirts'}
-          </Link>
+          <EmptyCart locale={locale} />
         </div>
       )}
     </div>
