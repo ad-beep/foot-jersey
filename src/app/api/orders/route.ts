@@ -216,6 +216,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Only these three methods exist. Anything else would skip payment
+    // verification below and still be saved as an order.
+    if (!['paypal', 'card', 'bit'].includes(body.paymentMethod)) {
+      return NextResponse.json({ error: 'Unsupported payment method' }, { status: 400 });
+    }
+    // The server decides this, not the browser. Bit stays pending until approved.
+    body.paymentStatus = body.paymentMethod === 'bit' ? 'pending' : 'completed';
+
     // ── Verify PayPal payment FIRST — before any other validation ───────────
     // This ensures paymentConfirmedCaptured=true before price/discount checks,
     // so any failure below automatically triggers the auto-refund in the catch block.
@@ -388,8 +396,15 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // From here on, store the server's numbers, not the browser's.
-    body.items = body.items.map((item, i) => ({ ...item, totalPrice: priced.unitPrices[i] }));
+    // From here on, store the server's numbers, not the browser's. The product
+    // itself also comes from the catalogue, so the name and photo you fulfil
+    // from always match the jerseyId that was priced.
+    const catalogById = new Map(catalogJerseys.map((j) => [j.id, j]));
+    body.items = body.items.map((item, i) => ({
+      ...item,
+      jersey: catalogById.get(item.jerseyId)!,
+      totalPrice: priced.unitPrices[i],
+    }));
     body.subtotal = priced.subtotal;
     body.shipping = priced.shipping;
     body.discountAmount = priced.discount;
@@ -453,7 +468,7 @@ export async function POST(request: NextRequest) {
           items: serializeItems(body.items),
           shippingInfo: commonShippingInfo,
           paymentMethod: body.paymentMethod,
-          paymentStatus: body.paymentMethod === 'paypal' ? 'completed' : body.paymentStatus,
+          paymentStatus: body.paymentStatus,
           paypalOrderId: body.paypalOrderId || null,
           bitTransactionId: body.bitTransactionId || null,
           bitSenderDetails: body.bitSenderDetails || null,
