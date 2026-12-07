@@ -25,7 +25,9 @@ import { trackViewItem, trackAddToCart } from '@/lib/analytics-events';
 import { MYSTERY_ACCENT } from '@/lib/mystery-jerseys';
 import { getKitInfo, kitLineParts, kitLabel, formatSizeRange } from '@/lib/kit-line';
 import { getArrivalWindow, formatArrival } from '@/lib/arrival';
-import { STORE } from '@/config/store';
+import { STORE, whatsappUrl } from '@/config/store';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { SITE_URL } from '@/lib/constants';
 import { TrustPoints } from '@/components/trust/TrustPoints';
 import type { Jersey, Size, CartCustomization } from '@/types';
 
@@ -335,6 +337,18 @@ export function ProductPageClient({ productId, initialJersey, initialJerseys }: 
                   : `Every shirt is made and printed after you order. That's what takes ${SHIPPING_POLICY.deliveryTime.min}–${SHIPPING_POLICY.deliveryTime.max} weeks.`}
               </p>
             </div>
+
+            <a
+              href={whatsappUrl(isHe ? `היי, יש לי שאלה על ${title}
+${SITE_URL}/${locale}/product/${jersey.id}` : `Hi, I have a question about ${title}
+${SITE_URL}/${locale}/product/${jersey.id}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="t-label inline-flex items-center gap-2 h-11 text-text underline underline-offset-4 hover:no-underline"
+            >
+              <WhatsAppIcon className="w-5 h-5" />
+              {isHe ? 'שאלה על החולצה? כתבו לנו בוואטסאפ' : 'Question about this shirt? Message us on WhatsApp'}
+            </a>
 
             <TrustPoints locale={locale} compact className="border-t border-border pt-4" />
 
