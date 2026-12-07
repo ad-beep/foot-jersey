@@ -20,6 +20,7 @@ import { BitPayment, type BitSenderDetails } from '@/components/payment/BitPayme
 import { PayPalButton } from '@/components/payment/PayPalButton';
 import { CartLine, ArrivalLine } from '@/components/cart/CartParts';
 import { CartProgress } from '@/components/cart/CartProgress';
+import { CartUpsell } from '@/components/cart/CartUpsell';
 import { CheckoutError, checkoutMessage, kindFromReason, needsHuman, type CheckoutErrorKind } from '@/lib/checkout-errors';
 import { whatsappUrl } from '@/config/store';
 import { TrustPoints } from '@/components/trust/TrustPoints';
@@ -855,6 +856,7 @@ export function CartPageClient() {
             <Link href={`/${locale}/discover`} className="t-label mt-4 inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline">
               {isHe ? 'להמשיך לקנות' : 'Keep shopping'}
             </Link>
+            <CartUpsell items={items} />
           </div>
           <div className="mt-8 lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+24px)]">
             <CheckoutSection isHe={isHe} isRtl={isRtl} split={split} />
