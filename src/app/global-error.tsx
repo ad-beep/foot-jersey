@@ -22,7 +22,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <p>
             <a href="/he" style={a}>דף הבית</a>
             <a href="/en" style={a}>Home (English)</a>
-            <a href="https://wa.me/972584140508" style={a}>WhatsApp</a>
+            <a href="https://wa.me/972544517719" style={a}>WhatsApp</a>
           </p>
         </div>
       </body>

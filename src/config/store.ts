@@ -20,7 +20,7 @@ export const STORE = {
   businessId: null as string | null, // TODO(owner): registered business number
   email: null as string | null, // TODO(owner): public contact email
   phoneDisplay: '058-414-0508' as string | null, // TODO(owner): already shown on the legal pages; confirm it is the public number
-  whatsappE164: '972584140508',
+  whatsappE164: '972544517719',
   instagram: 'https://www.instagram.com/foot_jersey4' as string | null,
   tiktok: 'https://www.tiktok.com/@foot.jerseys4' as string | null,
 

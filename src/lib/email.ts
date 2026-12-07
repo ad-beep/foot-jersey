@@ -505,7 +505,7 @@ export async function sendOrderShippedEmail(opts: {
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
-        <a href="https://wa.me/972584140508" class="cta-button" style="flex:1;text-align:center;">💬 WhatsApp Us</a>
+        <a href="https://wa.me/972544517719" class="cta-button" style="flex:1;text-align:center;">💬 WhatsApp Us</a>
         <a href="https://www.tiktok.com/@foot.jerseys4" class="cta-button" style="flex:1;text-align:center;background:#000;">Follow on TikTok</a>
       </div>
 
