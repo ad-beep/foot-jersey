@@ -18,7 +18,8 @@ import { trackBeginCheckout, trackAddPaymentInfo } from '@/lib/analytics-events'
 import { IL_CITIES } from '@/data/il-cities';
 import { BitPayment, type BitSenderDetails } from '@/components/payment/BitPayment';
 import { PayPalButton } from '@/components/payment/PayPalButton';
-import { CartLine, cartNudge, ArrivalLine } from '@/components/cart/CartParts';
+import { CartLine, ArrivalLine } from '@/components/cart/CartParts';
+import { CartProgress } from '@/components/cart/CartProgress';
 import { CheckoutError, checkoutMessage, kindFromReason, needsHuman, type CheckoutErrorKind } from '@/lib/checkout-errors';
 import { whatsappUrl } from '@/config/store';
 import { TrustPoints } from '@/components/trust/TrustPoints';
@@ -497,7 +498,6 @@ function CheckoutSection({ isHe, isRtl, split }: {
   const field = (err?: string) => `t-body w-full h-12 px-3 bg-bg text-text placeholder:text-text-muted border ${err ? 'border-error' : 'border-border-strong'}`;
   const labelCls = 't-label block text-text mb-1';
   const Err = ({ id, msg }: { id: string; msg?: string }) => (msg ? <p id={id} className="t-meta text-error mt-1">{msg}</p> : null);
-  const nudge = cartNudge(itemCount, isHe);
   const opt = isHe ? '(לא חובה)' : '(optional)';
 
   const input = (
@@ -553,7 +553,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
             <dd><Price value={finalTotal} size="t-price-lg" className="text-text" /></dd>
           </div>
         </dl>
-        {nudge && <p className="t-meta text-text">{nudge}</p>}
+        <CartProgress itemCount={itemCount} isHe={isHe} />
         <ArrivalLine locale={isHe ? 'he' : 'en'} />
         <p className="t-meta text-text-muted">
           {isHe ? 'תשלום ב-Bit, ב-PayPal או בכרטיס. מוצר פגום מוחלף בחינם.' : 'Pay with Bit, PayPal or card. A faulty item is replaced free of charge.'}

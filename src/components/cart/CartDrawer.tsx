@@ -11,7 +11,8 @@ import { Price } from '@/components/ui/price';
 import { summarizeCart } from '@/lib/shipping-split';
 import { PRICES } from '@/lib/constants';
 import { quantityDiscountPercent, quantityDiscountAmount } from '@/lib/quantity-discount';
-import { CartLine, cartNudge } from './CartParts';
+import { CartLine } from './CartParts';
+import { CartProgress } from './CartProgress';
 import type { Dictionary } from '@/i18n/dictionaries';
 import type { CartItem } from '@/types';
 
@@ -34,7 +35,6 @@ export function CartDrawer({ dict: _dict }: CartDrawerProps) {
 
   const split = useMemo(() => summarizeCart(hydrated ? items : []), [items, hydrated]);
   const hasItems = hydrated && items.length > 0;
-  const nudge = cartNudge(split.itemCount, isHe);
   // Same quantity-discount maths as the cart page; codes are checkout-only.
   const qtyPct = quantityDiscountPercent(split.itemCount);
   const qtyOff = quantityDiscountAmount(split.itemCount, split.subtotal);
@@ -85,7 +85,7 @@ export function CartDrawer({ dict: _dict }: CartDrawerProps) {
                     <dd><Price value={total} size="t-price" className="text-text" /></dd>
                   </div>
                 </dl>
-                {nudge && <p className="t-meta text-text">{nudge}</p>}
+                <CartProgress itemCount={split.itemCount} isHe={isHe} />
                 <p className="t-meta text-text-muted">{isHe ? 'קוד הנחה מזינים בקופה.' : 'Discount codes go in at checkout.'}</p>
                 <Link
                   href={`/${locale}/cart`}
