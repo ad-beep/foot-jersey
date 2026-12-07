@@ -14,7 +14,13 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: 'Admin — FootJersey',
   robots: { index: false, follow: false },
+  // Lets Chrome/Edge install the admin as its own desktop app (taskbar icon,
+  // own window). Scoped to /admin so the shop itself is not part of it.
+  manifest: '/admin.webmanifest',
+  icons: { icon: '/admin-app/icon-192.png', apple: '/admin-app/icon-192.png' },
 };
+
+export const viewport = { themeColor: '#0a0a0a' };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
