@@ -1,5 +1,8 @@
 'use client';
 
+import { whatsappUrl } from '@/config/store';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { ProductWall } from './ProductWall';
@@ -106,6 +109,17 @@ export function ListingView({ state, locale, title, description, crumbs, countSt
               >
                 {isHe ? 'ניקוי מסננים' : 'Clear filters'}
               </button>
+              {q && (
+                <a
+                  href={whatsappUrl(isHe ? `היי, חיפשתי "${q}" ולא מצאתי. אפשר לבדוק?` : `Hi, I searched for "${q}" and could not find it. Can you check?`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="t-label inline-flex items-center gap-2 h-11 text-text underline underline-offset-4 hover:no-underline"
+                >
+                  <WhatsAppIcon className="w-5 h-5" />
+                  {isHe ? 'לא מצאתם? נבדוק בשבילכם בוואטסאפ' : "Can't find it? Ask us on WhatsApp"}
+                </a>
+              )}
             </div>
           </div>
         ) : (

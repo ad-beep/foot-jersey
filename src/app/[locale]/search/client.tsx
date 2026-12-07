@@ -1,5 +1,8 @@
 'use client';
 
+import { whatsappUrl } from '@/config/store';
+import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+
 import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -155,6 +158,15 @@ export function SearchPageClient({ initialJerseys }: { initialJerseys: Jersey[] 
             <Link href={`/${locale}/discover`} className="t-label inline-flex items-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4">
               {isHe ? 'לכל החולצות' : 'All shirts'}
             </Link>
+            <a
+              href={whatsappUrl(isHe ? `היי, חיפשתי "${query}" ולא מצאתי. אפשר לבדוק?` : `Hi, I searched for "${query}" and could not find it. Can you check?`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="t-label inline-flex items-center gap-2 h-11 text-text underline underline-offset-4 hover:no-underline"
+            >
+              <WhatsAppIcon className="w-5 h-5" />
+              {isHe ? 'לא מצאתם? נבדוק בשבילכם בוואטסאפ' : "Can't find it? Ask us on WhatsApp"}
+            </a>
           </div>
         </div>
       )}
