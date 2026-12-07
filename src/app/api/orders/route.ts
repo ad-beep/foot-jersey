@@ -4,6 +4,7 @@ import { sendOrderConfirmation, sendBitPendingEmail, sendAdminPaymentAlert } fro
 import { isFirstOrderOnlyCode, hasPreviousOrder } from '@/lib/first-order';
 import { getAdminDb } from '@/lib/firebase-admin';
 import { incrementProductSales } from '@/lib/product-sales';
+import { dispatchToSupplier } from '@/lib/supplier-agent';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { CartItem } from '@/types';
 
@@ -529,6 +530,8 @@ export async function POST(request: NextRequest) {
       incrementProductSales(
         body.items.map((item) => ({ jerseyId: item.jerseyId, quantity: item.quantity })),
       );
+      // Paid: hand the order to the supplier agent (no-op unless configured).
+      dispatchToSupplier(orderDoc.id);
     }
 
     // 4. Send confirmation or pending email

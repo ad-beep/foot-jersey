@@ -4,6 +4,7 @@ import { sendBitApprovedEmail } from '@/lib/email';
 import { requireAdmin } from '@/lib/admin-auth';
 import { writeAuditLog } from '@/lib/audit-log';
 import { incrementProductSales } from '@/lib/product-sales';
+import { dispatchToSupplier } from '@/lib/supplier-agent';
 
 export const runtime = 'nodejs';
 
@@ -74,6 +75,9 @@ export async function POST(request: NextRequest) {
       paymentStatus: 'completed',
       approvedAt: new Date().toISOString(),
     });
+
+    // Bit is paid once approved: hand the order to the supplier agent (no-op unless configured).
+    dispatchToSupplier(orderId);
 
     // Most Wanted sales counter — BIT orders only count as sold once approved here.
     if (Array.isArray(order?.items) && order.items.length > 0) {

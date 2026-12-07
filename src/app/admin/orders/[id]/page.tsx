@@ -54,6 +54,9 @@ interface Order {
   trackingCarrier?: string;
   discountCode?: string | null;
   discountAmount?: number;
+  refundedAmount?: number;
+  refundStatus?: string;
+  supplierDispatch?: { status: string; composer?: string; error?: string; at?: string };
 }
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -64,6 +67,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   shipped:              { label: 'Shipped',        color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
   delivered:            { label: 'Delivered',      color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
   completed:            { label: 'Completed',      color: 'bg-green-500/10 text-green-400 border-green-500/20' },
+  refunded:             { label: 'Refunded',       color: 'bg-gray-500/10 text-gray-300 border-gray-500/20' },
+  payment_denied:       { label: 'Payment denied', color: 'bg-red-500/10 text-red-400 border-red-500/20' },
 };
 
 async function callUpdateStatus(orderId: string, status: string, order?: Order) {
@@ -123,6 +128,37 @@ export default function OrderDetailPage() {
   const [trackingDraft, setTrackingDraft] = useState<{ trackingNumber: string; trackingCarrier: string }>({ trackingNumber: '', trackingCarrier: '' });
   const [trackingSaved, setTrackingSaved] = useState(false);
   const [trackingSaving, setTrackingSaving] = useState(false);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [confirmRefund, setConfirmRefund] = useState(false);
+  const [refundBusy, setRefundBusy] = useState(false);
+  const [refundMsg, setRefundMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function issueRefund() {
+    if (!order) return;
+    setRefundBusy(true);
+    setRefundMsg(null);
+    try {
+      const idToken = await getAuth().currentUser?.getIdToken();
+      const amount = refundAmount.trim() ? parseFloat(refundAmount) : undefined;
+      const res = await fetch('/api/admin/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}) },
+        body: JSON.stringify({ orderId: order.id, amount, reason: refundReason.trim() || undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Refund failed (${res.status})`);
+      setOrder((o) => (o ? { ...o, refundedAmount: data.refundedAmount, refundStatus: data.refundedAmount >= o.total - 0.01 ? 'refunded' : 'partially_refunded' } : o));
+      setRefundMsg({ ok: true, text: `Refunded. PayPal refund id ${data.refundId}` });
+      setRefundAmount('');
+      setRefundReason('');
+    } catch (e) {
+      setRefundMsg({ ok: false, text: e instanceof Error ? e.message : 'Refund failed' });
+    } finally {
+      setRefundBusy(false);
+      setConfirmRefund(false);
+    }
+  }
 
   const orderId_ = order?.id;
   const orderTrackingNumber = order?.trackingNumber;
@@ -547,6 +583,68 @@ export default function OrderDetailPage() {
               <span className="text-white">Total</span>
               <span className="text-cyan-400">₪{order.total}</span>
             </div>
+
+            {order.supplierDispatch && (
+              <div className="flex justify-between text-xs mt-3">
+                <span className="text-gray-600">Supplier request</span>
+                <span className={order.supplierDispatch.status === 'sent' ? 'text-green-400' : order.supplierDispatch.status === 'failed' ? 'text-red-400' : 'text-gray-400'}>
+                  {order.supplierDispatch.status}{order.supplierDispatch.composer ? ` (${order.supplierDispatch.composer})` : ''}{order.supplierDispatch.error ? `: ${order.supplierDispatch.error}` : ''}
+                </span>
+              </div>
+            )}
+
+            {(order.paymentMethod === 'paypal' || order.paymentMethod === 'card') && (() => {
+              const refunded = order.refundedAmount ?? 0;
+              const left = Math.max(0, order.total - refunded);
+              return (
+                <div className="mt-4 pt-3 border-t border-white/5">
+                  <p className="text-[11px] font-bold text-gray-600 uppercase tracking-widest mb-2">Refund via PayPal</p>
+                  {refunded > 0 && (
+                    <p className="text-xs text-amber-400 mb-2">Refunded so far: ₪{refunded.toFixed(2)} of ₪{order.total}</p>
+                  )}
+                  {left > 0.01 ? (
+                    <div className="flex flex-col gap-2">
+                      <input
+                        type="number" min="0" step="0.01" inputMode="decimal"
+                        value={refundAmount}
+                        onChange={(e) => setRefundAmount(e.target.value)}
+                        placeholder={`Amount (blank = full ₪${left.toFixed(2)})`}
+                        className="w-full h-9 px-2.5 text-xs rounded-md bg-white/[0.04] border border-white/8 text-white placeholder-gray-700 focus:outline-none focus:border-red-500/40"
+                      />
+                      <input
+                        type="text" maxLength={255}
+                        value={refundReason}
+                        onChange={(e) => setRefundReason(e.target.value)}
+                        placeholder="Note to customer (optional)"
+                        className="w-full h-9 px-2.5 text-xs rounded-md bg-white/[0.04] border border-white/8 text-white placeholder-gray-700 focus:outline-none focus:border-red-500/40"
+                      />
+                      {!confirmRefund ? (
+                        <button
+                          onClick={() => setConfirmRefund(true)}
+                          className="h-9 px-3 rounded-md bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-bold hover:bg-red-500/20 transition-colors"
+                        >
+                          Refund…
+                        </button>
+                      ) : (
+                        <div className="flex gap-2">
+                          <button
+                            onClick={issueRefund}
+                            disabled={refundBusy}
+                            className="flex-1 h-9 px-3 rounded-md bg-red-500 text-white text-xs font-bold hover:bg-red-600 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                          >
+                            {refundBusy ? <><Loader2 className="w-3 h-3 animate-spin" /> Refunding…</> : `Confirm refund ₪${(refundAmount.trim() ? parseFloat(refundAmount) || 0 : left).toFixed(2)}`}
+                          </button>
+                          <button onClick={() => setConfirmRefund(false)} className="h-9 px-3 rounded-md border border-white/10 text-gray-400 text-xs">Cancel</button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-gray-500">Fully refunded.</p>
+                  )}
+                  {refundMsg && <p className={`text-xs mt-2 ${refundMsg.ok ? 'text-green-400' : 'text-red-400'}`}>{refundMsg.text}</p>}
+                </div>
+              );
+            })()}
           </div>
 
           {/* Tracking */}
