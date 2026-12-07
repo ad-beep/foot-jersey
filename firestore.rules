@@ -113,6 +113,15 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // ── Partner profit share (payouts + settings) ─────────────────────────
+    // Server-only (Admin SDK) — read and written by /api/admin/partner.
+    match /partnerPayouts/{payoutId} {
+      allow read, write: if false;
+    }
+    match /partnerSettings/{partnerId} {
+      allow read, write: if false;
+    }
+
     // ── Product Sales (per-jersey sold-quantity counters) ─────────────────
     // Server-only (Admin SDK) — incremented on paid orders, read by the
     // homepage to rank the Most Wanted carousel.

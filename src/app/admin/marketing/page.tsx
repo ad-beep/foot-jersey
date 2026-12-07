@@ -27,7 +27,6 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { MARKETING_PER_JERSEY } from '@/lib/cost-utils';
 
 interface ExitIntentLead {
   id: string;
@@ -43,11 +42,6 @@ interface AbandonedCart {
   email: string;
   reminderSent?: boolean;
   updatedAt: Timestamp | null;
-}
-
-interface OrderRow {
-  id: string;
-  items: Array<{ quantity?: number }>;
 }
 
 interface MarketingSpend {
@@ -70,10 +64,19 @@ interface RunResult {
   error?: string;
 }
 
+const todayString = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const noonOf = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+};
+
 export default function MarketingPage() {
   const [leads, setLeads] = useState<ExitIntentLead[]>([]);
   const [carts, setCarts] = useState<AbandonedCart[]>([]);
-  const [orders, setOrders] = useState<OrderRow[]>([]);
   const [marketingSpends, setMarketingSpends] = useState<MarketingSpend[]>([]);
   const [env, setEnv] = useState<EnvStatus | null>(null);
   const [envError, setEnvError] = useState<string | null>(null);
@@ -82,6 +85,7 @@ export default function MarketingPage() {
 
   const [spendAmount, setSpendAmount] = useState('');
   const [spendNote, setSpendNote] = useState('');
+  const [spendDate, setSpendDate] = useState(todayString());
   const [spendSaving, setSpendSaving] = useState(false);
 
   // ── Live Firestore subscriptions (admin reads enforced by rules) ────────
@@ -100,15 +104,6 @@ export default function MarketingPage() {
       collection(db, 'abandonedCarts'),
       (snap) => setCarts(snap.docs.map((d) => ({ id: d.id, ...d.data() } as AbandonedCart))),
       (err) => console.error('abandonedCarts subscription error:', err),
-    );
-    return unsub;
-  }, []);
-
-  useEffect(() => {
-    const unsub = onSnapshot(
-      collection(db, 'orders'),
-      (snap) => setOrders(snap.docs.map((d) => ({ id: d.id, ...d.data() } as OrderRow))),
-      (err) => console.error('orders subscription error:', err),
     );
     return unsub;
   }, []);
@@ -167,16 +162,19 @@ export default function MarketingPage() {
     return { pending, reminded };
   }, [carts]);
 
-  const totalJerseys = useMemo(
-    () => orders.reduce((s, o) => s + o.items.reduce((q, i) => q + (i.quantity ?? 1), 0), 0),
-    [orders],
-  );
-
-  const marketingBudget = useMemo(() => {
-    const accrued = totalJerseys * MARKETING_PER_JERSEY;
-    const spent = marketingSpends.reduce((s, e) => s + (e.amount || 0), 0);
-    return { accrued, spent, available: accrued - spent };
-  }, [totalJerseys, marketingSpends]);
+  // Every logged spend comes straight off the profit (dashboard + partner split).
+  const marketingTotals = useMemo(() => {
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+    let all = 0;
+    let thisMonth = 0;
+    for (const e of marketingSpends) {
+      all += e.amount || 0;
+      const t = e.spentAt?.toDate?.().getTime() ?? Date.now();
+      if (t >= monthStart) thisMonth += e.amount || 0;
+    }
+    return { all, thisMonth };
+  }, [marketingSpends]);
 
   const recentLeads = useMemo(() => leads.slice(0, 8), [leads]);
 
@@ -218,10 +216,13 @@ export default function MarketingPage() {
       await addDoc(collection(db, 'marketingSpends'), {
         amount,
         note: spendNote.trim() || '',
-        spentAt: serverTimestamp(),
+        // Today → server time. A past date (e.g. a video paid last week) is
+        // stored at noon that day so it lands in the right week/month.
+        spentAt: spendDate === todayString() ? serverTimestamp() : Timestamp.fromDate(noonOf(spendDate)),
       });
       setSpendAmount('');
       setSpendNote('');
+      setSpendDate(todayString());
     } catch (err) {
       console.error('Failed to log marketing spend:', err);
     } finally {
@@ -257,53 +258,27 @@ export default function MarketingPage() {
         </button>
       </div>
       <p className="text-sm text-gray-500 mb-6">
-        Marketing budget, ad spend, lead engagement, and manual triggers for the email crons.
+        Ad spend, lead engagement, and manual triggers for the email crons.
       </p>
 
-      {/* ── Marketing Budget panel ────────────────────────────────── */}
+      {/* ── Marketing Spend panel ────────────────────────────────── */}
       <div className="rounded-2xl border border-purple-500/20 bg-purple-500/[0.03] p-5 flex flex-col gap-4 mb-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-purple-300/70 mb-1 flex items-center gap-1.5">
-              <Megaphone className="w-3 h-3" /> Marketing Budget
+              <Megaphone className="w-3 h-3" /> Marketing Spend
             </p>
-            <p
-              className={`text-3xl font-extrabold tracking-tight ${
-                marketingBudget.available >= 0 ? 'text-purple-300' : 'text-red-400'
-              }`}
-            >
-              ₪{fmt(marketingBudget.available)}
-            </p>
-            <p className="text-[10px] text-gray-600 mt-1">available to spend on ads</p>
+            <p className="text-3xl font-extrabold tracking-tight text-purple-300">₪{fmt(marketingTotals.thisMonth)}</p>
+            <p className="text-[10px] text-gray-600 mt-1">spent this month</p>
           </div>
           <div className="text-right">
             <p className="text-[10px] text-gray-500">
-              Accrued <span className="text-purple-300 font-bold">₪{fmt(marketingBudget.accrued)}</span>
+              All time <span className="text-orange-300 font-bold">₪{fmt(marketingTotals.all)}</span>
             </p>
-            <p className="text-[10px] text-gray-500 mt-0.5">
-              Spent <span className="text-orange-300 font-bold">₪{fmt(marketingBudget.spent)}</span>
-            </p>
-            <p className="text-[10px] text-gray-700 mt-0.5">
-              ₪{MARKETING_PER_JERSEY}/jersey · {totalJerseys} jerseys
+            <p className="text-[10px] text-gray-700 mt-0.5 max-w-[220px]">
+              Comes straight off the profit, so it&apos;s shared 50/50 with the partner.
             </p>
           </div>
-        </div>
-
-        {/* Progress bar */}
-        <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden">
-          <div
-            className="h-full rounded-full"
-            style={{
-              width: `${Math.min(
-                100,
-                marketingBudget.accrued > 0 ? (marketingBudget.spent / marketingBudget.accrued) * 100 : 0,
-              )}%`,
-              background:
-                marketingBudget.available >= 0
-                  ? 'linear-gradient(90deg,#a855f7,#c084fc)'
-                  : 'linear-gradient(90deg,#dc2626,#f87171)',
-            }}
-          />
         </div>
 
         {/* Log new spend */}
@@ -318,6 +293,16 @@ export default function MarketingPage() {
               onChange={(e) => setSpendAmount(e.target.value)}
               placeholder="100"
               className="w-24 px-3 py-2 text-sm rounded-lg border border-white/10 bg-white/[0.04] text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-[9px] text-gray-600 uppercase tracking-wider">Date paid</label>
+            <input
+              type="date"
+              value={spendDate}
+              max={todayString()}
+              onChange={(e) => setSpendDate(e.target.value || todayString())}
+              className="px-3 py-2 text-sm rounded-lg border border-white/10 bg-white/[0.04] text-white [color-scheme:dark] focus:outline-none focus:border-purple-500/50"
             />
           </div>
           <div className="flex flex-col gap-1 flex-1 min-w-[140px]">

@@ -8,7 +8,7 @@ import { getAuth } from 'firebase/auth';
 import { db } from '@/lib/firebase';
 import { writeAuditLogClient } from '@/lib/audit-log-client';
 import { Loader2, ArrowLeft, Copy, Check, Truck, CheckCircle2, Trash2, PackageCheck, CheckCircle, XCircle } from 'lucide-react';
-import { calcOrderCost, MARKETING_PER_JERSEY, type ProductInfo } from '@/lib/cost-utils';
+import { calcOrderCost, USD_TO_ILS, type ProductInfo } from '@/lib/cost-utils';
 
 interface OrderItem {
   jerseyId: string;
@@ -613,12 +613,12 @@ export default function OrderDetailPage() {
                         <p className="text-xs font-bold text-white mb-2 truncate">{item.teamName || detail.displayType}</p>
                         <div className="flex justify-between text-xs mb-1">
                           <span className="text-gray-500">{detail.displayType} material</span>
-                          <span className="text-gray-300">${detail.baseCostUSD} = ₪{fmtN(detail.baseCostUSD * 3.4)}</span>
+                          <span className="text-gray-300">${detail.baseCostUSD} = ₪{fmtN(detail.baseCostUSD * USD_TO_ILS)}</span>
                         </div>
                         {detail.addOnLines.map((line, j) => (
                           <div key={j} className="flex justify-between text-xs mb-1">
                             <span className="text-gray-500">{line.split(':')[0]}</span>
-                            <span className="text-gray-300">{line.split(':')[1]?.trim()} = ₪{fmtN(parseFloat(line.match(/\$(\d+)/)?.[1] || '0') * 3.4)}</span>
+                            <span className="text-gray-300">{line.split(':')[1]?.trim()} = ₪{fmtN(parseFloat(line.match(/\$(\d+)/)?.[1] || '0') * USD_TO_ILS)}</span>
                           </div>
                         ))}
                         {detail.quantity > 1 && (
@@ -647,7 +647,6 @@ export default function OrderDetailPage() {
                       value: cost.shippingFree ? '₪0' : `₪${fmtN(cost.shippingCostILS)}`,
                       color: cost.shippingFree ? 'text-green-400' : 'text-gray-300',
                     },
-                    { label: `Marketing (${cost.totalJerseys} × ₪${MARKETING_PER_JERSEY})`, value: `₪${fmtN(cost.marketingILS)}`, color: 'text-gray-300' },
                     ...(cost.paypalCommissionILS > 0
                       ? [{ label: 'PayPal commission (5%)', value: `₪${fmtN(cost.paypalCommissionILS)}`, color: 'text-gray-300' }]
                       : []),

@@ -1,11 +1,19 @@
 // ─── Owner cost calculation utilities ────────────────────────────────────────
 // Used by admin dashboard and order detail page to calculate profit/cost.
+// Marketing is NOT a per-order cost: actual ad spend is logged on the
+// Marketing page (marketingSpends) and subtracted from profit per period.
 
-export const USD_TO_ILS = 3.0;
-export const MARKETING_PER_JERSEY = 15;   // ₪15 per jersey sold (paid to marketing person)
+// Flat on purpose: covers PayPal's conversion rate and transfer fees, so it
+// doesn't need adjusting as the market rate moves (~3.28 in Dec 2026).
+export const USD_TO_ILS = 3.5;
 export const PAYPAL_RATE = 0.05;           // 5% PayPal commission
 export const SHIPPING_COST_USD = 5;        // $5 per order
 export const FREE_SHIPPING_MIN_ITEMS = 3;  // Free shipping when ≥3 jerseys ordered
+
+// Card payments are PayPal guest checkout, so they pay the PayPal fee too.
+export function paidThroughPayPal(paymentMethod: string): boolean {
+  return paymentMethod === 'paypal' || paymentMethod === 'card';
+}
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface CostItem {
@@ -107,11 +115,10 @@ export function getItemCostDetail(item: CostItem, productMap: Map<string, Produc
 export interface OrderCostSummary {
   itemDetails: ItemCostDetail[];
   productCostILS: number;     // sum of all item material+addon costs
-  shippingCostILS: number;    // $5 × 3.4 if <3 jerseys, else 0
+  shippingCostILS: number;    // $5 × USD_TO_ILS if <3 jerseys, else 0
   shippingFree: boolean;
   totalJerseys: number;
-  marketingILS: number;       // totalJerseys × MARKETING_PER_JERSEY
-  paypalCommissionILS: number; // 5% of order total if PayPal, else 0
+  paypalCommissionILS: number; // 5% of order total if PayPal or card, else 0
   totalCostILS: number;
   revenueILS: number;         // order.total (what customer paid)
   profitILS: number;
@@ -130,10 +137,9 @@ export function calcOrderCost(
   const shippingFree = totalJerseys >= FREE_SHIPPING_MIN_ITEMS;
   const shippingCostILS = shippingFree ? 0 : SHIPPING_COST_USD * USD_TO_ILS;
 
-  const marketingILS = totalJerseys * MARKETING_PER_JERSEY;
-  const paypalCommissionILS = paymentMethod === 'paypal' ? orderTotal * PAYPAL_RATE : 0;
+  const paypalCommissionILS = paidThroughPayPal(paymentMethod) ? orderTotal * PAYPAL_RATE : 0;
 
-  const totalCostILS = productCostILS + shippingCostILS + marketingILS + paypalCommissionILS;
+  const totalCostILS = productCostILS + shippingCostILS + paypalCommissionILS;
   const profitILS = orderTotal - totalCostILS;
 
   return {
@@ -142,7 +148,6 @@ export function calcOrderCost(
     shippingCostILS,
     shippingFree,
     totalJerseys,
-    marketingILS,
     paypalCommissionILS,
     totalCostILS,
     revenueILS: orderTotal,

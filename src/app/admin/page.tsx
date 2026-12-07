@@ -7,8 +7,8 @@ import { Loader2, TrendingUp, ShoppingBag, Monitor, ChevronLeft, ChevronRight } 
 import { getAuth } from 'firebase/auth';
 import {
   USD_TO_ILS,
-  MARKETING_PER_JERSEY,
   PAYPAL_RATE,
+  paidThroughPayPal,
   SHIPPING_COST_USD,
   FREE_SHIPPING_MIN_ITEMS,
   getItemCostDetail,
@@ -39,6 +39,12 @@ interface Order {
   paymentMethod: string;
   status: string;
   createdAt: Timestamp | null;
+}
+
+interface MarketingSpend {
+  id: string;
+  amount: number;
+  spentAt: Timestamp | null;
 }
 
 type ViewMode = 'all' | 'month' | 'week';
@@ -177,6 +183,7 @@ export default function AdminDashboard() {
   const [monthOffset, setMonthOffset] = useState(0);
   const [visits, setVisits] = useState<number | null>(null);
   const [orphanedCount, setOrphanedCount] = useState<number>(0);
+  const [marketingSpends, setMarketingSpends] = useState<MarketingSpend[]>([]);
 
   useEffect(() => {
     const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
@@ -184,6 +191,16 @@ export default function AdminDashboard() {
       setOrders(snap.docs.map((d) => ({ id: d.id, ...d.data() } as Order)));
       setLoading(false);
     });
+  }, []);
+
+  // Real ad spend (logged on the Marketing page) — subtracted from profit.
+  useEffect(() => {
+    const q = query(collection(db, 'marketingSpends'), orderBy('spentAt', 'desc'));
+    return onSnapshot(
+      q,
+      (snap) => setMarketingSpends(snap.docs.map((d) => ({ id: d.id, ...d.data() } as MarketingSpend))),
+      (err) => console.error('marketingSpends subscription error:', err),
+    );
   }, []);
 
   useEffect(() => {
@@ -243,23 +260,24 @@ export default function AdminDashboard() {
     return new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
   }, [monthOffset]);
 
-  const filteredOrders = useMemo(() => {
-    if (viewMode === 'all') return orders;
+  // Is a date inside the active scope? Shared by orders and marketing spend.
+  const inScope = useMemo(() => {
+    if (viewMode === 'all') return (_d: Date | null) => true;
     if (viewMode === 'week') {
       const cutoff = Date.now() - 7 * 86400000;
-      return orders.filter((o) => {
-        const t = orderDate(o)?.getTime();
-        return t != null && t >= cutoff;
-      });
+      return (d: Date | null) => d != null && d.getTime() >= cutoff;
     }
-    // month
     const start = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth(), 1).getTime();
     const end = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth() + 1, 1).getTime();
-    return orders.filter((o) => {
-      const t = orderDate(o)?.getTime();
-      return t != null && t >= start && t < end;
-    });
-  }, [orders, viewMode, monthAnchor]);
+    return (d: Date | null) => d != null && d.getTime() >= start && d.getTime() < end;
+  }, [viewMode, monthAnchor]);
+
+  const filteredOrders = useMemo(() => orders.filter((o) => inScope(orderDate(o))), [orders, inScope]);
+  const scopedSpends = useMemo(
+    // A spend still being written has no server timestamp yet — count it as now.
+    () => marketingSpends.filter((m) => inScope(m.spentAt?.toDate?.() ?? new Date())),
+    [marketingSpends, inScope],
+  );
 
   const scopeLabel =
     viewMode === 'all'
@@ -272,7 +290,7 @@ export default function AdminDashboard() {
   const metrics = useMemo(() => {
     const totalOrders = filteredOrders.length;
     const totalRevenue = filteredOrders.reduce((s, o) => s + (o.total || 0), 0);
-    const paypalRevenue = filteredOrders.filter((o) => o.paymentMethod === 'paypal').reduce((s, o) => s + (o.total || 0), 0);
+    const paypalRevenue = filteredOrders.filter((o) => paidThroughPayPal(o.paymentMethod)).reduce((s, o) => s + (o.total || 0), 0);
     const bitRevenue = filteredOrders.filter((o) => o.paymentMethod === 'bit').reduce((s, o) => s + (o.total || 0), 0);
 
     let productCostILS = 0;
@@ -289,13 +307,13 @@ export default function AdminDashboard() {
       }
     }
 
-    const marketingILS = totalJerseys * MARKETING_PER_JERSEY;
+    const marketingILS = scopedSpends.reduce((s, m) => s + (m.amount || 0), 0);
     const paypalCommissionILS = paypalRevenue * PAYPAL_RATE;
     const totalCostILS = productCostILS + shippingCostILS + marketingILS + paypalCommissionILS;
     const totalProfit = totalRevenue - totalCostILS;
 
     return { totalOrders, totalRevenue, totalProfit, totalJerseys, paypalRevenue, bitRevenue, productCostILS, shippingCostILS, marketingILS, paypalCommissionILS, totalCostILS };
-  }, [filteredOrders, productMap]);
+  }, [filteredOrders, scopedSpends, productMap]);
 
   // ─── Per-type material cost breakdown ──────────────────────
   const costByType = useMemo(() => {
@@ -370,7 +388,7 @@ export default function AdminDashboard() {
   const costBars = [
     { label: 'Products',    value: metrics.productCostILS,     color: '#ef4444' },
     { label: 'Shipping',    value: metrics.shippingCostILS,    color: '#f97316' },
-    { label: 'Ad Budget',   value: metrics.marketingILS,       color: '#a855f7' },
+    { label: 'Marketing',   value: metrics.marketingILS,       color: '#a855f7' },
     { label: 'PayPal 5%',   value: metrics.paypalCommissionILS,color: '#3b82f6' },
   ];
   const maxBarVal = Math.max(...costBars.map((b) => b.value), 1);
@@ -481,7 +499,7 @@ export default function AdminDashboard() {
             <p className="text-[9px] font-semibold uppercase tracking-widest text-gray-700 mb-3">Payment Breakdown</p>
             <div className="flex gap-2">
               <div className="flex-1 p-3 rounded-xl border border-white/7 bg-white/[0.02]">
-                <p className="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1">PayPal</p>
+                <p className="text-[10px] font-bold text-blue-400 uppercase tracking-wider mb-1">PayPal &amp; card</p>
                 <p className="text-base font-extrabold text-white">₪{fmt(metrics.paypalRevenue)}</p>
                 <p className="text-[10px] text-gray-600 mt-0.5">{metrics.totalRevenue > 0 ? Math.round((metrics.paypalRevenue / metrics.totalRevenue) * 100) : 0}%</p>
               </div>
@@ -548,7 +566,7 @@ export default function AdminDashboard() {
           <div className="flex flex-col gap-0">
             {[
               { dot: '#f97316', label: `Shipping ($${SHIPPING_COST_USD} × paid orders)`, value: metrics.shippingCostILS },
-              { dot: '#a855f7', label: `Ad Budget (${metrics.totalJerseys} jerseys × ₪${MARKETING_PER_JERSEY})`, value: metrics.marketingILS },
+              { dot: '#a855f7', label: `Marketing spend (${scopedSpends.length} logged)`, value: metrics.marketingILS },
               { dot: '#3b82f6', label: 'PayPal Commission (5%)', value: metrics.paypalCommissionILS },
             ].map((row) => (
               <div key={row.label} className="flex justify-between items-center py-2 border-b border-white/[0.04] last:border-0">
