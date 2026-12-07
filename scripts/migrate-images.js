@@ -28,7 +28,7 @@ const path = require('path');
 const BUCKET          = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET; // e.g. footjersey-9b9d0.firebasestorage.app
 const SHEET_ID        = process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
 const SHEET_NAME      = 'Jerseys';
-const JSON_FILE       = path.join(__dirname, '..', 'sporthub_full.json');
+const JSON_FILE       = path.join(__dirname, 'data', 'sporthub_full.json');
 const PROGRESS_FILE   = path.join(__dirname, 'migration-progress.json');
 const MAP_FILE        = path.join(__dirname, 'migration-map.json');
 

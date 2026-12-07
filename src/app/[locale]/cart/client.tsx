@@ -236,6 +236,12 @@ function CheckoutSection({ isHe, isRtl, split }: {
   // and round to avoid floating-point display artifacts (e.g. 119.99999)
   const finalTotal = Math.max(0, Math.round((subtotal + shippingCost - discountAmount) * 100) / 100);
 
+  // The cart lines the server prices from (it never trusts our totals).
+  const pricingLines = useMemo(
+    () => items.map((i) => ({ jerseyId: i.jerseyId, quantity: i.quantity, customization: i.customization })),
+    [items]
+  );
+
   const applyDiscount = async () => {
     if (!discountCode.trim()) return;
     setDiscountError('');
@@ -429,6 +435,8 @@ function CheckoutSection({ isHe, isRtl, split }: {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          items: pricingLines,
+          discountCode: effectiveCode,
           amount: finalTotal.toFixed(2),
           preferCard: true,
           returnUrl: `${window.location.origin}/${locale}/cart`,
@@ -441,7 +449,10 @@ function CheckoutSection({ isHe, isRtl, split }: {
           },
         }),
       });
-      if (!res.ok) throw new Error('Failed to create card order');
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(res.status === 409 && typeof d.error === 'string' ? d.error : 'Failed to create card order');
+      }
       const data = await res.json();
       if (!data.approveUrl) throw new Error('No payment approval URL');
       window.location.href = data.approveUrl;
@@ -451,7 +462,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
       setSubmitting(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, items, subtotal, shippingCost, discountApplied, discountAmount, effectiveCode, finalTotal, sameAsBilling, locale, isHe]);
+  }, [form, items, pricingLines, subtotal, shippingCost, discountApplied, discountAmount, effectiveCode, finalTotal, sameAsBilling, locale, isHe]);
 
   // Official PayPal button success → save as a `paypal` order, then confirm.
   const handlePayPalSuccess = useCallback(async (paypalOrderId: string) => {
@@ -698,6 +709,8 @@ function CheckoutSection({ isHe, isRtl, split }: {
             <div className={submitting ? 'opacity-50 pointer-events-none' : ''}>
               <PayPalButton
                 amount={finalTotal}
+                items={pricingLines}
+                discountCode={effectiveCode}
                 isHe={isHe}
                 shippingAddress={{
                   firstName: form.firstName, lastName: form.lastName,

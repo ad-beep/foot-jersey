@@ -25,9 +25,35 @@ export async function GET(
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
     const data = snap.data()!;
-    // Serialize the createdAt Timestamp to millis so the client can format it.
-    const createdAt = data.createdAt?.toMillis?.() ?? null;
-    return NextResponse.json({ order: { id: snap.id, ...data, createdAt } });
+    const ship = data.shippingInfo ?? {};
+    // Only what the confirmation page shows. Phone, notes, billing address,
+    // payment-provider IDs, card details and Bit sender details stay server-side
+    // so a leaked confirmation link exposes as little as possible.
+    const order = {
+      id: snap.id,
+      orderNumber: data.orderNumber ?? null,
+      items: data.items ?? [],
+      shippingInfo: {
+        name: ship.name ?? '',
+        email: ship.email ?? '',
+        street: ship.street ?? '',
+        city: ship.city ?? '',
+        zip: ship.zip ?? '',
+        country: ship.country ?? '',
+      },
+      paymentMethod: data.paymentMethod ?? '',
+      paymentStatus: data.paymentStatus ?? '',
+      subtotal: data.subtotal ?? 0,
+      shipping: data.shipping ?? 0,
+      discountAmount: data.discountAmount ?? 0,
+      discountCode: data.discountCode ?? null,
+      total: data.total ?? 0,
+      currency: data.currency ?? 'ILS',
+      status: data.status ?? '',
+      // Serialize the createdAt Timestamp to millis so the client can format it.
+      createdAt: data.createdAt?.toMillis?.() ?? null,
+    };
+    return NextResponse.json({ order });
   } catch (err) {
     console.error('[orders/[id]] error:', err);
     return NextResponse.json({ error: 'Failed' }, { status: 500 });

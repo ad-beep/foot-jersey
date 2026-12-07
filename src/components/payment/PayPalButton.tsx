@@ -15,8 +15,18 @@ interface ShippingAddress {
   email: string;
 }
 
+/** What the server needs to price the cart itself (it never trusts `amount`). */
+export interface PayPalCartLine {
+  jerseyId: string;
+  quantity: number;
+  customization: unknown;
+}
+
 export interface PayPalButtonProps {
+  /** The total the shopper sees; the server rejects the order if its own total differs. */
   amount: number;
+  items: PayPalCartLine[];
+  discountCode?: string;
   isHe: boolean;
   shippingAddress?: ShippingAddress;
   /** Run form validation before opening PayPal. Return false to abort. */
@@ -37,6 +47,8 @@ const VALIDATION_ABORT = 'validation_abort';
  */
 export function PayPalButton({
   amount,
+  items,
+  discountCode,
   isHe,
   shippingAddress,
   onValidate,
@@ -44,6 +56,9 @@ export function PayPalButton({
   onError,
 }: PayPalButtonProps) {
   const isCapturing = useRef(false);
+  // Server-provided reason the order couldn't be created (e.g. prices changed),
+  // shown instead of the generic failure message.
+  const createError = useRef<string | null>(null);
 
   const handleCreateOrder = useCallback(async () => {
     if (onValidate && !onValidate()) {
@@ -53,11 +68,16 @@ export function PayPalButton({
     const res = await fetch('/api/paypal/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: amount.toFixed(2), shippingAddress }),
+      body: JSON.stringify({ items, discountCode, amount: amount.toFixed(2), shippingAddress }),
     });
-    if (!res.ok) throw new Error('create_failed');
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      createError.current = typeof d.error === 'string' && res.status === 409 ? d.error : null;
+      throw new Error('create_failed');
+    }
+    createError.current = null;
     return (await res.json()).orderId;
-  }, [amount, shippingAddress, onValidate]);
+  }, [amount, items, discountCode, shippingAddress, onValidate]);
 
   const handleApprove = useCallback(
     async (data: { orderID: string }) => {
@@ -84,6 +104,11 @@ export function PayPalButton({
   const handleErr = useCallback(
     (err: Record<string, unknown>) => {
       if ((err?.message as string) === VALIDATION_ABORT) return; // expected abort
+      if (createError.current) {
+        onError(createError.current);
+        createError.current = null;
+        return;
+      }
       onError(isHe ? 'התשלום נכשל, נסה שוב' : 'Payment failed, please try again');
     },
     [onError, isHe]

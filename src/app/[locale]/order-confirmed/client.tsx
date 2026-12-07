@@ -35,13 +35,11 @@ interface Order {
   items: OrderItem[];
   shippingInfo: {
     name: string;
-    phone: string;
     email: string;
     street: string;
     city: string;
     zip: string;
     country: string;
-    notes?: string;
   };
   paymentMethod: string;
   paymentStatus: string;

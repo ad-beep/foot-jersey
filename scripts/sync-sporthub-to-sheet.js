@@ -68,7 +68,7 @@ async function main() {
   console.log('=== Sync Sporthub → Google Sheets ===\n');
 
   // Load new sporthub JSON
-  const sporthub = require('../sporthub_full.json');
+  const sporthub = require('./data/sporthub_full.json');
   const newProducts = Array.isArray(sporthub) ? sporthub : Object.values(sporthub);
   console.log(`Loaded ${newProducts.length} products from sporthub_full.json`);
 

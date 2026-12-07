@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { fetchJerseys } from '@/lib/google-sheets';
+import { lookupDiscountCode } from '@/lib/discount-codes';
+import { priceCart, PRICE_TOLERANCE, type CodeDiscount } from '@/lib/order-pricing';
+
+export const runtime = 'nodejs';
 
 const PAYPAL_API_BASE = 'https://api.paypal.com';
 
@@ -55,24 +60,49 @@ function resolveCountryCode(countryInput: string | undefined): string {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { amount, returnUrl, cancelUrl, shippingAddress, preferCard } = body;
+    const { items, discountCode, amount, returnUrl, cancelUrl, shippingAddress, preferCard } = body;
 
-    const parsedAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    // The charge is computed here from the catalogue — never taken from the
+    // browser. `amount` is only the total the shopper saw, used to detect a
+    // stale cart so we never charge something different from what was shown.
+    if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
+      return NextResponse.json({ error: 'Cart is empty or invalid' }, { status: 400 });
+    }
 
-    // Sanity-check: must be a positive number within a reasonable cart range.
-    // Minimum ₪1 (single item discount edge case), maximum ₪50,000 (bulk order cap).
-    if (
-      !parsedAmount ||
-      typeof parsedAmount !== 'number' ||
-      isNaN(parsedAmount) ||
-      parsedAmount <= 0 ||
-      parsedAmount > 50000
-    ) {
+    let code: CodeDiscount | null = null;
+    if (typeof discountCode === 'string' && discountCode.trim()) {
+      code = await lookupDiscountCode(discountCode);
+      if (!code) {
+        return NextResponse.json(
+          { error: 'Discount code is no longer valid. Please remove it and try again.', reason: 'invalid_code' },
+          { status: 409 }
+        );
+      }
+    }
+
+    const catalog = await fetchJerseys();
+    const priced = priceCart(items, catalog, code);
+    if (priced.unknownIds.length > 0) {
       return NextResponse.json(
-        { error: 'Invalid amount provided' },
-        { status: 400 }
+        { error: 'Some items in your cart are no longer available. Please refresh your cart.', reason: 'unknown_items' },
+        { status: 409 }
       );
     }
+
+    const shownAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
+    if (typeof shownAmount === 'number' && Number.isFinite(shownAmount) &&
+        Math.abs(shownAmount - priced.total) > PRICE_TOLERANCE) {
+      console.warn(`[create-order] Cart total changed: shown ${shownAmount}, server ${priced.total}`);
+      return NextResponse.json(
+        { error: 'Prices in your cart have changed. Please refresh the page and try again.', reason: 'price_changed', total: priced.total },
+        { status: 409 }
+      );
+    }
+
+    if (priced.total <= 0 || priced.total > 50000) {
+      return NextResponse.json({ error: 'Invalid order total' }, { status: 400 });
+    }
+    const parsedAmount = priced.total;
 
     const accessToken = await getPayPalAccessToken();
 

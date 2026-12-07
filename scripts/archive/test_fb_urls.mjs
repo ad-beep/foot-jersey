@@ -49,4 +49,4 @@ async function worker() {
 await Promise.all(Array.from({ length: CONC }, worker));
 console.log(`OK: ${ok}, BROKEN: ${bad}`);
 for (const b of badList.slice(0, 10)) console.log(`row ${b.row} [${b.status}] ${b.id} ${b.name} :: ${b.url.slice(0, 110)}`);
-if (badList.length) fs.writeFileSync("_fb_broken.json", JSON.stringify(badList, null, 1));
+if (badList.length) fs.writeFileSync("scripts/data/fb_broken.json", JSON.stringify(badList, null, 1));

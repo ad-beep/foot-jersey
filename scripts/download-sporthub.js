@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const STORE = 'sporthub-5658.myshopify.com';
-const OUT   = path.join(__dirname, '..', 'sporthub_full.json');
+const OUT   = path.join(__dirname, 'data', 'sporthub_full.json');
 
 function get(url) {
   return new Promise((resolve, reject) => {

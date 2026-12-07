@@ -192,6 +192,8 @@ export async function POST(request: NextRequest) {
   let resolvedFundingSource: 'card' | 'paypal' | null = null;
   let resolvedCardBrand: string | null = null;
   let resolvedCardLast4: string | null = null;
+  // What PayPal actually captured (ILS). Checked against the server total below.
+  let capturedAmount: number | null = null;
 
   try {
     const body = (await request.json()) as OrderData;
@@ -241,6 +243,7 @@ export async function POST(request: NextRequest) {
           resolvedFundingSource = (data.fundingSource as 'card' | 'paypal' | null) ?? null;
           resolvedCardBrand = (data.cardBrand as string | null) ?? null;
           resolvedCardLast4 = (data.cardLast4 as string | null) ?? null;
+          capturedAmount = typeof data.capturedAmount === 'number' ? data.capturedAmount : null;
           return 'claimed';
         });
 
@@ -276,10 +279,10 @@ export async function POST(request: NextRequest) {
               resolvedFundingSource = ps.card ? 'card' : ps.paypal ? 'paypal' : null;
               resolvedCardBrand = ps.card?.brand ?? null;
               resolvedCardLast4 = ps.card?.last_digits ?? null;
+              capturedAmount = parseFloat(
+                paypalOrder.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ?? '0'
+              );
               try {
-                const capturedAmount = parseFloat(
-                  paypalOrder.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ?? '0'
-                );
                 await db.collection('capturedPayments').doc(body.paypalOrderId!).set({
                   paypalOrderId: body.paypalOrderId,
                   payerId: paypalOrder.payer?.email_address || '',
@@ -339,161 +342,70 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ── Server-side price validation ─────────────────────────────────────────
-    // Price mismatches are logged but never block an order — stale cart prices
-    // from a recent price update are the most common cause of drift. Only structural
-    // shipment-leg mismatches are fatal (those are bugs, not cache timing).
-    try {
-      const { fetchJerseys } = await import('@/lib/google-sheets');
-      const { calculateCustomizationPrice } = await import('@/lib/utils');
+    // ── Server-side pricing ──────────────────────────────────────────────────
+    // The order is priced from the catalogue, never from the browser. For
+    // PayPal/card the captured amount must cover this total; any throw below
+    // after capture alerts the admin to refund/reconcile (no order is saved).
+    const { fetchJerseys } = await import('@/lib/google-sheets');
+    const { lookupDiscountCode } = await import('@/lib/discount-codes');
+    const { priceCart, PRICE_TOLERANCE } = await import('@/lib/order-pricing');
 
-      const catalogJerseys = await fetchJerseys();
-
-      for (const item of body.items) {
-        const jersey = catalogJerseys.find((j) => j.id === item.jerseyId);
-        if (!jersey) {
-          console.warn(`[orders] Product not found in catalog: ${item.jerseyId}`);
-          continue;
-        }
-
-        const isMystery = jersey.type === 'mystery';
-        const playerVersionAllowed = jersey.type === 'regular' || jersey.type === 'world_cup';
-        const extras = calculateCustomizationPrice({
-          hasNameNumber: !!(item.customization?.customName || item.customization?.customNumber),
-          hasPatch: !!item.customization?.hasPatch,
-          hasPants: !!item.customization?.hasPants,
-          isPlayerVersion: !isMystery && playerVersionAllowed && !!item.customization?.isPlayerVersion,
-        });
-
-        const expectedItemPrice = jersey.price + extras;
-        if (item.totalPrice !== expectedItemPrice) {
-          console.warn(`[orders] Price drift for ${item.jerseyId}: client ${item.totalPrice}, server ${expectedItemPrice} (base=${jersey.price} extras=${extras})`);
-        }
+    let codeTerms = null;
+    if (body.discountCode) {
+      codeTerms = await lookupDiscountCode(body.discountCode);
+      if (!codeTerms) {
+        throw new Error('Discount code is no longer valid. Please remove it and try again.');
       }
-
-      // Rehydrate items so the shipping calculator sees jersey data.
-      const { summarizeCart } = await import('@/lib/shipping-split');
-      const hydratedItems = body.items.map((item) => {
-        const j = catalogJerseys.find((c) => c.id === item.jerseyId);
-        return j ? { ...item, jersey: j } : item;
-      });
-      const serverSummary = summarizeCart(hydratedItems);
-      const computedTotal =
-        serverSummary.subtotal + serverSummary.shipping - (body.discountAmount || 0);
-
-      if (Math.abs(computedTotal - body.total) > 1) {
-        console.warn(`[orders] Total drift: client ${body.total}, server ${computedTotal}`);
-      }
-
-      // Automatic quantity-discount sanity check. When NO code is present, the
-      // only legitimate discount is the volume ladder; flag if the client claims
-      // more than that. (Warn only — like the price drift above; orders are
-      // reviewed by hand, and a code-based discount is validated separately.)
-      if (!body.discountCode) {
-        const { quantityDiscountAmount } = await import('@/lib/quantity-discount');
-        const serverQtyDiscount = quantityDiscountAmount(serverSummary.itemCount, serverSummary.subtotal);
-        if ((body.discountAmount || 0) > serverQtyDiscount + 1) {
-          console.warn(`[orders] Quantity-discount drift: client ${body.discountAmount}, server max ${serverQtyDiscount} (items=${serverSummary.itemCount})`);
-        }
-      }
-    } catch (priceCheckErr) {
-      // Re-throw structural errors; price-drift warnings never reach here.
-      throw priceCheckErr;
     }
 
-    // ── Re-validate discount code at order time ──────────────────────────────
-    if (body.discountCode) {
-      try {
-        const auth = getSheetsAuth();
-        const sheets = google.sheets({ version: 'v4', auth });
-        const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID;
-        if (spreadsheetId) {
-          const discountRes = await sheets.spreadsheets.values.get({
-            spreadsheetId,
-            range: 'DiscountCodes!A:I',
-          });
-          const rows = discountRes.data.values;
-          const normalizedCode = body.discountCode.toUpperCase().trim();
-          const rowIndex = rows
-            ? rows.findIndex((r, i) => i > 0 && r[0]?.toUpperCase().trim() === normalizedCode)
-            : -1;
+    const catalogJerseys = await fetchJerseys();
+    const priced = priceCart(body.items, catalogJerseys, codeTerms);
 
-          if (rowIndex === -1) {
-            throw new Error('Discount code is no longer valid. Please remove it and try again.');
-          }
+    if (priced.unknownIds.length > 0) {
+      throw new Error(`Cart contains unknown or invalid items: ${priced.unknownIds.join(', ')}`);
+    }
+    if (codeTerms && priced.belowCodeMinimum) {
+      throw new Error('Discount code minimum order requirement not met.');
+    }
 
-          const row = rows![rowIndex];
-          const maxUses = parseInt(row[4]) || 0;
-          const sheetsUses = parseInt(row[5]) || 0;
-          const expiryDate = row[6];
-          const isActive = row[7]?.toLowerCase() !== 'false';
-
-          let firestoreUses = 0;
-          try {
-            const usageSnap = await db.collection('discountUsage').doc(normalizedCode).get();
-            if (usageSnap.exists) firestoreUses = (usageSnap.data()?.count as number) || 0;
-          } catch { /* fall back to Sheets count */ }
-          const currentUses = Math.max(sheetsUses, firestoreUses);
-
-          const codeInvalid =
-            !isActive ||
-            (expiryDate && new Date(expiryDate) < new Date()) ||
-            (maxUses > 0 && currentUses >= maxUses);
-
-          if (codeInvalid) {
-            throw new Error('Discount code is no longer valid. Please remove it and try again.');
-          }
-
-          // ── Server-side discount amount validation ───────────────────
-          // Recompute the discount amount from the sheet data and verify it
-          // matches what the client sent. Prevents discount amount manipulation.
-          const discountType = row[1]; // 'percentage' or 'fixed'
-          const discountValue = parseFloat(row[2]) || 0;
-          const minOrder = parseFloat(row[3]) || 0;
-
-          // Compute subtotal the same way the price-check block above did
-          const serverComputedSubtotal = body.items.reduce(
-            (sum, item) => sum + item.totalPrice * item.quantity,
-            0
-          );
-
-          if (minOrder > 0 && serverComputedSubtotal < minOrder) {
-            throw new Error('Discount code minimum order requirement not met.');
-          }
-
-          let serverDiscountAmount: number;
-          if (discountType === 'percentage') {
-            serverDiscountAmount = Math.floor((serverComputedSubtotal * discountValue) / 100);
-          } else {
-            serverDiscountAmount = discountValue;
-          }
-          serverDiscountAmount = Math.min(serverDiscountAmount, serverComputedSubtotal);
-
-          const clientDiscountAmount = body.discountAmount || 0;
-          if (Math.abs(clientDiscountAmount - serverDiscountAmount) > 1) {
-            console.warn(
-              `Discount amount mismatch: client sent ${clientDiscountAmount}, server computed ${serverDiscountAmount} for code ${body.discountCode}`
-            );
-            throw new Error('Discount amount mismatch. Please refresh and try again.');
-          }
-
-          // ── First-order-only guard (defense-in-depth, observability only) ──
-          // The /api/discounts/validate gate already blocks first-order-only
-          // codes for returning customers BEFORE payment, so a discounted order
-          // should never reach here. If one does, we only WARN — we must not
-          // reject or refund, because PayPal/card funds are already captured at
-          // this point (see capture block above) and the catch handler does not
-          // auto-refund. The real enforcement is the pre-payment validate call.
-          if (isFirstOrderOnlyCode(body.discountCode) && await hasPreviousOrder(body.shippingInfo.email)) {
-            console.warn(
-              `[orders] First-order-only code ${body.discountCode} used by returning customer ${body.shippingInfo.email} — slipped past the validate gate. Order allowed (payment already captured).`
-            );
-          }
-        }
-      } catch (discountCheckErr) {
-        // Re-throw so outer catch can refund if payment was already captured.
-        throw discountCheckErr;
+    body.items.forEach((item, i) => {
+      if (item.totalPrice !== priced.unitPrices[i]) {
+        console.warn(`[orders] Price drift for ${item.jerseyId}: client ${item.totalPrice}, server ${priced.unitPrices[i]}`);
       }
+    });
+    if (Math.abs(priced.total - body.total) > PRICE_TOLERANCE) {
+      console.warn(`[orders] Total drift: client ${body.total}, server ${priced.total}`);
+    }
+
+    if (body.paymentMethod === 'paypal' || body.paymentMethod === 'card') {
+      if (capturedAmount === null || !Number.isFinite(capturedAmount)) {
+        throw new Error('Could not read the captured payment amount.');
+      }
+      if (capturedAmount + PRICE_TOLERANCE < priced.total) {
+        throw new Error(
+          `Underpayment: captured ₪${capturedAmount}, order total ₪${priced.total} (paypalOrderId ${body.paypalOrderId}).`
+        );
+      }
+    }
+
+    // From here on, store the server's numbers, not the browser's.
+    body.items = body.items.map((item, i) => ({ ...item, totalPrice: priced.unitPrices[i] }));
+    body.subtotal = priced.subtotal;
+    body.shipping = priced.shipping;
+    body.discountAmount = priced.discount;
+    body.total = priced.total;
+    if (body.discountCode && !priced.codeApplied) {
+      // The quantity discount beat the code, so the code wasn't actually used.
+      body.discountCode = undefined;
+    }
+
+    // ── First-order-only guard (defense-in-depth, observability only) ──
+    // /api/discounts/validate blocks these codes for returning customers before
+    // payment. If one slips through we only warn: funds may already be captured.
+    if (body.discountCode && isFirstOrderOnlyCode(body.discountCode) && await hasPreviousOrder(body.shippingInfo.email)) {
+      console.warn(
+        `[orders] First-order-only code ${body.discountCode} used by returning customer ${body.shippingInfo.email} — slipped past the validate gate. Order allowed.`
+      );
     }
 
     // Normalize name field
