@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useRef } from 'react';
+import { kindFromReason, type CheckoutErrorKind } from '@/lib/checkout-errors';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { trackAddPaymentInfo } from '@/lib/analytics-events';
 
@@ -32,7 +33,8 @@ export interface PayPalButtonProps {
   /** Run form validation before opening PayPal. Return false to abort. */
   onValidate?: () => boolean;
   onSuccess: (orderId: string) => void;
-  onError: (error: string) => void;
+  /** A checkout error kind (see lib/checkout-errors); the cart shows the message. */
+  onError: (kind: CheckoutErrorKind) => void;
 }
 
 // Sentinel thrown from createOrder when the cart form is invalid. We swallow it
@@ -58,7 +60,7 @@ export function PayPalButton({
   const isCapturing = useRef(false);
   // Server-provided reason the order couldn't be created (e.g. prices changed),
   // shown instead of the generic failure message.
-  const createError = useRef<string | null>(null);
+  const createError = useRef<CheckoutErrorKind | null>(null);
 
   const handleCreateOrder = useCallback(async () => {
     if (onValidate && !onValidate()) {
@@ -72,7 +74,7 @@ export function PayPalButton({
     });
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
-      createError.current = typeof d.error === 'string' && res.status === 409 ? d.error : null;
+      createError.current = res.status === 409 ? kindFromReason(d.reason) : 'start_failed';
       throw new Error('create_failed');
     }
     createError.current = null;
@@ -95,10 +97,10 @@ export function PayPalButton({
         onSuccess(d.orderId);
       } catch {
         isCapturing.current = false;
-        onError(isHe ? 'התשלום נכשל, נסה שוב' : 'Payment failed, please try again');
+        onError('payment_failed');
       }
     },
-    [onSuccess, onError, isHe]
+    [onSuccess, onError]
   );
 
   const handleErr = useCallback(
@@ -109,9 +111,9 @@ export function PayPalButton({
         createError.current = null;
         return;
       }
-      onError(isHe ? 'התשלום נכשל, נסה שוב' : 'Payment failed, please try again');
+      onError('payment_failed');
     },
-    [onError, isHe]
+    [onError]
   );
 
   return (

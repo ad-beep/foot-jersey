@@ -1,14 +1,19 @@
 import Link from 'next/link';
 import { getHomepageFaqs } from '@/data/faqs';
 import { whatsappUrl } from '@/config/store';
+import { faqPageSchema } from '@/lib/schema';
+import { SITE_URL } from '@/lib/constants';
 
-// The five questions people ask before buying. Native <details>, so it works
+// The six questions people ask before buying. Native <details>, so it works
 // without JavaScript and keyboard users get it for free.
 export function HomeFaq({ locale }: { locale: 'he' | 'en' }) {
   const isHe = locale === 'he';
-  const faqs = getHomepageFaqs(locale, 5);
+  const faqs = getHomepageFaqs(locale, 6);
 
   return (
+    <>
+    {/* Same questions as structured data, so search engines and AI assistants can quote them. */}
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqPageSchema(faqs.map(({ question, answer }) => ({ question, answer })), `${SITE_URL}/${locale}`)) }} />
     <section className="max-w-[1280px] mx-auto px-4 md:px-6 py-12 md:py-16 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" aria-labelledby="faq-heading">
       <div>
         <h2 id="faq-heading" className="t-h1 text-text">{isHe ? 'שאלות שחוזרות' : 'Questions people ask'}</h2>
@@ -38,5 +43,6 @@ export function HomeFaq({ locale }: { locale: 'he' | 'en' }) {
         ))}
       </div>
     </section>
+    </>
   );
 }

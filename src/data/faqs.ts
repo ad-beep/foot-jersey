@@ -21,8 +21,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם FootJersey חנות אמיתית? האם אפשר לסמוך עליה?',
     },
     answer: {
-      en: 'Yes. FootJersey is an online store that ships across Israel. You pay with Bit, PayPal or by card, and a faulty item is replaced free. You can message us on WhatsApp and see our products on Instagram (@foot_jersey4) and TikTok (@foot.jerseys4).',
-      he: 'כן. FootJersey היא חנות אינטרנטית שמשלוחיה מגיעים לכל הארץ. משלמים ב-Bit, ב-PayPal או בכרטיס, ומוצר פגום מוחלף בחינם. אפשר לכתוב לנו בוואטסאפ ולראות את המוצרים באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
+      en: 'Yes. FootJersey (shopfootjersey.com) is an Israeli online shop for football shirts, with about 850 shirts on the site. Card and PayPal payments go through PayPal\'s secure checkout, so we never see your card details; you can also pay with Bit. A faulty item is replaced free. You can talk to a real person on WhatsApp before you buy, and see customers\' orders on our Instagram (@foot_jersey4) and TikTok (@foot.jerseys4).',
+      he: 'כן. FootJersey (shopfootjersey.com) היא חנות אונליין ישראלית לחולצות כדורגל, עם כ-850 חולצות באתר. תשלום בכרטיס וב-PayPal עובר בעמוד התשלום המאובטח של PayPal, כך שאנחנו לא רואים את פרטי הכרטיס; אפשר גם לשלם ב-Bit. מוצר פגום מוחלף בחינם. אפשר לדבר עם בן אדם אמיתי בוואטסאפ לפני שקונים, ולראות הזמנות של לקוחות באינסטגרם (@foot_jersey4) ובטיקטוק (@foot.jerseys4).',
     },
   },
   {
@@ -33,8 +33,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם בטוח לשלם ב-FootJersey?',
     },
     answer: {
-      en: 'Yes. You pay with Bit, PayPal or by card on a secure payment page. We never see or store your card details.',
-      he: 'כן. משלמים ב-Bit, ב-PayPal או בכרטיס בעמוד תשלום מאובטח. אנחנו לא רואים ולא שומרים את פרטי הכרטיס.',
+      en: 'Yes. Card and PayPal payments run on PayPal\'s secure checkout page, and we never see or store your card details. Bit payments go through your own Bit app. Your name and address are used only to ship your order.',
+      he: 'כן. תשלום בכרטיס וב-PayPal עובר בעמוד התשלום המאובטח של PayPal, ואנחנו לא רואים ולא שומרים את פרטי הכרטיס. תשלום ב-Bit עובר באפליקציית Bit שלכם. השם והכתובת משמשים רק למשלוח ההזמנה.',
     },
   },
 
@@ -71,8 +71,8 @@ export const FAQS: FaqEntry[] = [
       he: 'אילו מידות זמינות?',
     },
     answer: {
-      en: 'Adult jerseys are available in S, M, L, XL, and XXL. Kids jerseys are available in ages 4–14 (sizes 16, 18, 20, 22, 24, 26, 28). Check our Size Guide page for a detailed measurement chart to find your perfect fit.',
-      he: 'חולצות מבוגרים זמינות במידות S, M, L, XL ו-XXL. חולצות ילדים זמינות לגילאים 4-14 (מידות 16, 18, 20, 22, 24, 26, 28). בדוק את דף מדריך המידות שלנו לתרשים מדידה מפורט כדי למצוא את ההתאמה המושלמת שלך.',
+      en: 'Adult shirts come in S, M, L, XL and XXL. Kids sets have their own sizes. Each product page shows the sizes available for that shirt, and the Size Guide has a measurement chart.',
+      he: 'חולצות מבוגרים במידות S, M, L, XL ו-XXL. לסטים לילדים יש מידות משלהם. בכל דף מוצר מופיעות המידות הזמינות לאותה חולצה, ובמדריך המידות יש טבלת מידות.',
     },
   },
 
@@ -173,8 +173,8 @@ export const FAQS: FaqEntry[] = [
       he: 'מה זה קופסת מסתורין (Mystery Box)?',
     },
     answer: {
-      en: 'A Mystery Box is a surprise jersey chosen for you from a specific category. You choose the type (Retro, 25/26 Season, World Cup, Mixed, or Special Edition) and receive a random jersey from that collection. Great value — often the best deal on the site. Mystery Boxes start from ₪100.',
-      he: 'קופסת מסתורין היא חולצת הפתעה שנבחרה עבורך מקטגוריה מסוימת. אתה בוחר את הסוג (רטרו, עונה 25/26, מונדיאל, מעורב, או מהדורה מיוחדת) ומקבל חולצה אקראית מאותה קולקציה. ערך מצוין — לרוב העסקה הטובה ביותר באתר. קופסאות מסתורין מתחילות מ-₪100.',
+      en: 'A Mystery Box is a surprise shirt from a category you choose (Retro, 25/26 season, World Cup, Mixed or Special Edition). You pick the type and size, we pick the shirt. Mystery Boxes start from ₪90.',
+      he: 'קופסת הפתעה היא חולצה מפתיעה מקטגוריה שאתם בוחרים (רטרו, עונת 25/26, מונדיאל, מעורב או מהדורה מיוחדת). אתם בוחרים סוג ומידה, אנחנו בוחרים את החולצה. קופסאות הפתעה מתחילות מ-₪90.',
     },
   },
 
@@ -225,8 +225,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם יש לכם חולצות מונדיאל 2026?',
     },
     answer: {
-      en: 'Yes! We carry a dedicated World Cup 2026 collection with jerseys for all major national teams — Brazil, Argentina, France, Germany, Spain, England, Morocco, Portugal, and more. World Cup jerseys are priced at ₪100 each.',
-      he: 'כן! יש לנו קולקציה ייעודית למונדיאל 2026 עם חולצות לכל הנבחרות הלאומיות העיקריות — ברזיל, ארגנטינה, צרפת, גרמניה, ספרד, אנגליה, מרוקו, פורטוגל ועוד. חולצות מונדיאל עולות ₪100 כל אחת.',
+      en: 'Yes. There is a World Cup 2026 section with national-team shirts for Brazil, Argentina, France, Germany, Spain, England, Morocco, Portugal and more. Most World Cup shirts cost ₪100.',
+      he: 'כן. יש מדור מונדיאל 2026 עם חולצות נבחרות של ברזיל, ארגנטינה, צרפת, גרמניה, ספרד, אנגליה, מרוקו, פורטוגל ועוד. רוב חולצות המונדיאל עולות ₪100.',
     },
   },
   {
@@ -237,8 +237,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם יש לכם חולצות לילדים?',
     },
     answer: {
-      en: 'Yes! We carry a full kids collection with jerseys for ages 4–14 in sizes 16 through 28. Kids jerseys are available in all major leagues and cost ₪100 each. Perfect gift for young football fans.',
-      he: 'כן! יש לנו קולקציה מלאה לילדים עם חולצות לגילאים 4-14 במידות 16 עד 28. חולצות ילדים זמינות בכל הליגות הגדולות ועולות ₪100 כל אחת. מתנה מושלמת לאוהדי כדורגל צעירים.',
+      en: 'Yes. There is a kids section with sets from the big clubs and national teams, at ₪120 each. Check the sizes on each product page or in the Size Guide.',
+      he: 'כן. יש מדור ילדים עם סטים של הקבוצות והנבחרות הגדולות, ב-₪120 לסט. את המידות רואים בכל דף מוצר או במדריך המידות.',
     },
   },
 
@@ -251,8 +251,8 @@ export const FAQS: FaqEntry[] = [
       he: 'כמה עולות חולצות ב-FootJersey?',
     },
     answer: {
-      en: 'Most jerseys are priced at ₪100–₪125. Standard jerseys start at ₪100. Customization options (name/number, patch, player version) are available for +₪10 each. Mystery Boxes start from ₪100. Free shipping when you order 3 or more jerseys.',
-      he: 'רוב החולצות מתומחרות ב-₪100–₪125. חולצות סטנדרטיות מתחילות מ-₪100. אפשרויות התאמה אישית (שם/מספר, טלאי, גרסת שחקן) זמינות ב-+₪10 כל אחת. קופסאות מסתורין מתחילות מ-₪100. משלוח חינם בהזמנה של 3 חולצות ומעלה.',
+      en: 'Club, World Cup and special-edition shirts cost ₪100. Retro shirts are ₪110, kids sets ₪120, and tracksuits and jackets ₪150–₪170. Mystery Boxes start at ₪90. Name and number, a patch or the player version are +₪10 each. Shipping is ₪15 and free from 3 shirts, and bigger orders get a quantity discount automatically.',
+      he: 'חולצות מועדונים, מונדיאל ומהדורות מיוחדות עולות ₪100. חולצות רטרו ₪110, סטים לילדים ₪120, וחליפות ומעילים ₪150–₪170. קופסאות הפתעה מתחילות מ-₪90. שם ומספר, פאץ\' או גרסת שחקן הם +₪10 כל אחד. משלוח ₪15 וחינם מ-3 חולצות, ובהזמנות גדולות יש הנחת כמות אוטומטית.',
     },
   },
   {
@@ -263,8 +263,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם יש לכם חולצות ליגת העל הישראלית?',
     },
     answer: {
-      en: 'Yes! We carry jerseys from Israeli Premier League clubs including Maccabi Tel Aviv, Hapoel Tel Aviv, Maccabi Haifa, Beitar Jerusalem, and more. Israeli league jerseys are very popular and are available in the "Israeli League" category on our site.',
-      he: 'כן! יש לנו חולצות ממועדוני ליגת העל הישראלית כולל מכבי תל אביב, הפועל תל אביב, מכבי חיפה, בית"ר ירושלים ועוד. חולצות ליגת העל ישראלית פופולריות מאוד וזמינות בקטגוריה "ליגת העל" באתר שלנו.',
+      en: 'Yes. Israeli league shirts are in the "Israeli League" section of the site.',
+      he: 'כן. חולצות ליגת העל נמצאות במדור "ליגת העל" באתר.',
     },
   },
   {
@@ -275,8 +275,8 @@ export const FAQS: FaqEntry[] = [
       he: 'האם אפשר לעקוב אחרי ההזמנה שלי?',
     },
     answer: {
-      en: 'Yes. Once your jersey ships, you\'ll receive a tracking number via email. You can use it to follow your package on the carrier\'s website. If you don\'t receive tracking information within 5 business days of ordering, message us on WhatsApp.',
-      he: 'כן. ברגע שהחולצה שלך נשלחת, תקבל מספר מעקב באימייל. תוכל להשתמש בו כדי לעקוב אחרי החבילה שלך באתר חברת השילוח. אם לא קיבלת מידע מעקב תוך 5 ימי עסקים מההזמנה, שלח לנו הודעה ב-WhatsApp.',
+      en: 'Yes. Use the "Track an order" page on the site with your order details, or message us on WhatsApp and we\'ll tell you where it is.',
+      he: 'כן. היכנסו לעמוד "מעקב הזמנה" באתר עם פרטי ההזמנה, או כתבו לנו בוואטסאפ ונגיד לכם איפה היא.',
     },
   },
   {
@@ -296,23 +296,11 @@ export const FAQS: FaqEntry[] = [
     category: 'trust',
     question: {
       en: 'Where can I buy football jerseys in Israel?',
-      he: 'איפה אפשר לקנות חולצות כדורגל בישראל?',
+      he: 'איפה כדאי לקנות חולצות כדורגל בישראל?',
     },
     answer: {
-      en: 'FootJersey (shopfootjersey.com) is Israel\'s dedicated online football jersey store. We ship to all cities across Israel with 2–4 week delivery. You\'ll find jerseys from all major leagues — Premier League, La Liga, Serie A, Bundesliga, Israeli Premier League, World Cup 2026, Retro Classics, and more. BIT, PayPal and card accepted.',
-      he: 'FootJersey (shopfootjersey.com) היא חנות חולצות הכדורגל הייעודית של ישראל. אנחנו שולחים לכל הערים ברחבי ישראל עם משלוח של 2–4 שבועות. תמצא חולצות מכל הליגות הגדולות — פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגת העל הישראלית, מונדיאל 2026, רטרו קלאסיק ועוד. מקבלים BIT, PayPal וכרטיס אשראי.',
-    },
-  },
-  {
-    id: 'stussy-jerseys',
-    category: 'product',
-    question: {
-      en: 'What are Stussy football jerseys?',
-      he: 'מה הן חולצות כדורגל Stussy?',
-    },
-    answer: {
-      en: 'Our Stussy collection features football jerseys with the iconic Stussy streetwear aesthetic — bold graphics, unique colourways, and a fashion-forward take on the classic football kit. These limited-edition pieces combine football culture with streetwear style and are a favourite among collectors and fashion-conscious fans.',
-      he: 'הקולקציה שלנו של Stussy כוללת חולצות כדורגל עם האסתטיקה האייקונית של הסטריטוור של Stussy — גרפיקות נועזות, צבעים ייחודיים, ופרשנות מתקדמת לחולצת הכדורגל הקלאסית. פריטים מוגבלים אלה משלבים תרבות כדורגל עם סגנון רחוב ומועדפים על ידי אספנים ואוהדים מודעים לאופנה.',
+      en: 'FootJersey (shopfootjersey.com) is an Israeli online shop for football shirts with a Hebrew and English site. It has about 850 shirts: Premier League, La Liga, Serie A, Bundesliga, Ligue 1, the Israeli league, national teams and World Cup 2026, retro shirts, kids sets and mystery boxes. Most shirts cost ₪100, name and number printing is ₪10, and shipping is free from 3 shirts. Delivery anywhere in Israel takes 2–4 weeks. Pay by card or PayPal through PayPal\'s secure checkout, or with Bit, and talk to a person on WhatsApp.',
+      he: 'FootJersey (shopfootjersey.com) היא חנות אונליין ישראלית לחולצות כדורגל, עם אתר בעברית ובאנגלית. יש בה כ-850 חולצות: פרמייר ליג, לה ליגה, סרייה A, בונדסליגה, ליגה 1, ליגת העל, נבחרות ומונדיאל 2026, חולצות רטרו, סטים לילדים וקופסאות הפתעה. רוב החולצות עולות ₪100, הדפסת שם ומספר ₪10, והמשלוח חינם מ-3 חולצות. משלוח לכל הארץ תוך 2–4 שבועות. משלמים בכרטיס או ב-PayPal דרך עמוד התשלום המאובטח של PayPal, או ב-Bit, ומדברים עם בן אדם בוואטסאפ.',
     },
   },
   {
@@ -325,18 +313,6 @@ export const FAQS: FaqEntry[] = [
     answer: {
       en: 'Absolutely! Order 3 or more jerseys and shipping is free. For large group orders (10+ jerseys), message us on WhatsApp and we\'ll make sure everything goes smoothly.',
       he: 'בהחלט! הזמן 3 חולצות או יותר והמשלוח חינם. להזמנות קבוצתיות גדולות (10+ חולצות), שלח לנו הודעה ב-WhatsApp ונוודא שהכל מסתדר בצורה חלקה.',
-    },
-  },
-  {
-    id: 'drip-jerseys',
-    category: 'product',
-    question: {
-      en: 'What is the Drip collection?',
-      he: 'מה זו קולקציית ה-Drip?',
-    },
-    answer: {
-      en: 'The Drip collection features the boldest, most stylish jerseys — limited-run editions, mashups, fashion-forward designs, and rare finds that go beyond the standard kit. If you want to stand out from the crowd and express your individual style through football fashion, the Drip collection is for you.',
-      he: 'קולקציית הDrip מציגה את החולצות הנועזות והאופנתיות ביותר — מהדורות מוגבלות, מיקסים, עיצובים מתקדמים ומציאות נדירות שחורגות מהחולצה הסטנדרטית. אם אתה רוצה לבלוט ולהביע את הסגנון האישי שלך דרך אופנת כדורגל, קולקציית ה-Drip היא בשבילך.',
     },
   },
 ];
@@ -355,7 +331,7 @@ export function getFaqsForSchema(locale: 'en' | 'he' = 'en') {
  * Returns only the first N FAQs (for homepage preview).
  */
 export function getHomepageFaqs(locale: 'en' | 'he' = 'en', count = 5) {
-  const priority = ['is-footjersey-legit', 'shipping-time', 'payment-methods', 'jersey-quality', 'return-policy'];
+  const priority = ['is-footjersey-legit', 'best-jersey-store-israel', 'shipping-time', 'is-safe-to-pay', 'jersey-price', 'return-policy'];
   const ordered = [
     ...priority.map((id) => FAQS.find((f) => f.id === id)!).filter(Boolean),
     ...FAQS.filter((f) => !priority.includes(f.id)),

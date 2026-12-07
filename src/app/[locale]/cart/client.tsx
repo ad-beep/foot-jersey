@@ -19,6 +19,9 @@ import { IL_CITIES } from '@/data/il-cities';
 import { BitPayment, type BitSenderDetails } from '@/components/payment/BitPayment';
 import { PayPalButton } from '@/components/payment/PayPalButton';
 import { CartLine, cartNudge, ArrivalLine } from '@/components/cart/CartParts';
+import { CheckoutError, checkoutMessage, kindFromReason, needsHuman, type CheckoutErrorKind } from '@/lib/checkout-errors';
+import { whatsappUrl } from '@/config/store';
+import { TrustPoints } from '@/components/trust/TrustPoints';
 import type { CartItem } from '@/types';
 
 // ─── Abandoned-cart session helpers ────────────────────────────────────────
@@ -138,6 +141,16 @@ function CheckoutSection({ isHe, isRtl, split }: {
   const [submitting, setSubmitting] = useState(false);
   const [showBitFlow, setShowBitFlow] = useState(false);
   const [paymentError, setPaymentError] = useState('');
+  const [payErrKind, setPayErrKind] = useState<CheckoutErrorKind | null>(null);
+  const payErrorRef = useRef<HTMLDivElement>(null);
+  // One way to show a payment problem: a clear message, then scroll to it.
+  const showPayError = useCallback((errOrKind: unknown, fallback: CheckoutErrorKind) => {
+    const kind = typeof errOrKind === 'string' ? (errOrKind as CheckoutErrorKind)
+      : errOrKind instanceof CheckoutError ? errOrKind.kind : fallback;
+    setPayErrKind(kind);
+    setPaymentError(checkoutMessage(kind, locale === 'he'));
+    requestAnimationFrame(() => payErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }, [locale]);
   const sameAsBilling = true; // billing block removed; billing = shipping
 
   // Discount code — pre-fill from exit-intent popup if available
@@ -188,11 +201,12 @@ function CheckoutSection({ isHe, isRtl, split }: {
           // Check the status to distinguish.
           const errData = await captureRes.json().catch(() => ({}));
           if (errData?.details?.[0]?.issue === 'ORDER_NOT_APPROVED') {
-            // Customer cancelled — silent, just restore cart state.
+            // Customer backed out of the card form: say so calmly.
             setSubmitting(false);
+            toast({ title: pending.locale === 'he' ? 'התשלום בוטל. לא חויבתם, והעגלה מחכה לכם.' : "Payment cancelled. You haven't been charged, and your cart is still here." });
             return;
           }
-          throw new Error('Payment capture failed. Please try again or contact support.');
+          throw new CheckoutError('payment_failed');
         }
         const captureData = await captureRes.json();
         // Only save if PayPal confirms COMPLETED status
@@ -207,8 +221,8 @@ function CheckoutSection({ isHe, isRtl, split }: {
           body: JSON.stringify({ ...pending.payload, paypalOrderId: captureData.orderId }),
         });
         if (!orderRes.ok) {
-          const errData = await orderRes.json().catch(() => ({}));
-          throw new Error(errData.error || 'Failed to save order');
+          // Money was captured: never tell them to pay again.
+          throw new CheckoutError(orderRes.status === 409 ? 'busy' : 'paid_not_saved');
         }
         const orderData = await orderRes.json();
         clearCart();
@@ -216,7 +230,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
         if (typeof window !== 'undefined') localStorage.removeItem('exit_discount_code');
         router.push(`/${pending.locale}/order-confirmed?orderId=${orderData.orderId}`);
       } catch (err) {
-        setPaymentError(err instanceof Error ? err.message : 'Payment failed. Please try again.');
+        showPayError(err, 'payment_failed');
         setSubmitting(false);
       }
     })();
@@ -345,7 +359,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
         });
 
         if (!response.ok) {
-          throw new Error('Failed to save order');
+          throw new CheckoutError(response.status === 409 ? 'busy' : isBit ? 'bit_not_saved' : 'paid_not_saved');
         }
 
         return await response.json();
@@ -363,20 +377,18 @@ function CheckoutSection({ isHe, isRtl, split }: {
       try {
         const result = await saveOrder({ method: 'bit', bitSenderDetails: senderDetails });
         const orderId = result?.orderId;
-        if (!orderId) throw new Error('Order saved but no ID returned');
+        if (!orderId) throw new CheckoutError('bit_not_saved');
         clearCart();
         clearAbandonedCart();
         if (typeof window !== 'undefined') localStorage.removeItem('exit_discount_code');
         router.push(`/${locale}/order-confirmed?orderId=${orderId}`);
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to save order';
-        setPaymentError(message);
-        toast({ title: message, variant: 'error' });
+        showPayError(error, 'bit_not_saved');
       } finally {
         setSubmitting(false);
       }
     },
-    [saveOrder, clearCart, router, locale, setPaymentError, toast]
+    [saveOrder, clearCart, router, locale, showPayError]
   );
 
   const handleBitClick = useCallback(() => {
@@ -451,14 +463,14 @@ function CheckoutSection({ isHe, isRtl, split }: {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        throw new Error(res.status === 409 && typeof d.error === 'string' ? d.error : 'Failed to create card order');
+        throw new CheckoutError(res.status === 409 ? kindFromReason(d.reason) : 'start_failed');
       }
       const data = await res.json();
-      if (!data.approveUrl) throw new Error('No payment approval URL');
+      if (!data.approveUrl) throw new CheckoutError('start_failed');
       window.location.href = data.approveUrl;
     } catch (err) {
       sessionStorage.removeItem('paypal_pending');
-      setPaymentError(err instanceof Error ? err.message : 'Failed to start card payment');
+      showPayError(err, 'start_failed');
       setSubmitting(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -470,16 +482,16 @@ function CheckoutSection({ isHe, isRtl, split }: {
     try {
       const result = await saveOrder({ method: 'paypal', paypalOrderId });
       const orderId = result?.orderId;
-      if (!orderId) throw new Error('Order saved but no ID returned');
+      if (!orderId) throw new CheckoutError('paid_not_saved');
       clearCart();
       clearAbandonedCart();
       if (typeof window !== 'undefined') localStorage.removeItem('exit_discount_code');
       router.push(`/${locale}/order-confirmed?orderId=${orderId}`);
     } catch (error) {
-      setPaymentError(error instanceof Error ? error.message : 'Failed to save order');
+      showPayError(error, 'paid_not_saved');
       setSubmitting(false);
     }
-  }, [saveOrder, clearCart, router, locale]);
+  }, [saveOrder, clearCart, router, locale, showPayError]);
 
 
   const field = (err?: string) => `t-body w-full h-12 px-3 bg-bg text-text placeholder:text-text-muted border ${err ? 'border-error' : 'border-border-strong'}`;
@@ -641,9 +653,26 @@ function CheckoutSection({ isHe, isRtl, split }: {
       {/* ── Payment ── */}
       <section aria-labelledby="pay-h" className="flex flex-col gap-4">
         <h2 id="pay-h" className="t-h2 text-text">{isHe ? 'תשלום' : 'Payment'}</h2>
+        <TrustPoints locale={isHe ? 'he' : 'en'} compact />
 
         {paymentError && !showBitFlow && (
-          <p className="t-body text-error" role="alert">{paymentError}</p>
+          <div ref={payErrorRef} role="alert" className="border border-error bg-bg p-4 flex flex-col gap-3">
+            <p className="t-body text-text">{paymentError}</p>
+            {payErrKind && needsHuman(payErrKind) ? (
+              <a
+                href={whatsappUrl(`${isHe ? 'שילמתי אבל ההזמנה לא נשמרה. המייל שלי:' : 'I paid but my order was not saved. My email:'} ${form.email}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="t-label inline-flex items-center justify-center h-12 px-6 bg-inverse text-on-inverse hover:underline underline-offset-4"
+              >
+                {isHe ? 'לשלוח לנו הודעה בוואטסאפ' : 'Message us on WhatsApp'}
+              </a>
+            ) : (
+              <p className="t-meta text-text-muted">
+                {isHe ? 'הפרטים שמילאתם נשמרו. אפשר ללחוץ שוב על כפתור התשלום למטה.' : 'Your details are still filled in. You can press the payment button below again.'}
+              </p>
+            )}
+          </div>
         )}
 
         {!showBitFlow ? (
@@ -727,7 +756,7 @@ function CheckoutSection({ isHe, isRtl, split }: {
                   return true;
                 }}
                 onSuccess={handlePayPalSuccess}
-                onError={(msg) => { setPaymentError(msg); setSubmitting(false); }}
+                onError={(kind) => { showPayError(kind, 'payment_failed'); setSubmitting(false); }}
               />
             </div>
             )}

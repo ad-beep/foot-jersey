@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchJerseys } from '@/lib/google-sheets';
+import { SITE_URL } from '@/lib/constants';
 import { lookupDiscountCode } from '@/lib/discount-codes';
 import { priceCart, PRICE_TOLERANCE, type CodeDiscount } from '@/lib/order-pricing';
 
@@ -127,8 +128,8 @@ export async function POST(request: NextRequest) {
       }),
     };
 
-    const finalReturnUrl = returnUrl || `${process.env.NEXT_PUBLIC_SITE_URL}/cart?payment=success`;
-    const finalCancelUrl = cancelUrl || `${process.env.NEXT_PUBLIC_SITE_URL}/cart?payment=cancelled`;
+    const finalReturnUrl = returnUrl || `${SITE_URL}/he/cart?payment=success`;
+    const finalCancelUrl = cancelUrl || `${SITE_URL}/he/cart?payment=cancelled`;
     const shippingPreference = shippingAddress ? 'SET_PROVIDED_ADDRESS' : 'NO_SHIPPING';
 
     // `preferCard` lands the buyer directly on PayPal's hosted card-entry form

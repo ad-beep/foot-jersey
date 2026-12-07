@@ -5,6 +5,7 @@ import { fetchJerseys } from '@/lib/google-sheets';
 import { getTopSellingJerseyIds } from '@/lib/product-sales';
 import type { Jersey } from '@/types';
 import { DiscoverClient } from './client';
+import { ListingFallback } from '@/components/listing/ListingFallback';
 
 export const revalidate = 300;
 
@@ -26,7 +27,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function DiscoverPage() {
+export default async function DiscoverPage({ params }: { params: { locale: string } }) {
+  const locale = params.locale === 'en' ? 'en' : 'he';
+  const isHe = locale === 'he';
   let initialJerseys: Jersey[] = [];
   let bestIds: string[] = [];
   try {
@@ -39,8 +42,18 @@ export default async function DiscoverPage() {
   const known = new Set(initialJerseys.map((j) => j.id));
   bestIds = bestIds.filter((id) => known.has(id));
 
+  // Server-rendered first screen + links to every shirt, for crawlers (see ListingFallback).
+  const fallback = (
+    <ListingFallback
+      locale={locale}
+      title={isHe ? 'כל החולצות' : 'All shirts'}
+      crumbs={[{ label: isHe ? 'בית' : 'Home', href: `/${locale}` }, { label: isHe ? 'כל החולצות' : 'All shirts' }]}
+      jerseys={initialJerseys}
+    />
+  );
+
   return (
-    <Suspense>
+    <Suspense fallback={fallback}>
       <DiscoverClient initialJerseys={initialJerseys} bestIds={bestIds} />
     </Suspense>
   );

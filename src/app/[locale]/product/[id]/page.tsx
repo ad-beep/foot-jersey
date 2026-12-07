@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: { locale: string; i
   const description = isHe
     ? `${title}${league ? `, ${league}` : ''}. ₪${jersey.price}. שם ומספר ב-₪10. מיוצרת בהזמנה, מגיעה תוך 2–4 שבועות.`
     : `${title}${league ? `, ${league}` : ''}. ₪${jersey.price}. Name and number for ₪10. Made to order, arrives in 2–4 weeks.`;
-  const imageUrl = jersey.imageUrl ? `${SITE_URL}${getImageUrl(jersey.imageUrl)}` : `${SITE_URL}/opengraph-image`;
+  const imageUrl = jersey.imageUrl ? absoluteImage(jersey.imageUrl) : `${SITE_URL}/opengraph-image`;
 
   return {
     title,
@@ -56,6 +56,21 @@ export async function generateMetadata({ params }: { params: { locale: string; i
   };
 }
 
+// Product images are already full URLs (image CDN); only site-relative paths get the domain.
+function absoluteImage(url: string): string {
+  const u = getImageUrl(url);
+  return u.startsWith('http') ? u : `${SITE_URL}${u}`;
+}
+
+// Shortlist for "More from {league}" (the browser ranks it by what this shopper
+// viewed). Sending all ~850 products made every product page ~700 KB.
+function recommendationPool(all: Jersey[], current: Jersey): Jersey[] {
+  const others = all.filter((j) => j.id !== current.id && j.type !== 'mystery');
+  const same = others.filter((j) => j.league === current.league);
+  const pool = same.length >= 4 ? same : [...same, ...others.filter((j) => j.type === current.type && j.league !== current.league)];
+  return pool.slice(0, 24);
+}
+
 export default async function ProductPage({ params }: { params: { locale: string; id: string } }) {
   const allJerseys = await fetchJerseys();
   const jersey = allJerseys.find((j) => j.id === params.id) ?? null;
@@ -71,8 +86,8 @@ export default async function ProductPage({ params }: { params: { locale: string
     id: jersey.id,
     name: pageTitle(jersey, locale),
     description: `${enTitle}. Football shirt from ${leagueEn}. Made to order and shipped to Israel.`,
-    imageUrl: `${SITE_URL}${getImageUrl(jersey.imageUrl)}`,
-    additionalImages: jersey.additionalImages?.map((u) => `${SITE_URL}${getImageUrl(u)}`),
+    imageUrl: absoluteImage(jersey.imageUrl),
+    additionalImages: jersey.additionalImages?.map((u) => absoluteImage(u)),
     price: jersey.price,
     sku: jersey.id,
     inStock: jersey.availableSizes?.length > 0,
@@ -92,7 +107,7 @@ export default async function ProductPage({ params }: { params: { locale: string
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }} />
-      <ProductPageClient productId={params.id} initialJersey={jersey} initialJerseys={allJerseys} />
+      <ProductPageClient productId={params.id} initialJersey={jersey} initialJerseys={[jersey, ...recommendationPool(allJerseys, jersey)]} />
     </>
   );
 }

@@ -14,7 +14,6 @@ export function HomeHero({ locale }: { locale: 'he' | 'en' }) {
         alt={isHe ? STORE.hero.alt.he : STORE.hero.alt.en}
         fill
         priority
-        unoptimized
         sizes="100vw"
         className="object-cover object-[50%_45%] -z-20"
       />

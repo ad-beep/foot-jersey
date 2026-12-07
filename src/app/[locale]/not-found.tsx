@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { RecoveryLinks } from '@/components/errors/RecoveryLinks';
 
 export default function NotFound() {
   const pathname = usePathname();
-  const locale = pathname?.startsWith('/he') ? 'he' : 'en';
+  const locale = pathname?.startsWith('/en') ? 'en' : 'he';
   const isHe = locale === 'he';
 
   return (
@@ -28,14 +28,7 @@ export default function NotFound() {
             {isHe ? 'חיפוש' : 'Search'}
           </button>
         </form>
-        <div className="mt-6 flex flex-wrap gap-6">
-          <Link href={`/${locale}/discover`} className="t-label inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline">
-            {isHe ? 'לכל החולצות' : 'All shirts'}
-          </Link>
-          <Link href={`/${locale}`} className="t-label inline-flex items-center h-11 text-text underline underline-offset-4 hover:no-underline">
-            {isHe ? 'לדף הבית' : 'Home page'}
-          </Link>
-        </div>
+        <RecoveryLinks locale={locale} />
       </div>
     </div>
   );

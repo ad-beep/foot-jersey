@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { isValidLocale, getDirection } from '@/i18n/config';
 import { ExitIntentPopup } from '@/components/ui/ExitIntentPopup';
 import { getDictionary } from '@/i18n/dictionaries';
-import { DEFAULT_LOCALE, SITE_URL } from '@/lib/constants';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { organizationSchema } from '@/lib/schema';
@@ -13,6 +12,7 @@ import { ToastProvider } from '@/components/ui/toast';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
+import { CookieConsent } from '@/components/consent/CookieConsent';
 import type { Locale } from '@/types';
 
 // Lazy-load heavy components that aren't needed for initial paint
@@ -56,13 +56,9 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* DNS-prefetch for upstream image sources */}
-        <link rel="dns-prefetch" href="https://cdn.shopify.com" />
-        <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com" />
-        {/* Hreflang alternates for bilingual SEO */}
-        <link rel="alternate" hrefLang="en" href={`${SITE_URL}/en`} />
-        <link rel="alternate" hrefLang="he" href={`${SITE_URL}/he`} />
-        <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/en`} />
+        {/* Every product photo comes from this image CDN: open the connection early. */}
+        <link rel="preconnect" href="https://images.weserv.nl" crossOrigin="" />
+        {/* hreflang alternates are set per page through metadata.alternates. */}
         {/* Organization + WebSite + SearchAction schema */}
         <script
           type="application/ld+json"
@@ -79,6 +75,7 @@ export default async function LocaleLayout({
           <Dock />
           <CartDrawer dict={dict} />
           <ExitIntentPopup />
+          <CookieConsent />
         </ToastProvider>
         <Analytics />
         <SpeedInsights />

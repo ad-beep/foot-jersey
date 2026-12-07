@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useLocale } from '@/hooks/useLocale';
 import { STORE, whatsappUrl } from '@/config/store';
 import { CATEGORIES } from '@/lib/constants';
+import { Lock } from 'lucide-react';
+import { consentNeeded, resetConsent } from '@/lib/consent';
 
 type L = { he: string; en: string; href: string };
 
@@ -64,6 +66,15 @@ function NewsletterField({ locale }: { locale: 'he' | 'en' }) {
         {status === 'error' && <span className="text-error">{isHe ? 'זה לא עבד. בדקו את הכתובת ונסו שוב.' : "That didn't work. Check the address and try again."}</span>}
       </p>
     </form>
+  );
+}
+
+function CookieSettingsLink({ isHe }: { isHe: boolean }) {
+  if (!consentNeeded()) return null;
+  return (
+    <button type="button" onClick={resetConsent} className="text-start md:text-end underline underline-offset-4 hover:no-underline">
+      {isHe ? 'הגדרות עוגיות' : 'Cookie settings'}
+    </button>
   );
 }
 
@@ -165,7 +176,12 @@ export function Footer() {
         <div className="mt-8 pt-8 border-t border-border flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <NewsletterField locale={locale} />
           <div className="t-meta text-text-muted flex flex-col gap-1 md:items-end">
-            <p>{isHe ? 'תשלום: Bit, PayPal או כרטיס אשראי' : 'Payment: Bit, PayPal or card'}</p>
+            <p className="inline-flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              {isHe ? 'תשלום מאובטח: Bit, PayPal או כרטיס אשראי (דרך PayPal)' : 'Secure payment: Bit, PayPal or card (via PayPal)'}
+            </p>
+            <p>{isHe ? 'הפרטים שלכם חסויים ומשמשים רק למשלוח ההזמנה.' : 'Your details are confidential and used only to ship your order.'}</p>
+            <CookieSettingsLink isHe={isHe} />
             <p>© 2026 FootJersey</p>
           </div>
         </div>

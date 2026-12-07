@@ -38,7 +38,7 @@ export function HomeMostWanted({ locale, jerseys, source, videoUrl }: Props) {
           </Link>
         )}
       </div>
-      <MostWantedRing isHe={isHe} cards={jerseys.map((j, i) => <ProductCard key={j.id} jersey={j} priority={i === 0} />)} />
+      <MostWantedRing isHe={isHe} cards={jerseys.map((j, i) => <ProductCard key={j.id} jersey={j} priority={i === 0} imageSizes="(max-width: 640px) 68vw, 320px" />)} />
     </section>
   );
 }

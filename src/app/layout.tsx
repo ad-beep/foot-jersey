@@ -28,14 +28,8 @@ export const metadata: Metadata = {
     'חולצות ילדים כדורגל', 'FootJersey',
   ],
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: SITE_URL,
-    languages: {
-      en: `${SITE_URL}/en`,
-      he: `${SITE_URL}/he`,
-      'x-default': `${SITE_URL}/en`,
-    },
-  },
+  // No site-wide canonical/alternates: each public page sets its own, and a
+  // root default made every other page (cart, profile) claim the homepage.
   openGraph: {
     title: 'Football shirts from every league',
     description:

@@ -159,14 +159,19 @@ export function SearchBar({ className, autoFocus = false, onClose, inputId }: Se
   const inputRef = useRef<HTMLInputElement>(null);
   const fetchedRef = useRef(false);
 
-  // Fetch jerseys once
-  useEffect(() => {
+  // Load the catalogue (~550 KB) only when the shopper reaches for search:
+  // hovering, focusing or typing. Fetching it on every page load made every
+  // visitor download and parse it, and was the main cause of a slow first load.
+  const ensureLoaded = useCallback(() => {
     if (fetchedRef.current) return;
     fetchedRef.current = true;
     loadProducts()
       .then((data) => setJerseys(data))
-      .catch(() => {});
+      .catch(() => { fetchedRef.current = false; });
   }, []);
+  useEffect(() => {
+    if (autoFocus) ensureLoaded();
+  }, [autoFocus, ensureLoaded]);
 
   // Load recent searches
   useEffect(() => {
@@ -289,8 +294,9 @@ export function SearchBar({ className, autoFocus = false, onClose, inputId }: Se
             enterKeyHint="search"
             autoComplete="off"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setFocused(true)}
+            onChange={(e) => { ensureLoaded(); setQuery(e.target.value); }}
+            onFocus={() => { ensureLoaded(); setFocused(true); }}
+            onPointerEnter={ensureLoaded}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             className="t-body w-full h-11 ps-10 pe-10 bg-surface text-text placeholder:text-text-muted border border-transparent focus-visible:border-border-strong"

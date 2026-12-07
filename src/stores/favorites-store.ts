@@ -2,8 +2,17 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+
+// Firebase is loaded only when a signed-in user's favourites are synced.
+// A static import here pulled the whole Firebase SDK (auth, Firestore,
+// storage) into every page through the header's favourites badge.
+async function firestore() {
+  const [{ doc, setDoc, getDoc }, { db }] = await Promise.all([
+    import('firebase/firestore'),
+    import('@/lib/firebase'),
+  ]);
+  return { doc, setDoc, getDoc, db };
+}
 
 interface FavoritesState {
   favoriteIds: string[];
@@ -18,6 +27,7 @@ interface FavoritesState {
 
 async function writeFavoritesToFirestore(uid: string, ids: string[]) {
   try {
+    const { doc, setDoc, db } = await firestore();
     await setDoc(doc(db, 'users', uid), { favoriteIds: ids }, { merge: true });
   } catch (e) {
     console.error('[FavoritesStore] Firestore write error:', e);
@@ -53,6 +63,7 @@ export const useFavoritesStore = create<FavoritesState>()(
 
       syncFromFirestore: async (uid) => {
         try {
+          const { doc, getDoc, db } = await firestore();
           const docSnap = await getDoc(doc(db, 'users', uid));
           if (docSnap.exists()) {
             const remoteFavorites: string[] = docSnap.data()?.favoriteIds ?? [];

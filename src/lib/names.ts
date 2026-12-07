@@ -7,7 +7,7 @@ import { getJerseyName } from '@/lib/utils';
 import { TEAM_DICTIONARY } from '@/data/team-dictionary';
 
 const HEBREW = /[֐-׿]/;
-const SEP = `[\\s\\-–,()\\/]`;
+const SEP = `[\\s\\-–,()\\/"]`;
 
 export function decodeEntities(s: string): string {
   return s
@@ -85,12 +85,85 @@ const KIT_GLOSSARY: ReadonlyArray<readonly [string, string]> = [
   ['ארוכות', 'Long Sleeve'],
 ];
 
+// Players, collaborations, special editions and club spellings found in the
+// catalogue that the team dictionary doesn't cover. Without these the whole
+// English name fell back to Hebrew on English pages.
+const EXTRA_NAMES: ReadonlyArray<readonly [string, string]> = [
+  ['אייאקס', 'Ajax'],
+  ['אוסקר גלוך', 'Oscar Gloukh'],
+  ['מנור סולומון', 'Manor Solomon'],
+  ["לוקה מודריץ'", 'Luka Modrić'],
+  ["מודריץ'", 'Modrić'],
+  ['כריסטיאנו רונאלדו', 'Cristiano Ronaldo'],
+  ['רונאלדו', 'Ronaldo'],
+  ['ניימאר', 'Neymar'],
+  ['ליאו מסי', 'Leo Messi'],
+  ['סרחיו ראמוס', 'Sergio Ramos'],
+  ['אוליביה רודריגו', 'Olivia Rodrigo'],
+  ['אד שירן', 'Ed Sheeran'],
+  ['טראוויס סקוט', 'Travis Scott'],
+  ['טראביס סקוט', 'Travis Scott'],
+  ['קולדפליי', 'Coldplay'],
+  ['קיד סופר', 'Kid Super'],
+  ['דרגון בול', 'Dragon Ball'],
+  ["ורסצ'ה", 'Versace'],
+  ['סופר קלאסיקו', 'Superclásico'],
+  ['אוקטוברפסט', 'Oktoberfest'],
+  ['שנת הדרקון', 'Year of the Dragon'],
+  ['גרסת הדרקון', 'Dragon Edition'],
+  ['הפנתר השחור', 'Black Panther'],
+  ['פנתר כחול', 'Blue Panther'],
+  ['תוכי זהב', 'Golden Parrot'],
+  ['האלווין', 'Halloween'],
+  ['ניאון', 'Neon'],
+  ['יונה', 'Dove'],
+  ['ריו', 'Rio'],
+  ['כל הקבוצות', 'All Clubs'],
+  ['חגיגות', 'Celebration'],
+  ['שנים', 'Years'],
+  ['שנה', 'Years'],
+  ['קולומביה', 'Colombia'],
+  ['צילה', 'Chile'],
+  ['רד בול לייפציג', 'RB Leipzig'],
+  ['ר.ב. לייפציג', 'RB Leipzig'],
+  ['רד בול זלצבורג', 'Red Bull Salzburg'],
+  ['ריבר פלייט', 'River Plate'],
+  ["בוקר ג'וניורס", 'Boca Juniors'],
+  ['לידס יונייטד', 'Leeds United'],
+  ['לסטר סיטי', 'Leicester City'],
+  ['מונאקו', 'Monaco'],
+  ['אתלטיקו', 'Atlético'],
+  ['באיירן מינכן', 'Bayern Munich'],
+  ['ברוסיה דורטמונד', 'Borussia Dortmund'],
+  ['דורטמונד', 'Dortmund'],
+  ["מנצ'סטר סיטי", 'Manchester City'],
+  ['ריאל מדריד', 'Real Madrid'],
+  ["פריז סן ז'רמן", 'Paris Saint-Germain'],
+  ["פריז סן-ז'רמן", 'Paris Saint-Germain'],
+  ['גרסה מיוחדת', 'Special Edition'],
+  ['מיוחדת', 'Special'],
+  ['חולצת קריירה', 'Career Shirt'],
+  ['חולצת חימום', 'Warm-up Shirt'],
+  ['חולצת אליפות', 'Champions Shirt'],
+  ['חולצת גביע', 'Cup Shirt'],
+  ['חולצת', 'Shirt'],
+  ['ילדיפ', 'Kids'],
+  ['ילדים', 'Kids'],
+  ['ארוכה', 'Long Sleeve'],
+  ['רביעית', 'Fourth'],
+  ['טורקיז', 'Turquoise'],
+  ['בהיר', 'Light'],
+  ['חום', 'Brown'],
+  ['שוער', 'Goalkeeper'],
+];
+
 let glossary: ReadonlyArray<readonly [RegExp, string]> | null = null;
 function getGlossary() {
   if (glossary) return glossary;
   const pairs = [
     ...TEAM_DICTIONARY.map(([he, en]) => [normApos(he), en] as const),
     ...KIT_GLOSSARY.map(([he, en]) => [normApos(he), en] as const),
+    ...EXTRA_NAMES.map(([he, en]) => [normApos(he), en] as const),
   ].sort((a, b) => b[0].length - a[0].length);
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   glossary = pairs.map(([he, en]) => [new RegExp(`(^|${SEP})${esc(he)}(?=$|${SEP})`, 'g'), en] as const);

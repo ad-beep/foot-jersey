@@ -36,7 +36,7 @@ export default async function PrivacyPage({ params }: { params: { locale: string
         },
         {
           title: 'עוגיות',
-          body: 'אנו משתמשים בעוגיות חיוניות לתפקוד האתר בלבד — עגלת קניות, העדפות שפה, ומצב התחברות. אין לנו עוגיות מעקב של צד שלישי.',
+          body: 'האתר שומר במכשיר שלכם רק את מה שהוא צריך כדי לעבוד: עגלת קניות, מועדפים, שפה ומצב התחברות. אם נפעיל אי פעם עוגיות סטטיסטיקה (Google Analytics), הן ייטענו רק אחרי שתאשרו בהודעה שתופיע, ותמיד אפשר לשנות את הבחירה דרך "הגדרות עוגיות" בתחתית האתר. אנחנו לא משתמשים בעוגיות פרסום.',
         },
         {
           title: 'שמירת מידע',
@@ -58,7 +58,7 @@ export default async function PrivacyPage({ params }: { params: { locale: string
         },
         {
           title: 'Cookies',
-          body: 'We use essential cookies for site functionality only — shopping cart, language preferences, and login state. We do not use third-party tracking cookies.',
+          body: 'The site only stores what it needs to work on your device: your cart, favourites, language and login state. If we ever turn on analytics cookies (Google Analytics), they load only after you agree in the notice that appears, and you can change your choice any time from "Cookie settings" at the bottom of the site. We do not use advertising cookies.',
         },
         {
           title: 'Data Retention',

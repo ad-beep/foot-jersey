@@ -42,15 +42,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       '/contact',
       '/shipping',
       '/mystery-box',
+      '/track-order',
     ],
     { freq: 'monthly', priority: 0.85 },
-  );
-
-  // ── Editorial collection lookbooks ────────────────────────────────────────
-  const collectionSlugs = ['retro', 'drip', 'world-cup-2026', 'stussy-edition'];
-  const collectionEntries = makeEntries(
-    collectionSlugs.map((s) => `/collections/${s}`),
-    { freq: 'weekly', priority: 0.8 },
   );
 
   // ── Legal pages ──────────────────────────────────────────────────────────
@@ -89,7 +83,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...homeEntries,
     ...coreEntries,
     ...trustEntries,
-    ...collectionEntries,
     ...legalEntries,
     ...categoryEntries,
     ...productEntries,

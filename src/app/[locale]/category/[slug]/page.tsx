@@ -6,6 +6,8 @@ import { CATEGORIES, SPECIAL_SECTIONS, DEFAULT_LOCALE, SITE_URL } from '@/lib/co
 import { fetchJerseys, fetchJerseysByLeague } from '@/lib/google-sheets';
 import type { Locale, Jersey } from '@/types';
 import { CategoryPageClient } from './client';
+import { ListingFallback } from '@/components/listing/ListingFallback';
+import { CATEGORY_NAMES as LISTING_NAMES, filterByCategory } from '@/components/listing/filters';
 
 export const revalidate = 300;
 
@@ -77,6 +79,8 @@ export default async function CategoryPage({
   if (!isKnownSlug(params.slug)) notFound();
 
   const { slug } = params;
+  const locale: Locale = isValidLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
+  const isHe = locale === 'he';
   let initialJerseys: Jersey[] = [];
   try {
     initialJerseys = isLeagueSlug(slug)
@@ -86,8 +90,29 @@ export default async function CategoryPage({
     initialJerseys = [];
   }
 
+  // Same heading, crumbs and first screen as the client listing, rendered on
+  // the server so crawlers see the products (see ListingFallback).
+  const names = LISTING_NAMES[slug];
+  const title = names ? (isHe ? names.he : names.en) : slug;
+  const section = SPECIAL_SECTIONS.find((s) => s.slug === slug);
+  const description = section?.description ? (isHe ? section.description.he : section.description.en) : undefined;
+  const fallback = (
+    <ListingFallback
+      locale={locale}
+      title={title}
+      description={description}
+      crumbs={[
+        { label: isHe ? 'בית' : 'Home', href: `/${locale}` },
+        { label: isHe ? 'כל החולצות' : 'All shirts', href: `/${locale}/discover` },
+        { label: title },
+      ]}
+      jerseys={filterByCategory(initialJerseys, slug)}
+      pinMystery
+    />
+  );
+
   return (
-    <Suspense>
+    <Suspense fallback={fallback}>
       <CategoryPageClient slug={slug} initialJerseys={initialJerseys} />
     </Suspense>
   );

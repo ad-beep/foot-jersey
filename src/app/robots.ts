@@ -1,32 +1,43 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/constants';
 
-/**
- * robots.ts — Explicitly allow major AI crawlers so FootJersey appears in
- * AI-powered search answers (ChatGPT, Gemini, Claude, Perplexity, etc.).
- * Disallow only admin and raw API routes from all bots.
- */
+// Private and non-content paths. Repeated in every group: a crawler follows only
+// the most specific group that names it, so named AI bots would otherwise skip
+// the '*' rules.
+const PRIVATE = [
+  '/admin/',
+  '/api/',
+  ...['en', 'he'].flatMap((l) =>
+    ['profile', 'cart', 'favorites', 'order-confirmed', 'auth', 'forgot-password'].map((p) => `/${l}/${p}`),
+  ),
+];
+
+// AI crawlers, named explicitly so FootJersey can appear in AI answers
+// (ChatGPT, Claude, Gemini, Perplexity, Apple, Meta, Amazon…).
+const AI_BOTS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'anthropic-ai',
+  'Google-Extended',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Applebot',
+  'Applebot-Extended',
+  'Amazonbot',
+  'Meta-ExternalAgent',
+  'CCBot',
+  'YouBot',
+];
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      // ── Default rule — allow everything except admin/api ───────────────
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/admin/', '/api/'],
-      },
-      // ── AI crawlers — explicitly welcome ──────────────────────────────
-      { userAgent: 'GPTBot',         allow: '/' },
-      { userAgent: 'ChatGPT-User',   allow: '/' },
-      { userAgent: 'CCBot',          allow: '/' },
-      { userAgent: 'anthropic-ai',   allow: '/' },
-      { userAgent: 'ClaudeBot',      allow: '/' },
-      { userAgent: 'Google-Extended', allow: '/' },
-      { userAgent: 'PerplexityBot',  allow: '/' },
-      { userAgent: 'Amazonbot',      allow: '/' },
-      { userAgent: 'Applebot',       allow: '/' },
-      { userAgent: 'YouBot',         allow: '/' },
-      { userAgent: 'Meta-ExternalAgent', allow: '/' },
+      { userAgent: '*', allow: '/', disallow: PRIVATE },
+      ...AI_BOTS.map((userAgent) => ({ userAgent, allow: '/', disallow: PRIVATE })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

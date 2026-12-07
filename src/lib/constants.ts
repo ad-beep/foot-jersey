@@ -126,7 +126,15 @@ export const SHEET_RANGE = 'A:J';
 
 // ─── Site ────────────────────────────────────────────────────
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'FootJersey';
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://shopfootjersey.com';
+// The public domain. Production builds (including previews) always use it:
+// every canonical tag, hreflang, sitemap entry and email link must point here.
+// A NEXT_PUBLIC_SITE_URL left on a *.vercel.app address once sent all of them
+// to a 404 host, so the env var only applies in local development.
+export const CANONICAL_SITE_URL = 'https://shopfootjersey.com';
+export const SITE_URL =
+  process.env.NODE_ENV === 'production'
+    ? CANONICAL_SITE_URL
+    : (process.env.NEXT_PUBLIC_SITE_URL || CANONICAL_SITE_URL).replace(/\/$/, '');
 
 // ─── Available Sizes ─────────────────────────────────────────
 export const ALL_SIZES = ['S', 'M', 'L', 'XL', 'XXL'] as const;

@@ -26,6 +26,7 @@ import { MYSTERY_ACCENT } from '@/lib/mystery-jerseys';
 import { getKitInfo, kitLineParts, kitLabel, formatSizeRange } from '@/lib/kit-line';
 import { getArrivalWindow, formatArrival } from '@/lib/arrival';
 import { STORE } from '@/config/store';
+import { TrustPoints } from '@/components/trust/TrustPoints';
 import type { Jersey, Size, CartCustomization } from '@/types';
 
 const DEFAULT_CUSTOMIZATION: CartCustomization = {
@@ -334,6 +335,8 @@ export function ProductPageClient({ productId, initialJersey, initialJerseys }: 
                   : `Every shirt is made and printed after you order. That's what takes ${SHIPPING_POLICY.deliveryTime.min}–${SHIPPING_POLICY.deliveryTime.max} weeks.`}
               </p>
             </div>
+
+            <TrustPoints locale={locale} compact className="border-t border-border pt-4" />
 
             <div className="border-t border-border pt-4">
               <p className="t-body text-text">
