@@ -178,7 +178,7 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [productMap, setProductMap] = useState<Map<string, ProductInfo>>(new Map());
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState<ViewMode>('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('month');
   // 0 = current month, -1 = last month, etc. Only used in 'month' view.
   const [monthOffset, setMonthOffset] = useState(0);
   const [visits, setVisits] = useState<number | null>(null);
